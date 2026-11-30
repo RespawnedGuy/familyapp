@@ -2,7 +2,7 @@
 
 - Status: Konzept, wartet auf Nils' Wahl (T1–T5)
 - Datum: 2026-11-28
-- Ansicht mit Mockups: [termine-aufgaben.html](termine-aufgaben.html), Bilder [demnaechst.png](demnaechst.png), [konzept1.png](konzept1.png), [konzept3.png](konzept3.png)
+- Ansicht mit Mockups: [termine-aufgaben.html](termine-aufgaben.html), Bilder [heute.png](heute.png), [demnaechst.png](demnaechst.png), [konzept1.png](konzept1.png), [konzept3.png](konzept3.png)
 - Anlass: Nils' Kommentare auf der Optik-Seite (28.11.2026): „Wir haben damit 2 Kalender … doppelt als auch redundant“ und „Statt Spalten, die viel zu eng sind, nutzen wir Farben, Buchstaben und Profilbilder (optional).“
 
 ## Modell
@@ -11,13 +11,23 @@
 | --- | --- | --- |
 | Kern | fester Zeitpunkt, meist von außen | tun, wenn Zeit oder Gelegenheit ist |
 | Frage | Woran muss ich bald denken? | Was kann ich jetzt erledigen? |
-| Ansicht | Kalender (Demnächst) | Stapel (Familie › Aufgaben, Heute › Erledigen) |
+| Ansicht | Kalender (Demnächst) | Stapel (Familie › Aufgaben, Heute › Zu tun für dich) |
 | Regel | Uhrzeit/„Termin“ → Termin; „ab“, „Start“ → Start | sonst Handlung; „bis …“ → Frist; „jeden“, „alle 2 Wochen“ → Routine |
 
 Brücke: Eine Handlung mit Frist lebt im Stapel und steht im Kalender am Fristtag als eigene Zeile „Frist“ mit Titel.
 
 Heute kennt ein Eintrag nur `due: LocalDate` (`domain/Model.kt`). Neu nötig: Art, Uhrzeit (optional Ende), Startdatum, Wiederholung, grober Aufwand. Bestehende Einträge mit Datum werden Handlungen mit Frist.
 
+
+## Heute: eine Ansicht, keine Linse (Nils, 30.11.2026)
+
+Nils: „So wenig Entscheidungen wie möglich und wir missachten hier die verschiedenen Familienkonstellationen. Jemand der von einer Nachtschicht kommt, schläft nachmittags.“ Die Linse Überblick · Erledigen · Planen und ihre Vorwahl nach Uhrzeit entfallen. Heute zeigt zu jeder Uhrzeit dasselbe:
+
+1. **Heute bei allen:** jeder Termin der Familie, als Rückfall, um einzuspringen. Eigene Termine mit Strich links, vergangene blass.
+2. **Zu tun für dich:** eigene Aufgaben; oben Überfälliges anderer (ab einem Tag nach der Frist, wie die Eskalationsregel) mit dem einzigen lauten Knopf „Übernehmen“.
+3. **Nächste 7 Tage:** alle Termine kompakt. Fristen nicht doppelt, die stehen als Aufgabe in Block 2.
+
+Planen = Demnächst › Kacheln. Tippen auf die freie Fläche einer Kachel öffnet „Neuer Termin“ mit dem Tag vorausgefüllt. Aufgaben anderer, die nicht überfällig sind, stehen nur in Familie › Aufgaben.
 
 ## Demnächst: Liste oder Kacheln (Nils, 28.11.2026)
 
@@ -32,7 +42,7 @@ Nils: „Der Kalender mit Fähnchen funktioniert nicht. Ich möchte Termine dire
 
 ## Konzepte
 
-1. **Feste Orte plus Linse auf Heute (empfohlen).** Demnächst = einziger Kalender; Familie › Aufgaben = Stapel ohne Spalten, Personen als Farbe, Initiale, optional Foto; Heute mit Linse Überblick · Erledigen · Planen, Vorwahl: bis 10 Uhr Überblick, sonst Erledigen, wenn in 2 Std. kein Termin. Taps: morgens 0, zu Hause 0–1, Zahnarzt 1.
+1. **Feste Orte plus Linse auf Heute (Linse am 30.11. gestrichen, siehe oben).** Demnächst = einziger Kalender; Familie › Aufgaben = Stapel ohne Spalten, Personen als Farbe, Initiale, optional Foto; Heute mit Linse Überblick · Erledigen · Planen, Vorwahl: bis 10 Uhr Überblick, sonst Erledigen, wenn in 2 Std. kein Termin. Taps: morgens 0, zu Hause 0–1, Zahnarzt 1.
 2. **Nur feste Orte.** Heute immer Überblick. Taps: 0 / 2 / 1. Einfacher.
 3. **Zeitfenster (später).** Heute als Ablauf, Handlungen füllen freie Fenster nach Aufwand. Taps 0 / 0 / 1, braucht Dauer und Termin-Ende.
 
@@ -43,7 +53,7 @@ Nils: „Der Kalender mit Fähnchen funktioniert nicht. Ich möchte Termine dire
 | T1 | Zwei Arten im Modell | ja |
 | T2 | Demnächst | einziger Kalender: Liste oder Kacheln, Termine ohne Antippen lesbar |
 | T3 | Familie › Aufgaben | Stapel ohne Spalten, Personenreihe oben (Lastkarte) |
-| T4 | Heute | Linse mit Vorwahl nach Uhrzeit und nächstem Termin |
+| T4 | Heute | eine Ansicht ohne Linse: heute bei allen, zu tun für dich, nächste 7 Tage (Nils, 30.11.) |
 | T5 | Erkennung | deterministische Regel, unsicher fragt die Karte |
 
 Die Lastkarte zählt weiter nur feste Fristen und Termine (20.11.2026).
