@@ -64,7 +64,10 @@ fun ItemDialog(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoade
     )
 }
 
-/** Who takes care, until when, for whom: the same chips as on the inbox card, applied at once. */
+/**
+ * Who takes care, until when, for whom: the same chips as on the inbox card, applied at once.
+ * An appointment also gets its time and who takes part, which replaces "betrifft".
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ItemChips(item: Item, data: FamilyData, model: AppModel) {
@@ -79,15 +82,18 @@ private fun ItemChips(item: Item, data: FamilyData, model: AppModel) {
             onPick = { id -> id?.let { model.setAssignee(item, it) } },
         )
         DateChip(item, model.today()) { model.setDue(item, it) }
-        PersonChip(
-            data = data,
-            selectedId = item.concerns,
-            origin = item.concernsOrigin,
-            question = "Betrifft wen?",
-            prefix = "betrifft",
-            allowNone = true,
-            onPick = { model.setConcerns(item, it) },
-        )
+        EventChips(item, data, model)
+        if (!item.isEvent) {
+            PersonChip(
+                data = data,
+                selectedId = item.concerns,
+                origin = item.concernsOrigin,
+                question = "Betrifft wen?",
+                prefix = "betrifft",
+                allowNone = true,
+                onPick = { model.setConcerns(item, it) },
+            )
+        }
     }
 }
 
