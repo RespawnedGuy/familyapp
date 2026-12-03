@@ -40,8 +40,8 @@ class AndroidSpeech(
             listener.onError("Mikrofon nicht erlaubt.")
             return
         }
-        a.requestMicrophone { granted ->
-            if (this.listener !== listener) return@requestMicrophone
+        a.requestPermission(Manifest.permission.RECORD_AUDIO) { granted ->
+            if (this.listener !== listener) return@requestPermission
             if (granted) begin(listener) else listener.onError("Ohne Mikrofon-Erlaubnis geht nur Tippen oder Foto.")
         }
     }

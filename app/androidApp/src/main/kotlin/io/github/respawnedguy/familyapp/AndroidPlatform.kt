@@ -108,7 +108,11 @@ class AndroidPlatform(private val app: FamilyApplication) : PlatformServices {
     private val cameraPrefs get() = app.getSharedPreferences("camera", Context.MODE_PRIVATE)
     private var pendingPhoto: File?
         get() = cameraPrefs.getString(PENDING_PHOTO, null)?.let(::File)?.takeIf { it.parentFile == photoDir }
-        set(value) = cameraPrefs.edit().apply { if (value == null) remove(PENDING_PHOTO) else putString(PENDING_PHOTO, value.absolutePath) }.apply()
+        set(value) {
+            val edit = cameraPrefs.edit()
+            if (value == null) edit.remove(PENDING_PHOTO) else edit.putString(PENDING_PHOTO, value.absolutePath)
+            edit.apply()
+        }
 
     val photoDir: File get() = File(app.filesDir, "photos").apply { mkdirs() }
 
@@ -123,7 +127,7 @@ class AndroidPlatform(private val app: FamilyApplication) : PlatformServices {
             launchCamera(a, onResult)
             return
         }
-        a.requestCamera { granted ->
+        a.requestPermission(Manifest.permission.CAMERA) { granted ->
             val current = activity
             when {
                 !granted -> onResult(PhotoResult.Problem(CAMERA_DENIED))
@@ -138,15 +142,13 @@ class AndroidPlatform(private val app: FamilyApplication) : PlatformServices {
         val uri = FileProvider.getUriForFile(app, "${app.packageName}.files", file)
         pendingPhoto = file
         photoCallback = onResult
-        val problem = try {
-            a.takePicture.launch(uri)
-            null
-        } catch (e: ActivityNotFoundException) {
-            "Auf diesem Handy ist keine Kamera-App eingerichtet."
-        } catch (e: SecurityException) {
-            CAMERA_DENIED
+        val problem = when (val e = runCatching { a.takePicture.launch(uri) }.exceptionOrNull()) {
+            null -> return
+            is ActivityNotFoundException -> "Auf diesem Handy ist keine Kamera-App eingerichtet."
+            is SecurityException -> CAMERA_DENIED
+            else -> throw e
         }
-        if (problem != null) finishPhoto(PhotoResult.Problem(problem))
+        finishPhoto(PhotoResult.Problem(problem))
     }
 
     fun onPhotoResult(ok: Boolean) {
@@ -403,5 +405,6 @@ class AndroidPlatform(private val app: FamilyApplication) : PlatformServices {
 
 private const val PENDING_PHOTO = "pendingPhoto"
 private const val CAMERA_BUSY = "Kamera gerade nicht erreichbar. Bitte nochmal tippen."
-private const val CAMERA_DENIED =
-    "Ohne Kamera-Erlaubnis gibt es kein Foto. Erlauben kannst du sie in den Android-Einstellungen unter Apps, FamilyApp, Berechtigungen. Sprechen und Tippen gehen immer."
+private const val CAMERA_DENIED = "Ohne Kamera-Erlaubnis gibt es kein Foto. " +
+    "Erlauben kannst du sie in den Android-Einstellungen unter Apps, FamilyApp, Berechtigungen. " +
+    "Sprechen und Tippen gehen immer."
