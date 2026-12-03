@@ -58,9 +58,9 @@ Jede Funktion hängt an einer Phase des Mental Load und hat eine Messgröße. De
 
 - **Ohne Server, ohne Konto.** Daten liegen auf den Handys der Familie. Kein Login mit Mail und Passwort, sondern ein lokales Profil mit Wiederherstellungscode.
 - **Ende-zu-Ende-verschlüsselt.** Was das Handy verlässt, ist mit dem Familienschlüssel verschlüsselt. Ein Ordnerdienst wie Google Drive sieht nur Chiffretext.
-- **KI ist immer optional.** Grundlage sind deterministische Regeln (Absender, Schlüsselwörter, Daten). Lokale KI auf dem Gerät ist erlaubt. Cloud-KI gibt es nur dort, wo nichts Privates drinsteckt: beim Rezeptimport, mit eigenem Schlüssel und abschaltbar ([ADR 0008](docs/entscheidungen/0008-waehlbare-ki-gemini-video.md)).
-- **Botabwehr wird nie umgangen.** Händler, die automatisches Auslesen technisch oder per Nutzungsbedingungen ausschließen, fehlen in der App.
+- **KI ist immer optional.** Grundlage sind deterministische Regeln (Absender, Schlüsselwörter, Daten). Lokale KI auf dem Gerät ist erlaubt. Cloud-KI gibt es nur dort, wo nichts Privates drinsteckt: beim Rezeptimport, mit eigenem Schlüssel und abschaltbar.
 - **Ruhe statt Rauschen.** So wenige Benachrichtigungen wie möglich, zusammengefasst statt einzeln. Wichtiges zeigt die App beim Öffnen.
+- **Kopplung per QR-Code:** Beide Geräte zeigen eine Prüfzahl. Erst wenn beide Personen „Stimmt“ tippen, wandert der Familienschlüssel. Wer den QR-Code nur abfotografiert, bekommt eine andere Prüfzahl.
 
 ## So gleichen die Geräte ab
 
@@ -74,18 +74,12 @@ flowchart TB
     Familie <-->|"direkt"| H["Hausgerät (optional)<br>Mini-PC, NAS, Raspberry Pi"]
 ```
 
-- **Kopplung per QR-Code:** Beide Geräte zeigen eine sechsstellige Prüfzahl. Erst wenn beide Personen „Stimmt“ tippen, wandert der Familienschlüssel. Wer den QR-Code nur abfotografiert, bekommt eine andere Prüfzahl.
-- **Krypto nur mit Bordmitteln** (javax.crypto, ab Android 8): P-256-ECDH, AES-256-GCM, HKDF nach RFC 5869, Handshake nach dem Muster von Noise NNpsk0.
-- **Neuester Stand gewinnt** je Datensatz. Drei Geräte kommen zum selben Ergebnis, auch wenn sich zwei davon nie treffen.
-- **Hausgerät:** [`tools/family-peer`](tools/family-peer/) ist dasselbe Abgleichsprogramm als Kommandozeile, für ein Gerät, das immer an ist.
-
-Entscheidung und bewusste Grenzen: [ADR 0006](docs/entscheidungen/0006-kopplung-und-abgleich-umsetzung.md).
 
 ## Installieren (Android)
 
 Android 8.0 oder neuer. Die signierte APK liegt im öffentlichen Repo [familyapp-releases](https://github.com/RespawnedGuy/familyapp-releases/releases/latest). Danach aktualisiert sich die App selbst und prüft vorher Prüfsumme und Signatur. Schritt für Schritt: [Android-Anleitung](docs/android-installieren.md).
 
-FamilyApp ist ein früher Prototyp und wird gerade in der eigenen Familie erprobt. Geplant ist der Einsatz in ausgewählten Familien.
+FamilyApp ist ein früher Prototyp, entwickelt sich schnell weiter und wird in kleinem Rahmen getestet.
 
 ## Qualität und Sicherheit
 
