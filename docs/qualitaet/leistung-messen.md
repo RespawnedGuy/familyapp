@@ -31,7 +31,7 @@ Damit die Zahlen stimmen, misst der Emulator im CI bei jedem Build dasselbe mit 
 
 ## Messreihe (rund 15 Minuten)
 
-Sag bei jeder Aufnahme etwas Kurzes wie „Test eins“, hör dann einfach auf zu sprechen und tippe **nicht** auf „Fertig“. Nur so misst die App „Speichern nach Sprechende“ ohne Tipp. Die Testkarten danach im Eingang nach links wischen (irrelevant).
+Sag bei jeder Aufnahme etwas Kurzes wie „Test eins“, hör dann einfach auf zu sprechen und tippe **nicht** auf „Fertig“. Nur so misst die App „Speichern nach Sprechende“ ohne Tipp. Die Testkarten danach im Eingang mit „Löschen“ entfernen.
 
 **A. Kaltstart, 10-mal**
 
