@@ -69,7 +69,7 @@ Ziel aus dem Konzept: „Erfassen in unter 5 s ab Entsperren.“ Nachgerechnet m
 
 Regeln fürs Erfassen:
 
-1. Der Erfassen-Knopf **startet sofort die Spracheingabe** und öffnet das Erfassen-Blatt. Im Blatt liegt „Foto“ **an derselben Stelle wie der Erfassen-Knopf**, also zweimal auf dieselbe Stelle tippen = Kamera, der Daumen muss nicht wandern. „Tippen“ liegt daneben. Welche Aktion der erste Tap auslöst (Sprache, Foto, Text), ist in den Einstellungen umstellbar, Standard ist Sprache. Abbrechen durch Wischen nach unten oder Tippen daneben.
+1. Der Erfassen-Knopf **startet sofort die Spracheingabe** und öffnet das Erfassen-Blatt. Im Blatt liegt „Foto“ **an derselben Stelle wie der Erfassen-Knopf**, also zweimal auf dieselbe Stelle tippen = Kamera, der Daumen muss nicht wandern. „Tippen“ liegt daneben. Welche Aktion der erste Tap auslöst (Sprache, Foto, Text), ist in den Einstellungen umstellbar, Standard ist Sprache. Abbrechen per Knopf „Abbrechen“ oder Tippen daneben (kein Wischen, 28.11.2026).
 2. **Speichern ohne Knopf:** Nach Sprechende speichert die App selbst und zeigt „Gespeichert. Liegt oben im Eingang.“ mit Rückgängig.
 3. Was Regeln sicher erkennen (Kindname, Datum), steht danach schon an der Karte. Alles andere bleibt offen.
 4. Einstiege außerhalb der App sind Plattformcode und **nicht Compose Multiplatform**: Android `TileService` (Schnellkachel), App-Shortcuts (`ShortcutManager`, langes Drücken aufs Symbol), Widget (Jetpack Glance), Teilen-Ziel. iOS: Steuerelement für Kontrollzentrum und Sperrbildschirm (`ControlWidget`, ab iOS 18), Action Button und Siri über App Intents, Widget (WidgetKit), Share Extension. Im Modulplan als eigene `androidMain`- und Swift-Bausteine vorsehen.
