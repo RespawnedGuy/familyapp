@@ -24,6 +24,21 @@ import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.Item
 import io.github.respawnedguy.familyapp.domain.ItemStatus
 import io.github.respawnedguy.familyapp.presentation.AppModel
+import io.github.respawnedguy.familyapp.resources.Res
+import io.github.respawnedguy.familyapp.resources.item_back_to_inbox
+import io.github.respawnedguy.familyapp.resources.item_concerns_prefix
+import io.github.respawnedguy.familyapp.resources.item_concerns_whom
+import io.github.respawnedguy.familyapp.resources.item_confirm
+import io.github.respawnedguy.familyapp.resources.item_delete
+import io.github.respawnedguy.familyapp.resources.item_dialog_title
+import io.github.respawnedguy.familyapp.resources.item_done
+import io.github.respawnedguy.familyapp.resources.item_field_title
+import io.github.respawnedguy.familyapp.resources.item_finish
+import io.github.respawnedguy.familyapp.resources.item_rule
+import io.github.respawnedguy.familyapp.resources.item_take_mine
+import io.github.respawnedguy.familyapp.resources.item_take_over
+import io.github.respawnedguy.familyapp.resources.item_who_cares
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Details of one entry, opened by a tap wherever it is listed ("Heute wichtig", "Meins", Eingang,
@@ -42,25 +57,30 @@ fun ItemDialog(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoade
     val active = item.status == ItemStatus.OPEN || item.status == ItemStatus.INBOX
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Eintrag") },
+        title = { Text(stringResource(Res.string.item_dialog_title)) },
         text = {
             // Scrolls at 200 % font size, where photo, chips and buttons no longer fit (P1-4).
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Titel") },
+                    label = { Text(stringResource(Res.string.item_field_title)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 item.photoPath?.let { PhotoThumb(it, photos, height = 200) }
                 if (active) ItemChips(item, data, model) else StatusLabel(item, data)
                 if (item.reasons.isNotEmpty()) {
-                    Text("Regel: " + item.reasons.joinToString(" · "), color = c.textTertiary, fontSize = 12.sp)
+                    Text(
+                        stringResource(Res.string.item_rule, item.reasons.joinToString(" · ")),
+                        color = c.textTertiary, fontSize = 12.sp,
+                    )
                 }
                 ItemActions(item, data, model, ::act)
             }
         },
-        confirmButton = { TextButton(onClick = { saveTitle(); onClose() }) { Text("Fertig") } },
+        confirmButton = {
+            TextButton(onClick = { saveTitle(); onClose() }) { Text(stringResource(Res.string.item_finish)) }
+        },
     )
 }
 
@@ -76,7 +96,7 @@ private fun ItemChips(item: Item, data: FamilyData, model: AppModel) {
             data = data,
             selectedId = item.assignee,
             origin = item.assigneeOrigin,
-            question = "Wer kümmert sich?",
+            question = stringResource(Res.string.item_who_cares),
             prefix = null,
             allowNone = false,
             onPick = { id -> id?.let { model.setAssignee(item, it) } },
@@ -88,8 +108,8 @@ private fun ItemChips(item: Item, data: FamilyData, model: AppModel) {
                 data = data,
                 selectedId = item.concerns,
                 origin = item.concernsOrigin,
-                question = "Betrifft wen?",
-                prefix = "betrifft",
+                question = stringResource(Res.string.item_concerns_whom),
+                prefix = stringResource(Res.string.item_concerns_prefix),
                 allowNone = true,
                 onPick = { model.setConcerns(item, it) },
             )
@@ -103,18 +123,20 @@ private fun ItemChips(item: Item, data: FamilyData, model: AppModel) {
 private fun ItemActions(item: Item, data: FamilyData, model: AppModel, act: (() -> Unit) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         when (item.status) {
-            ItemStatus.OPEN -> Button(onClick = { act { model.complete(item) } }) { Text("Erledigt") }
+            ItemStatus.OPEN -> Button(onClick = { act { model.complete(item) } }) {
+                Text(stringResource(Res.string.item_done))
+            }
             ItemStatus.INBOX -> Button(onClick = { act { model.confirm(item) } }) {
-                Text(if (item.assignee == null) "Mach ich" else "Passt")
+                Text(stringResource(if (item.assignee == null) Res.string.item_take_mine else Res.string.item_confirm))
             }
             else -> Unit
         }
         if (item.status == ItemStatus.OPEN && item.assignee != data.selfId) {
-            TextButton(onClick = { act { model.takeOver(item) } }) { Text("Übernehme ich") }
+            TextButton(onClick = { act { model.takeOver(item) } }) { Text(stringResource(Res.string.item_take_over)) }
         }
         if (item.status != ItemStatus.INBOX) {
-            TextButton(onClick = { act { model.reopen(item) } }) { Text("Zurück in den Eingang") }
+            TextButton(onClick = { act { model.reopen(item) } }) { Text(stringResource(Res.string.item_back_to_inbox)) }
         }
-        TextButton(onClick = { act { model.delete(item) } }) { Text("Löschen") }
+        TextButton(onClick = { act { model.delete(item) } }) { Text(stringResource(Res.string.item_delete)) }
     }
 }

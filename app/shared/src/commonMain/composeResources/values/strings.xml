@@ -315,4 +315,18 @@
     <string name="upcoming_new_hint">Neuer Termin, z. B. „Zahnarzt 15:30“</string>
     <string name="upcoming_add">Eintragen</string>
     <string name="upcoming_close">Schließen</string>
+    <string name="item_dialog_title">Eintrag</string>
+    <string name="item_field_title">Titel</string>
+    <string name="item_rule">Regel: %1$s</string>
+    <string name="item_finish">Fertig</string>
+    <string name="item_who_cares">Wer kümmert sich?</string>
+    <string name="item_concerns_whom">Betrifft wen?</string>
+    <string name="item_concerns_prefix">betrifft</string>
+    <string name="item_done">Erledigt</string>
+    <string name="item_take_mine">Mach ich</string>
+    <string name="item_confirm">Passt</string>
+    <string name="item_take_over">Übernehme ich</string>
+    <string name="item_back_to_inbox">Zurück in den Eingang</string>
+    <string name="item_delete">Löschen</string>
+    <string name="item_open">Öffnen</string>
 </resources>
