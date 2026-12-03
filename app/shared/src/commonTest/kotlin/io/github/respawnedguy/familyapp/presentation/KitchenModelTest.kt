@@ -52,7 +52,7 @@ private class KitchenPlatform(
     override val speech: SpeechInput? = null
     override fun elapsedMs() = 0L
     override fun reducedMotion() = false
-    override fun takePhoto(onResult: (String?) -> Unit) = onResult(null)
+    override fun takePhoto(onResult: (PhotoResult) -> Unit) = onResult(PhotoResult.Cancelled)
     override fun pickBackupFolder(onResult: (String?) -> Unit) = onResult(null)
     override fun writeBackup(folder: String, backup: BackupContent): String? = null
     override fun readBackup(folder: String, code: String?): RestoreRead = RestoreRead.Failed("leer")

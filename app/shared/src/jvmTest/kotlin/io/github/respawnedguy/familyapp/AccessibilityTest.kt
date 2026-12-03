@@ -12,9 +12,11 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.test.onNodeWithText
 import io.github.respawnedguy.familyapp.domain.ItemStatus
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.FamilySection
@@ -149,5 +151,32 @@ class AccessibilityTest {
                 hasAnyDescendant(hasText("Gelöscht.", substring = true)),
         )
         live.assertCountEquals(1)
+    }
+
+    /**
+     * Nils, 03.12.2026: a line under "Heute wichtig" opens the entry, where it can be finished
+     * right away. The sample's overdue "Hausschuhe für Mia kaufen" belongs to the user.
+     */
+    @Test
+    fun urgentLineOpensTheEntryAndFinishesIt() = tallPhone {
+        val model = showApp()
+        onNode(hasClickAction() and hasText("Hausschuhe für Mia kaufen") and hasText("bei dir", substring = true)).performClick()
+        waitForIdle()
+        onNode(hasClickAction() and hasText("Erledigt")).performClick()
+        waitForIdle()
+        assertEquals(ItemStatus.DONE, model.repo.current.items.first { it.id == "i-hausschuhe" }.status)
+        assertTrue(onAllNodes(hasText("Eintrag")).fetchSemanticsNodes().isEmpty(), "dialog is closed")
+    }
+
+    /** "Demnächst" lines open the entry too instead of being a list to look at. */
+    @Test
+    fun upcomingLineOpensTheEntry() = tallPhone {
+        val model = showApp()
+        runOnIdle { model.select(Tab.UPCOMING) }
+        waitForIdle()
+        onNode(hasClickAction() and hasText("Geschenk für Pauls Geburtstag")).performClick()
+        waitForIdle()
+        onNodeWithText("Eintrag").assertExists()
+        assertTrue(smallTouchTargets().isEmpty(), "dialog buttons are large enough: ${smallTouchTargets()}")
     }
 }
