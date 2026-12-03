@@ -44,7 +44,7 @@ data class ReminderBundle(val at: LocalDateTime, val reminders: List<Reminder>) 
  * without a server (ADR 0003). Pure function of the data and the clock, so it is fully testable.
  *
  * Rules that keep it from becoming new mental load:
- * - only items with a date, only while open or still in the inbox (done/irrelevant never remind),
+ * - only tasks with a date, only while open or still in the inbox (done/irrelevant never remind),
  * - at most three reminders per item, never daily nagging,
  * - all reminders at [hour] in the morning, so nothing arrives in the quiet hours (21–7 h),
  * - everything of one morning is a single notification, so at most one per day.
@@ -54,7 +54,9 @@ class ReminderPlanner(private val hour: Int = 8) {
     /** Every reminder this device would show for [data], in time order. */
     fun all(data: FamilyData): List<Reminder> {
         val self = data.selfId ?: return emptyList()
-        return data.items.filter { (it.status == ItemStatus.OPEN || it.status == ItemStatus.INBOX) && it.due != null }
+        // Appointments are not deadlines: nobody "misses" a dentist appointment that already took place.
+        return data.items
+            .filter { (it.status == ItemStatus.OPEN || it.status == ItemStatus.INBOX) && it.due != null && !it.isEvent }
             .flatMap { item -> forItem(item, self) }
             .sortedBy { it.at }
     }

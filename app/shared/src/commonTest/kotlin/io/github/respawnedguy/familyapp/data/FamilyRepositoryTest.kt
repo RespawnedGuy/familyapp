@@ -1,5 +1,6 @@
 package io.github.respawnedguy.familyapp.data
 
+import io.github.respawnedguy.familyapp.domain.ItemKind
 import io.github.respawnedguy.familyapp.domain.ItemStatus
 import io.github.respawnedguy.familyapp.domain.MemberKind
 import io.github.respawnedguy.familyapp.domain.Origin
@@ -10,6 +11,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -67,6 +69,52 @@ class FamilyRepositoryTest {
         assertEquals(LocalDate(2026, 11, 26), item.due)
         assertFalse(item.dueDecided)
         assertNull(item.assignee, "kümmert sich is never guessed")
+    }
+
+    @Test
+    fun captureWithTimeSuggestsAnAppointmentWithEveryoneNamed() = runTest {
+        val r = family()
+        val item = r.capture("Lisa mit Mia morgen 14:30 Kinderarzt", Source.VOICE)
+        assertEquals(ItemKind.EVENT, item.kind)
+        assertEquals(LocalTime(14, 30), item.time)
+        assertEquals(listOf(r.memberId("Lisa"), r.memberId("Mia")), item.participants)
+        assertEquals(ItemStatus.INBOX, item.status)
+        assertEquals(ItemKind.TASK, r.capture("Hausschuhe kaufen", Source.TEXT).kind)
+    }
+
+    @Test
+    fun timeChipSwitchesBetweenAppointmentAndTask() = runTest {
+        val r = family()
+        val id = r.capture("Elternabend", Source.TEXT).id
+        r.setTime(id, LocalTime(19, 30))
+        assertEquals(ItemKind.EVENT to LocalTime(19, 30), r.current.items.single().let { it.kind to it.time })
+        r.setTime(id, null, allDay = true)
+        assertEquals(ItemKind.EVENT to null, r.current.items.single().let { it.kind to it.time })
+        val undo = r.setTime(id, null)
+        assertEquals(ItemKind.TASK, r.current.items.single().kind)
+        r.undo(undo)
+        assertEquals(ItemKind.EVENT, r.current.items.single().kind)
+        assertEquals(ItemStatus.INBOX, r.current.items.single().status, "a time alone does not confirm (D4)")
+    }
+
+    @Test
+    fun participantsKeepOnlyKnownPeopleOnceAndLeaveWithARemovedMember() = runTest {
+        val r = family()
+        val id = r.capture("Kino", Source.TEXT).id
+        val lisa = r.memberId("Lisa")
+        val mia = r.memberId("Mia")
+        r.setParticipants(id, listOf(lisa, "stranger", mia, lisa))
+        assertEquals(listOf(lisa, mia), r.current.items.single().participants)
+        r.removeMember(mia)
+        assertEquals(listOf(lisa), r.current.items.single().participants)
+    }
+
+    @Test
+    fun upcomingViewChoiceIsRemembered() = runTest {
+        val r = family()
+        assertFalse(r.current.settings.upcomingTiles)
+        r.setUpcomingTiles(true)
+        assertTrue(r.current.settings.upcomingTiles)
     }
 
     @Test

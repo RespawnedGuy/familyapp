@@ -31,12 +31,16 @@ object Views {
     }
 
     fun isOverdue(item: Item, today: LocalDate): Boolean =
-        item.status == ItemStatus.OPEN && item.due != null && item.due < today
+        item.status == ItemStatus.OPEN && !item.isEvent && item.due != null && item.due < today
 
     fun loads(data: FamilyData, today: LocalDate): List<Load> {
         val monday = DateFormat.mondayOf(today)
         return data.members.filter { it.kind == MemberKind.ADULT }.map { m ->
-            val fixed = data.items.filter { it.status == ItemStatus.OPEN && it.assignee == m.id && it.hasFixedDate }
+            // An appointment that already took place is no load any more.
+            val fixed = data.items.filter {
+                val past = it.isEvent && it.due != null && it.due < today
+                it.status == ItemStatus.OPEN && it.assignee == m.id && it.hasFixedDate && !past
+            }
             val done = data.items.count { it.status == ItemStatus.DONE && it.doneBy == m.id && it.doneOn != null && it.doneOn >= monday }
             Load(m, fixed.size, fixed.count { isOverdue(it, today) }, done)
         }
