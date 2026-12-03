@@ -55,6 +55,20 @@ import io.github.respawnedguy.familyapp.domain.ReminderPlanner
 import io.github.respawnedguy.familyapp.domain.Views
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.Tab
+import io.github.respawnedguy.familyapp.resources.Res
+import io.github.respawnedguy.familyapp.resources.cal_apply
+import io.github.respawnedguy.familyapp.resources.cal_open
+import io.github.respawnedguy.familyapp.resources.today_done_week
+import io.github.respawnedguy.familyapp.resources.today_everyone
+import io.github.respawnedguy.familyapp.resources.today_everyone_empty
+import io.github.respawnedguy.familyapp.resources.today_inbox
+import io.github.respawnedguy.familyapp.resources.today_inbox_empty
+import io.github.respawnedguy.familyapp.resources.today_next
+import io.github.respawnedguy.familyapp.resources.today_next_empty
+import io.github.respawnedguy.familyapp.resources.today_to_upcoming
+import io.github.respawnedguy.familyapp.resources.today_todo
+import io.github.respawnedguy.familyapp.resources.today_todo_empty
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.datetime.LocalDate
 
 /**
@@ -80,45 +94,45 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
     // Held here, not in a row: the dialog stays open when a new date takes the entry off the list.
     var opened by remember { mutableStateOf<String?>(null) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
-        item(key = "today") { TodayLine(today) }
-        item(key = "h-everyone") { SectionHeader("Heute bei allen", overview.everyone.size) }
-        if (overview.everyone.isEmpty()) item(key = "e-everyone") { EmptyNote("Heute hat niemand einen Termin.") }
+        item(key = 1) { TodayLine(today) }
+        item(key = 2) { SectionHeader(stringResource(Res.string.today_everyone), overview.everyone.size) }
+        if (overview.everyone.isEmpty()) item(key = 3) { EmptyNote(stringResource(Res.string.today_everyone_empty)) }
         items(overview.everyone, key = { "t-${it.id}" }) { item ->
             CalendarRow(item, data, own = data.selfId in item.people) { opened = item.id }
         }
-        if (Views.showLocalOnlyHint(data, paired)) item(key = "local-only") { LocalOnlyCard(model) }
+        if (Views.showLocalOnlyHint(data, paired)) item(key = 4) { LocalOnlyCard(model) }
         // Today's dish waits here at app start, never as a notification (Nils, 26.11.2026).
-        item(key = "meals") { TodayMealsCard(data, model) }
-        item(key = "h-todo") { SectionHeader("Zu tun für dich", urgent.size + mine.size) }
-        if (urgent.isEmpty() && mine.isEmpty()) item(key = "e-todo") { EmptyNote("Nichts offen für dich.") }
+        item(key = 5) { TodayMealsCard(data, model) }
+        item(key = 6) { SectionHeader(stringResource(Res.string.today_todo), urgent.size + mine.size) }
+        if (urgent.isEmpty() && mine.isEmpty()) item(key = 7) { EmptyNote(stringResource(Res.string.today_todo_empty)) }
         items(urgent, key = { "u-${it.itemId}" }) { r -> UrgentRow(r, data, planner, model) { opened = r.itemId } }
         items(mine, key = { it.id }) { item ->
             Box(if (reducedMotion) Modifier else Modifier.animateItem()) {
                 TaskRow(item, data, model, photos, showAssignee = false, takeOver = false)
             }
         }
-        item(key = "h-inbox") { SectionHeader("Eingang", inbox.size) }
+        item(key = 8) { SectionHeader(stringResource(Res.string.today_inbox), inbox.size) }
         if (inbox.isEmpty()) {
-            item(key = "e-inbox") { EmptyNote("Alles sortiert. Darüber musst du gerade nicht nachdenken.") }
+            item(key = 9) { EmptyNote(stringResource(Res.string.today_inbox_empty)) }
         }
         items(inbox, key = { it.id }) { item ->
             Box(if (reducedMotion) Modifier else Modifier.animateItem()) { InboxCard(item, data, model, photos) }
         }
-        item(key = "h-next") { SectionHeader("Nächste 7 Tage") }
-        if (overview.nextDays.isEmpty()) item(key = "e-next") { EmptyNote("Keine Termine in den nächsten 7 Tagen.") }
+        item(key = 10) { SectionHeader(stringResource(Res.string.today_next)) }
+        if (overview.nextDays.isEmpty()) item(key = 11) { EmptyNote(stringResource(Res.string.today_next_empty)) }
         overview.nextDays.forEach { day ->
-            item(key = "nd-${day.date}") { DayHeading(day.date, today) }
+            item(key = "d${day.date}") { DayHeading(day.date, today) }
             items(day.entries, key = { "n-${it.id}" }) { item ->
                 CalendarRow(item, data, own = data.selfId in item.people) { opened = item.id }
             }
         }
-        item(key = "to-upcoming") {
+        item(key = 12) {
             OutlinedButton(
                 onClick = { model.select(Tab.UPCOMING) },
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
-            ) { Text("Ganzer Kalender in Demnächst") }
+            ) { Text(stringResource(Res.string.today_to_upcoming)) }
         }
-        item(key = "done") { DoneThisWeek(data, model) }
+        item(key = 13) { DoneThisWeek(data, model) }
     }
     OpenedDialog(opened, data, model, photos) { opened = null }
 }
@@ -138,7 +152,7 @@ private fun TodayLine(today: LocalDate) {
 private fun DoneThisWeek(data: FamilyData, model: AppModel) {
     val c = LocalFamilyColors.current
     Text(
-        "Diese Woche erledigt: ${Views.doneThisWeek(data, model.today())}",
+        stringResource(Res.string.today_done_week, Views.doneThisWeek(data, model.today())),
         Modifier.fillMaxWidth().padding(top = 16.dp),
         color = c.textSecondary, fontSize = 14.sp,
     )
@@ -157,7 +171,7 @@ private fun UrgentRow(r: Reminder, data: FamilyData, planner: ReminderPlanner, m
         Modifier.fillMaxWidth().padding(vertical = 3.dp).heightIn(min = 48.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(if (r.kind == ReminderKind.DUE_TODAY) c.card else c.overdue.copy(alpha = OVERDUE_TINT))
-            .clickable(onClickLabel = "Öffnen", role = Role.Button, onClick = onOpen)
+            .clickable(onClickLabel = stringResource(Res.string.cal_open), role = Role.Button, onClick = onOpen)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -167,7 +181,7 @@ private fun UrgentRow(r: Reminder, data: FamilyData, planner: ReminderPlanner, m
             val color = if (r.kind == ReminderKind.DUE_TODAY) c.textSecondary else c.overdue
             Text(planner.reason(r, data), fontSize = 13.sp, color = color)
         }
-        if (othersOverdue) Button(onClick = { model.takeOver(item) }) { Text("Übernehmen") }
+        if (othersOverdue) Button(onClick = { model.takeOver(item) }) { Text(stringResource(Res.string.cal_apply)) }
         else PeopleDots(data, item.people)
     }
 }
