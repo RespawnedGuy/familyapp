@@ -139,7 +139,7 @@ fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader
 }
 
 @Composable
-private fun PersonChip(
+internal fun PersonChip(
     data: FamilyData,
     selectedId: String?,
     origin: Origin?,
@@ -176,7 +176,7 @@ private fun PersonChip(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DateChip(item: Item, today: LocalDate, onPick: (LocalDate?) -> Unit) {
+internal fun DateChip(item: Item, today: LocalDate, onPick: (LocalDate?) -> Unit) {
     var open by remember { mutableStateOf(false) }
     var picker by remember { mutableStateOf(false) }
     val label = when {
@@ -318,78 +318,6 @@ fun TaskRow(
         }
     }
     if (editing) ItemDialog(item, data, model, photos) { editing = false }
-}
-
-/**
- * Details of one entry, opened by a tap wherever it is listed ("Heute wichtig", "Meins", Eingang,
- * Demnächst, Suchen). Nils, 03.12.2026: a list that only shows things gets in the way, it must
- * let you act. So who, for whom, until when, done, take over, put back and delete are all here.
- * Chips and buttons apply at once with undo in the snackbar, like on the inbox card.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun ItemDialog(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader?, onClose: () -> Unit) {
-    val c = LocalFamilyColors.current
-    var title by remember(item.id) { mutableStateOf(item.title) }
-    val saveTitle = { if (title.isNotBlank() && title != item.title) model.rename(item, title) }
-    // Every button that ends the dialog keeps a changed title instead of dropping it silently.
-    val act: (() -> Unit) -> Unit = { action -> saveTitle(); onClose(); action() }
-    val active = item.status == ItemStatus.OPEN || item.status == ItemStatus.INBOX
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("Eintrag") },
-        text = {
-            // Scrolls at 200 % font size, where photo, chips and buttons no longer fit (P1-4).
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text("Titel") },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                item.photoPath?.let { PhotoThumb(it, photos, height = 200) }
-                if (active) ItemChips(item, data, model) else StatusLabel(item, data)
-                if (item.reasons.isNotEmpty()) {
-                    Text("Regel: " + item.reasons.joinToString(" · "), color = c.textTertiary, fontSize = 12.sp)
-                }
-                ItemActions(item, data, model, act)
-            }
-        },
-        confirmButton = { TextButton(onClick = { saveTitle(); onClose() }) { Text("Fertig") } },
-    )
-}
-
-/**
- * Who, until when, for whom; for an appointment also the time and who takes part, which then
- * replaces "betrifft" (an appointment can involve several people).
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ItemChips(item: Item, data: FamilyData, model: AppModel) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        PersonChip(
-            data = data,
-            selectedId = item.assignee,
-            origin = item.assigneeOrigin,
-            question = "Wer kümmert sich?",
-            prefix = null,
-            allowNone = false,
-            onPick = { id -> id?.let { model.setAssignee(item, it) } },
-        )
-        DateChip(item, model.today()) { model.setDue(item, it) }
-        EventChips(item, data, model)
-        if (!item.isEvent) {
-            PersonChip(
-                data = data,
-                selectedId = item.concerns,
-                origin = item.concernsOrigin,
-                question = "Betrifft wen?",
-                prefix = "betrifft",
-                allowNone = true,
-                onPick = { model.setConcerns(item, it) },
-            )
-        }
-    }
 }
 
 /** Status with the person who finished it: done work is visible to everyone (P0-5). */
