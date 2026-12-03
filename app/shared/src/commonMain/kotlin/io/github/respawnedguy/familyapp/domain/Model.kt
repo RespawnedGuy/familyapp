@@ -167,6 +167,8 @@ data class FamilyData(
     val meals: List<PlannedMeal> = emptyList(),
     /** Where the family shops (0 or 1 record, [ShoppingPlace.ID]); added like recipes. */
     val places: List<ShoppingPlace> = emptyList(),
+    /** Notes, places, photos, voice recordings and links of tasks (03.12.2026); added like recipes. */
+    val extras: List<ItemExtra> = emptyList(),
 ) {
     val place: ShoppingPlace? get() = places.firstOrNull { it.id == ShoppingPlace.ID }
     val self: Member? get() = members.firstOrNull { it.id == selfId }

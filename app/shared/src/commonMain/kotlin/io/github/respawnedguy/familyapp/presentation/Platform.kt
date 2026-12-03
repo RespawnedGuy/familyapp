@@ -45,7 +45,8 @@ sealed interface PhotoResult {
     data class Problem(val message: String) : PhotoResult
 }
 
-interface PlatformServices : DeviceMeasurements, ScreenControl, RecipeSources, ContactActions, OfferSources {
+interface PlatformServices :
+    DeviceMeasurements, ScreenControl, RecipeSources, ContactActions, OfferSources, ExtraSources {
     /** Null where no recognizer is available; the capture sheet then offers text instead. */
     val speech: SpeechInput?
 

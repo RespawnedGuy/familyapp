@@ -4,6 +4,7 @@ import io.github.respawnedguy.familyapp.data.FamilyRepository
 import io.github.respawnedguy.familyapp.data.usedPhotoNames
 import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.Item
+import io.github.respawnedguy.familyapp.domain.ItemExtra
 import io.github.respawnedguy.familyapp.domain.Member
 import io.github.respawnedguy.familyapp.domain.Stamp
 import io.github.respawnedguy.familyapp.domain.Tombstone
@@ -33,10 +34,12 @@ data class SyncRecords(
     val portfolio: List<PortfolioEntry> = emptyList(),
     val meals: List<PlannedMeal> = emptyList(),
     val places: List<ShoppingPlace> = emptyList(),
+    /** Notes, places, photos, voice recordings and links of tasks; older apps skip them. */
+    val extras: List<ItemExtra> = emptyList(),
 ) {
     val size: Int
         get() = members.size + items.size + tombstones.size + recipes.size + shopping.size +
-            contacts.size + contactLinks.size + portfolio.size + meals.size + places.size
+            contacts.size + contactLinks.size + portfolio.size + meals.size + places.size + extras.size
 }
 
 /**
@@ -53,20 +56,10 @@ object SyncMerge {
     /** Newest stamp per record id, records and tombstones together. Small enough to send every time. */
     fun digest(data: FamilyData): Map<String, Stamp> {
         val out = HashMap<String, Stamp>()
-        fun put(id: String, stamp: Stamp) {
+        for ((id, stamp) in stamps(data)) {
             val old = out[id]
             if (old == null || stamp > old) out[id] = stamp
         }
-        data.members.forEach { put(it.id, it.stamp) }
-        data.items.forEach { put(it.id, it.stamp) }
-        data.tombstones.forEach { put(it.id, it.stamp) }
-        data.recipes.forEach { put(it.id, it.stamp) }
-        data.shopping.forEach { put(it.id, it.stamp) }
-        data.contacts.forEach { put(it.id, it.stamp) }
-        data.contactLinks.forEach { put(it.id, it.stamp) }
-        data.portfolio.forEach { put(it.id, it.stamp) }
-        data.meals.forEach { put(it.id, it.stamp) }
-        data.places.forEach { put(it.id, it.stamp) }
         return out
     }
 
@@ -88,6 +81,7 @@ object SyncMerge {
             portfolio = data.portfolio.filter { wanted(it.id, it.stamp) },
             meals = data.meals.filter { wanted(it.id, it.stamp) },
             places = data.places.filter { wanted(it.id, it.stamp) },
+            extras = data.extras.filter { wanted(it.id, it.stamp) },
         )
     }
 
@@ -151,7 +145,8 @@ object SyncMerge {
 
     /**
      * Records that delete themselves (a newer version with deleted = true): recipes, shopping entries,
-     * contacts, facts, planned dishes, the shopping place. Plain last-writer-wins per id covers them.
+     * contacts, facts, planned dishes, the shopping place, task additions. Plain last-writer-wins per
+     * id covers them.
      */
     private fun mergeSelfDeleting(
         data: FamilyData,
@@ -169,8 +164,10 @@ object SyncMerge {
             newestWins(data.portfolio, incoming.portfolio, PortfolioEntry::id, PortfolioEntry::stamp)
         val (meals, mealsChanged) = newestWins(data.meals, incoming.meals, PlannedMeal::id, PlannedMeal::stamp)
         val (places, placesChanged) = newestWins(data.places, incoming.places, ShoppingPlace::id, ShoppingPlace::stamp)
+        val incomingExtras = incoming.extras.map { it.copy(filePath = it.filePath?.let(localPhoto(photoPath))) }
+        val (extras, extrasChanged) = newestWins(data.extras, incomingExtras, ItemExtra::id, ItemExtra::stamp)
         val changed = recipesChanged + shoppingChanged + contactsChanged + linksChanged + portfolioChanged +
-            mealsChanged + placesChanged
+            mealsChanged + placesChanged + extrasChanged
         val merged = data.copy(
             recipes = recipes,
             shopping = shopping,
@@ -179,6 +176,7 @@ object SyncMerge {
             portfolio = portfolio,
             meals = meals,
             places = places,
+            extras = extras,
         )
         return merged to changed
     }
@@ -259,9 +257,8 @@ object SyncMerge {
             e.copy(memberId = map(e.memberId) ?: e.memberId, changedBy = map(e.changedBy), stamp = restamp())
         }
         val meals = adoptMeals(local.meals, ::map, restamp)
-        val familyIds = (family.members.map { it.id } + family.items.map { it.id } +
-            family.recipes.map { it.id } + family.shopping.map { it.id } + family.contacts.map { it.id } +
-            family.contactLinks.map { it.id } + family.portfolio.map { it.id } + family.meals.map { it.id }).toSet()
+        val extras = adoptExtras(local.extras, ::map, restamp)
+        val familyIds = familyIds(family)
         return local.copy(
             selfId = selfMemberId,
             members = family.members + keptMembers.filter { it.id !in familyIds },
@@ -272,6 +269,7 @@ object SyncMerge {
             contactLinks = family.contactLinks + links.filter { it.id !in familyIds },
             portfolio = family.portfolio + portfolio.filter { it.id !in familyIds },
             meals = family.meals + meals.filter { it.id !in familyIds },
+            extras = family.extras + extras.filter { it.id !in familyIds },
             // The family's place wins; a joining phone keeps its own only if the family has none yet.
             places = family.places.ifEmpty { local.places.map { it.copy(stamp = restamp()) } },
             tombstones = family.tombstones + local.tombstones.filter { t -> family.tombstones.none { it.id == t.id } },
@@ -285,3 +283,29 @@ object SyncMerge {
 
     private fun key(name: String) = name.trim().lowercase()
 }
+
+/** Id and stamp of every record of every kind, for [digest]. */
+private fun stamps(data: FamilyData): Sequence<Pair<String, Stamp>> = sequenceOf(
+    data.members.map { it.id to it.stamp },
+    data.items.map { it.id to it.stamp },
+    data.tombstones.map { it.id to it.stamp },
+    data.recipes.map { it.id to it.stamp },
+    data.shopping.map { it.id to it.stamp },
+    data.contacts.map { it.id to it.stamp },
+    data.contactLinks.map { it.id to it.stamp },
+    data.portfolio.map { it.id to it.stamp },
+    data.meals.map { it.id to it.stamp },
+    data.places.map { it.id to it.stamp },
+    data.extras.map { it.id to it.stamp },
+).flatten()
+
+private fun adoptExtras(extras: List<ItemExtra>, map: (String?) -> String?, restamp: () -> Stamp) =
+    extras.map { e ->
+        e.copy(createdBy = map(e.createdBy) ?: e.createdBy, changedBy = map(e.changedBy), stamp = restamp())
+    }
+
+private fun familyIds(family: SyncRecords): Set<String> =
+    (family.members.map { it.id } + family.items.map { it.id } +
+        family.recipes.map { it.id } + family.shopping.map { it.id } + family.contacts.map { it.id } +
+        family.contactLinks.map { it.id } + family.portfolio.map { it.id } + family.meals.map { it.id } +
+        family.extras.map { it.id }).toSet()

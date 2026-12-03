@@ -16,6 +16,8 @@ import android.provider.ContactsContract
 import android.provider.DocumentsContract
 import android.provider.Settings
 import android.view.WindowManager
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import io.github.respawnedguy.familyapp.data.BackupCrypto
 import io.github.respawnedguy.familyapp.data.BackupFolder
@@ -37,10 +39,14 @@ import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.ResourceUsage
 import io.github.respawnedguy.familyapp.domain.contacts.ContactDraft
 import io.github.respawnedguy.familyapp.presentation.BackupContent
+import io.github.respawnedguy.familyapp.presentation.LocationResult
 import io.github.respawnedguy.familyapp.presentation.PhotoResult
 import io.github.respawnedguy.familyapp.presentation.PlatformServices
 import io.github.respawnedguy.familyapp.presentation.RestoreRead
 import io.github.respawnedguy.familyapp.presentation.SpeechInput
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -154,9 +160,18 @@ class AndroidPlatform(private val app: FamilyApplication) : PlatformServices {
     fun onPhotoResult(ok: Boolean) {
         val taken = pendingPhoto?.takeIf { ok && it.length() > 0 }?.absolutePath
         if (photoCallback == null) {
-            // The app was ended while the camera was open: no one waits any more, save it anyway.
-            if (taken != null) app.model.capturePhotoAfterRestart(taken) else pendingPhoto?.delete()
+            // The app was ended while the camera was open: no one waits any more, save it anyway,
+            // as a new capture or added to the task the photo was taken for.
+            val forTask = pendingTask
+            when {
+                taken == null -> pendingPhoto?.delete()
+                forTask != null -> shrinkThen(taken) { r ->
+                    if (r is PhotoResult.Taken) app.model.extras.photoAfterRestart(forTask, r.path)
+                }
+                else -> app.model.capturePhotoAfterRestart(taken)
+            }
             pendingPhoto = null
+            pendingTask = null
             return
         }
         finishPhoto(if (taken != null) PhotoResult.Taken(taken) else PhotoResult.Cancelled)
@@ -169,6 +184,76 @@ class AndroidPlatform(private val app: FamilyApplication) : PlatformServices {
         photoCallback = null
         callback?.invoke(result)
     }
+
+    // ---- Task additions: photos, voice, place (03.12.2026) ---------------------------------------
+
+    /** The task a camera photo is for, kept on disk like [pendingPhoto] for the same reason. */
+    private var pendingTask: String?
+        get() = cameraPrefs.getString(PENDING_TASK, null)
+        set(value) {
+            val edit = cameraPrefs.edit()
+            if (value == null) edit.remove(PENDING_TASK) else edit.putString(PENDING_TASK, value)
+            edit.apply()
+        }
+
+    private var pickCallback: ((PhotoResult) -> Unit)? = null
+
+    override val canAttachPhotos: Boolean = true
+
+    override fun attachPhoto(itemId: String, fromCamera: Boolean, onResult: (PhotoResult) -> Unit) {
+        val shrunk: (PhotoResult) -> Unit = { r ->
+            if (r is PhotoResult.Taken) shrinkThen(r.path, onResult) else onResult(r)
+        }
+        if (fromCamera) {
+            pendingTask = itemId
+            takePhoto { r ->
+                pendingTask = null
+                shrunk(r)
+            }
+            return
+        }
+        val a = activity ?: return onResult(PhotoResult.Problem(PICKER_BUSY))
+        pickCallback = shrunk
+        val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+        if (runCatching { a.pickImage.launch(request) }.isFailure) {
+            pickCallback = null
+            onResult(PhotoResult.Problem("Auf diesem Handy gibt es keine Bildauswahl."))
+        }
+    }
+
+    /** The picked picture is copied with the same checks as a shared one (TE-1 to TE-4), then shrunk. */
+    fun onImagePicked(uri: Uri?) {
+        val callback = pickCallback.also { pickCallback = null } ?: return
+        if (uri == null) return callback(PhotoResult.Cancelled)
+        app.scope.launch {
+            val image = withContext(Dispatchers.IO) { importSharedImage(uri, null) }
+            when (image) {
+                is SharedImage.Accepted -> callback(PhotoResult.Taken(image.path))
+                is SharedImage.Rejected -> callback(PhotoResult.Problem(image.why.reason))
+            }
+        }
+    }
+
+    private fun shrinkThen(path: String, onResult: (PhotoResult) -> Unit) {
+        app.scope.launch {
+            val small = withContext(Dispatchers.IO) { TaskPhotoShrinker.shrink(File(path), photoDir) }
+            onResult(small?.let { PhotoResult.Taken(it) } ?: PhotoResult.Problem("Das Bild ließ sich nicht lesen."))
+        }
+    }
+
+    override val voiceRecorder = AndroidVoiceRecorder(app, { photoDir }, { activity })
+
+    override val voicePlayer = AndroidVoicePlayer()
+
+    private val locator = AndroidLocator(app) { activity }
+
+    override val canLocate: Boolean = true
+
+    override fun currentLocation(onResult: (LocationResult) -> Unit) = locator.locate(onResult)
+
+    /** geo: with a pin; the map app gets only these coordinates, nothing else about the task. */
+    override fun showCoordinates(lat: Double, lon: Double, label: String): Boolean =
+        launch(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$lat,$lon?q=$lat,$lon(${Uri.encode(label)})")))
 
     // ---- Backup folder (Storage Access Framework) ---------------------------------------------
 
@@ -404,6 +489,8 @@ class AndroidPlatform(private val app: FamilyApplication) : PlatformServices {
 }
 
 private const val PENDING_PHOTO = "pendingPhoto"
+private const val PENDING_TASK = "pendingTask"
+private const val PICKER_BUSY = "Bildauswahl gerade nicht erreichbar. Bitte nochmal tippen."
 private const val CAMERA_BUSY = "Kamera gerade nicht erreichbar. Bitte nochmal tippen."
 private const val CAMERA_DENIED = "Ohne Kamera-Erlaubnis gibt es kein Foto. " +
     "Erlauben kannst du sie in den Android-Einstellungen unter Apps, FamilyApp, Berechtigungen. " +

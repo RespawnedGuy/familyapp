@@ -280,4 +280,38 @@
     <string name="offers_rejected_item">%1$s ist nicht %2$s</string>
     <string name="offers_rejected_remove">Wieder zählen</string>
     <string name="offers_attribution">Postleitzahlen: GeoNames (geonames.org), Lizenz CC BY 4.0.</string>
+
+    <!-- Task additions: note, place, photos, voice, links (03.12.2026) -->
+    <string name="extras_note">Notiz</string>
+    <string name="extras_photo_preparing">Foto wird vorbereitet …</string>
+    <string name="extras_link_open">Link öffnen: %1$s</string>
+    <string name="extras_remove">Entfernen</string>
+    <string name="extras_no_browser">Kein Browser gefunden, der den Link öffnet.</string>
+    <string name="extras_add_note">+ Notiz</string>
+    <string name="extras_add_place">+ Ort</string>
+    <string name="extras_add_photo">+ Foto</string>
+    <string name="extras_add_gallery">+ Bild aus Galerie</string>
+    <string name="extras_add_voice">+ Sprachnotiz</string>
+    <string name="extras_add_link">+ Link</string>
+    <string name="extras_accuracy">%1$s (±%2$d m)</string>
+    <string name="extras_gps">Standort</string>
+    <string name="extras_no_map">Keine Karten-App gefunden.</string>
+    <string name="extras_show_map">Auf Karte zeigen</string>
+    <string name="extras_address_instead">Statt Standort eine Adresse eintippen:</string>
+    <string name="extras_address">Ort oder Adresse</string>
+    <string name="extras_locating">Standort wird bestimmt …</string>
+    <string name="extras_locate">Meinen Standort nehmen</string>
+    <string name="extras_photo_open">Foto, antippen zum Vergrößern</string>
+    <string name="extras_photo_missing">Foto kommt beim Abgleich</string>
+    <string name="extras_close">Schließen</string>
+    <string name="extras_link_field">Link einfügen</string>
+    <string name="extras_link_add">Hinzufügen</string>
+    <string name="extras_voice_stop">Stopp</string>
+    <string name="extras_voice_play">Abspielen</string>
+    <string name="extras_voice_length">Sprachnotiz %1$s</string>
+    <string name="extras_voice_by">von %1$s</string>
+    <string name="extras_recording">Aufnahme läuft %1$s</string>
+    <string name="extras_mic_starting">Mikrofon startet …</string>
+    <string name="extras_recording_limit">endet von selbst nach %1$s</string>
+    <string name="extras_discard">Verwerfen</string>
 </resources>

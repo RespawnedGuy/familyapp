@@ -1,6 +1,9 @@
 package io.github.respawnedguy.familyapp.ui
 
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import io.github.respawnedguy.familyapp.domain.ExtraViews
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -309,6 +312,8 @@ fun TaskRow(
                     }
                     data.member(item.concerns)?.let { add("betrifft ${it.name}") }
                 }
+                val extras = ExtraViews.summary(ExtraViews.of(data, item.id))
+                if (extras.isNotEmpty()) Text(extras, color = c.textTertiary, fontSize = 12.sp)
                 if (parts.isNotEmpty()) {
                     val overdue = item.due?.let { DateFormat.overdue(it, today) } != null
                     Text(
@@ -332,29 +337,38 @@ fun TaskRow(
     if (editing) ItemDialog(item, model, photos) { editing = false }
 }
 
-/** Details: rename, see the photo, put back, delete (with undo, no confirmation dialog). */
+/**
+ * Details: rename, see the photo, add note, place, photos, voice recordings and links, put back,
+ * delete (with undo, no confirmation dialog). Closing by tapping outside or "back" saves like
+ * "Speichern", so a typed note is never lost; only "Abbrechen" throws the typing away.
+ */
 @Composable
 fun ItemDialog(item: Item, model: AppModel, photos: PhotoLoader?, onClose: () -> Unit) {
     var title by remember(item.id) { mutableStateOf(item.title) }
+    val drafts = rememberExtraDrafts(model, item.id)
+    val save = {
+        onClose()
+        if (title != item.title) model.rename(item, title)
+        saveExtraDrafts(model, item.id, drafts)
+    }
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = save,
         title = { Text("Eintrag") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Titel") }, modifier = Modifier.fillMaxWidth())
                 item.photoPath?.let { PhotoThumb(it, photos, height = 200) }
+                ItemExtrasSection(item.id, model, photos, drafts)
                 if (item.reasons.isNotEmpty()) Text("Regel: " + item.reasons.joinToString(" · "), fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (item.status != ItemStatus.INBOX) {
-                        TextButton(onClick = { onClose(); model.reopen(item) }) { Text("Zurück in den Eingang") }
+                        TextButton(onClick = { save(); model.reopen(item) }) { Text("Zurück in den Eingang") }
                     }
                     TextButton(onClick = { onClose(); model.delete(item) }) { Text("Löschen") }
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = { onClose(); if (title != item.title) model.rename(item, title) }) { Text("Speichern") }
-        },
+        confirmButton = { TextButton(onClick = save) { Text("Speichern") } },
         dismissButton = { TextButton(onClick = onClose) { Text("Abbrechen") } },
     )
 }
