@@ -48,6 +48,22 @@ import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.Item
 import io.github.respawnedguy.familyapp.domain.MemberKind
 import io.github.respawnedguy.familyapp.presentation.AppModel
+import io.github.respawnedguy.familyapp.resources.Res
+import io.github.respawnedguy.familyapp.resources.cal_all_day
+import io.github.respawnedguy.familyapp.resources.cal_all_day_event
+import io.github.respawnedguy.familyapp.resources.cal_apply
+import io.github.respawnedguy.familyapp.resources.cal_done
+import io.github.respawnedguy.familyapp.resources.cal_no_event
+import io.github.respawnedguy.familyapp.resources.cal_open
+import io.github.respawnedguy.familyapp.resources.cal_time_at
+import io.github.respawnedguy.familyapp.resources.cal_time_pick
+import io.github.respawnedguy.familyapp.resources.cal_time_question
+import io.github.respawnedguy.familyapp.resources.cal_time_title
+import io.github.respawnedguy.familyapp.resources.cal_who_question
+import io.github.respawnedguy.familyapp.resources.cal_who_set
+import io.github.respawnedguy.familyapp.resources.common_cancel
+import io.github.respawnedguy.familyapp.resources.family_member_self
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.datetime.LocalTime
 
 private const val DOT_OVERLAP = 0.3f
@@ -97,6 +113,7 @@ fun personTint(data: FamilyData, item: Item): Color {
 fun CalendarRow(item: Item, data: FamilyData, own: Boolean, note: String? = null, onOpen: () -> Unit) {
     val c = LocalFamilyColors.current
     val large = largeFont()
+    val openLabel = stringResource(Res.string.cal_open)
     val lead: @Composable (Modifier) -> Unit = { m ->
         Text(
             CalendarFormat.lead(item), m,
@@ -107,7 +124,7 @@ fun CalendarRow(item: Item, data: FamilyData, own: Boolean, note: String? = null
     Row(
         Modifier.fillMaxWidth().padding(vertical = 3.dp).heightIn(min = 48.dp)
             .clip(RoundedCornerShape(14.dp)).background(personTint(data, item))
-            .clickable(onClickLabel = "Öffnen", role = Role.Button, onClick = onOpen)
+            .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onOpen)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -140,16 +157,16 @@ private fun TimeChip(item: Item, onPick: (LocalTime?, Boolean) -> Unit) {
     var open by remember { mutableStateOf(false) }
     var picker by remember { mutableStateOf(false) }
     val label = when {
-        item.time != null -> "um " + CalendarFormat.time(item.time)
-        item.isEvent -> "ganztags"
-        else -> "Uhrzeit?"
+        item.time != null -> stringResource(Res.string.cal_time_at, CalendarFormat.time(item.time))
+        item.isEvent -> stringResource(Res.string.cal_all_day)
+        else -> stringResource(Res.string.cal_time_question)
     }
     Box {
         DecisionChip(label = label, missing = !item.isEvent, suggested = false, onClick = { open = true })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(text = { Text("Uhrzeit wählen …") }, onClick = { open = false; picker = true })
-            DropdownMenuItem(text = { Text("Ganztägiger Termin") }, onClick = { open = false; onPick(null, true) })
-            DropdownMenuItem(text = { Text("Kein Termin, eine Aufgabe") }, onClick = {
+            DropdownMenuItem(text = { Text(stringResource(Res.string.cal_time_pick)) }, onClick = { open = false; picker = true })
+            DropdownMenuItem(text = { Text(stringResource(Res.string.cal_all_day_event)) }, onClick = { open = false; onPick(null, true) })
+            DropdownMenuItem(text = { Text(stringResource(Res.string.cal_no_event)) }, onClick = {
                 open = false
                 onPick(null, false)
             })
@@ -163,14 +180,14 @@ private fun TimeChip(item: Item, onPick: (LocalTime?, Boolean) -> Unit) {
         )
         AlertDialog(
             onDismissRequest = { picker = false },
-            title = { Text("Uhrzeit") },
+            title = { Text(stringResource(Res.string.cal_time_title)) },
             text = { TimePicker(state) },
             confirmButton = {
                 TextButton(onClick = { picker = false; onPick(LocalTime(state.hour, state.minute), false) }) {
-                    Text("Übernehmen")
+                    Text(stringResource(Res.string.cal_apply))
                 }
             },
-            dismissButton = { TextButton(onClick = { picker = false }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { picker = false }) { Text(stringResource(Res.string.common_cancel)) } },
         )
     }
 }
@@ -182,7 +199,7 @@ private fun ParticipantsChip(item: Item, data: FamilyData, onPick: (List<String>
     var open by remember { mutableStateOf(false) }
     val people = item.people
     DecisionChip(
-        label = if (people.isEmpty()) "Wer ist dabei?" else "dabei",
+        label = if (people.isEmpty()) stringResource(Res.string.cal_who_question) else stringResource(Res.string.cal_who_set),
         missing = people.isEmpty(),
         suggested = false,
         onClick = { open = true },
@@ -192,7 +209,7 @@ private fun ParticipantsChip(item: Item, data: FamilyData, onPick: (List<String>
         val chosen = remember(item.id) { mutableStateListOf<String>().apply { addAll(people) } }
         AlertDialog(
             onDismissRequest = { open = false },
-            title = { Text("Wer ist dabei?") },
+            title = { Text(stringResource(Res.string.cal_who_question)) },
             text = {
                 Column {
                     data.members.sortedBy { it.kind != MemberKind.ADULT }.forEach { m ->
@@ -207,14 +224,14 @@ private fun ParticipantsChip(item: Item, data: FamilyData, onPick: (List<String>
                         ) {
                             Checkbox(checked = on, onCheckedChange = null)
                             PersonDot(m, 24.dp)
-                            val name = if (m.id == data.selfId) "${m.name} (ich)" else m.name
+                            val name = if (m.id == data.selfId) stringResource(Res.string.family_member_self, m.name) else m.name
                             Text(name, color = c.text, fontSize = 16.sp)
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { open = false; onPick(chosen.toList()) }) { Text("Fertig") } },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("Abbrechen") } },
+            confirmButton = { TextButton(onClick = { open = false; onPick(chosen.toList()) }) { Text(stringResource(Res.string.cal_done)) } },
+            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(Res.string.common_cancel)) } },
         )
     }
 }

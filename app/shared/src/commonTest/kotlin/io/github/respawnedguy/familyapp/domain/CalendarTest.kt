@@ -28,7 +28,7 @@ class CalendarTest {
     private fun data(vararg items: Item) =
         FamilyData(deviceId = "d", selfId = "n", members = listOf(nils, lisa, mia, ben), items = items.toList())
 
-    private fun day(n: Int) = LocalDate(2026, if (n >= 30) 11 else 12, n)
+    private fun day(n: Int) = LocalDate(2026, 12, n)
 
     @Test
     fun dayIsSortedAllDayAndDeadlinesFirstThenByTime() {
