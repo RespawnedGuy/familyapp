@@ -46,7 +46,12 @@ fun ItemDialog(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoade
         text = {
             // Scrolls at 200 % font size, where photo, chips and buttons no longer fit (P1-4).
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Titel") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("Titel") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 item.photoPath?.let { PhotoThumb(it, photos, height = 200) }
                 if (active) ItemChips(item, data, model) else StatusLabel(item, data)
                 if (item.reasons.isNotEmpty()) {
