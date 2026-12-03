@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
     private val app get() = application as FamilyApplication
     private var updatePlatform: AndroidUpdatePlatform? = null
     private var updates: UpdateController? = null
-    private var micCallback: ((Boolean) -> Unit)? = null
+    private var permissionCallback: ((Boolean) -> Unit)? = null
 
     val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok -> app.platform.onPhotoResult(ok) }
     val openTree = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> app.platform.onFolderPicked(uri) }
@@ -37,9 +37,10 @@ class MainActivity : ComponentActivity() {
     val pickContact = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         app.platform.onContactPicked(result.data?.data?.takeIf { result.resultCode == RESULT_OK })
     }
-    private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        micCallback?.invoke(granted)
-        micCallback = null
+    /** Microphone on the first speech capture, camera on the first photo; never at install. */
+    private val runtimePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        permissionCallback?.invoke(granted)
+        permissionCallback = null
     }
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -51,9 +52,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    fun requestMicrophone(onResult: (Boolean) -> Unit) {
-        micCallback = onResult
-        micPermission.launch(android.Manifest.permission.RECORD_AUDIO)
+    fun requestPermission(permission: String, onResult: (Boolean) -> Unit) {
+        permissionCallback = onResult
+        runtimePermission.launch(permission)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
