@@ -32,7 +32,7 @@ private class FakeSpeech : SpeechInput {
 
 private class FakePlatform(override val speech: SpeechInput?) : PlatformServices {
     var elapsed = 0L
-    var photoCallback: ((String?) -> Unit)? = null
+    var photoCallback: ((PhotoResult) -> Unit)? = null
     val backups = mutableListOf<String>()
     val backupCodes = mutableListOf<String>()
 
@@ -40,7 +40,7 @@ private class FakePlatform(override val speech: SpeechInput?) : PlatformServices
     var stored: Pair<String, String>? = null
     override fun elapsedMs() = elapsed
     override fun reducedMotion() = false
-    override fun takePhoto(onResult: (String?) -> Unit) { photoCallback = onResult }
+    override fun takePhoto(onResult: (PhotoResult) -> Unit) { photoCallback = onResult }
     override fun pickBackupFolder(onResult: (String?) -> Unit) = onResult("ordner")
     override fun writeBackup(folder: String, backup: BackupContent): String? {
         backups += backup.json
@@ -143,12 +143,31 @@ class AppModelTest {
         val platform = FakePlatform(FakeSpeech())
         val m = model(platform = platform)
         m.startCapture("Knopf", 0, CaptureAction.PHOTO)
-        platform.photoCallback!!(null)
+        platform.photoCallback!!(PhotoResult.Cancelled)
         assertEquals(CaptureState.Closed, m.capture.value)
         m.startCapture("Knopf", 0, CaptureAction.PHOTO)
-        platform.photoCallback!!("/photos/1.jpg")
+        platform.photoCallback!!(PhotoResult.Taken("/photos/1.jpg"))
         assertEquals("/photos/1.jpg", m.repo.current.items.single().photoPath)
         assertEquals("Foto", m.repo.current.items.single().title)
+    }
+
+    @Test
+    fun refusedCameraIsSaidOutLoudAndKeepsNothing() = runTest {
+        val platform = FakePlatform(FakeSpeech())
+        val m = model(platform = platform)
+        m.startCapture("Knopf", 0, CaptureAction.PHOTO)
+        platform.photoCallback!!(PhotoResult.Problem("Kamera nicht erlaubt."))
+        assertEquals(CaptureState.Problem("Kamera nicht erlaubt."), m.capture.value)
+        assertTrue(m.repo.current.items.isEmpty())
+    }
+
+    @Test
+    fun photoFromBeforeARestartIsStillSaved() = runTest {
+        val m = model()
+        m.capturePhotoAfterRestart("/photos/2.jpg")
+        val item = m.repo.current.items.single()
+        assertEquals("/photos/2.jpg", item.photoPath)
+        assertEquals(Source.PHOTO, item.source)
     }
 
     @Test
