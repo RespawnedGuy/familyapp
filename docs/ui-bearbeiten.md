@@ -30,7 +30,7 @@ Alle Pfade unter `app/shared/src/commonMain/kotlin/io/github/respawnedguy/family
 | Erfassen-Blatt (Sprechen, Tippen, Foto) | `ui/CaptureSheet.kt` | `CaptureSheet` |
 | Eingang-Karte mit Chips „Wer?“/„Wann?“ | `ui/Cards.kt` | `InboxCard`, `PersonChip`, `DateChip` |
 | Aufgabenzeile, Detail-Dialog | `ui/Cards.kt` | `TaskRow`, `ItemDialog` |
-| Personen-Punkt, Chip, Überschrift, Leertext, Wischen | `ui/Components.kt` | `PersonDot`, `DecisionChip`, `SectionHeader`, `EmptyNote`, `SwipeToDecide` |
+| Personen-Punkt, Chip, Überschrift, Leertext | `ui/Components.kt` | `PersonDot`, `DecisionChip`, `SectionHeader`, `EmptyNote` |
 | Farben (hell/dunkel), Personenfarben, Ecken, Animationsdauer | `ui/Theme.kt` | `LightFamilyColors`, `DarkFamilyColors`, `Motion` |
 | Symbole | `ui/Icons.kt` | `FamilyIcons` |
 
@@ -48,7 +48,7 @@ So geht's:
 1. `Previews.kt` öffnen, oben rechts im Editor **Split** wählen.
 2. Nach einer Änderung im UI-Code oben im Vorschaufenster auf **Build & Refresh** (Kreispfeil) klicken. Kleine Änderungen (Farben, Texte, dp) erscheinen oft sofort.
 3. Bequem arbeiten: Tab von `Previews.kt` rechts anklicken → *Split Right*. Links z. B. `Screens.kt` bearbeiten, rechts die Vorschau sehen.
-4. **Interaktiver Modus**: an einem Vorschaubild auf das Symbol „Start Interactive Mode“ klicken. Dann kann man Karten wischen, Chips antippen usw. Kamera und Mikrofon gibt es in der Vorschau nicht.
+4. **Interaktiver Modus**: an einem Vorschaubild auf das Symbol „Start Interactive Mode“ klicken. Dann kann man Knöpfe und Chips antippen usw. Kamera und Mikrofon gibt es in der Vorschau nicht.
 
 Warum in `androidMain` und nicht neben dem UI-Code? Android Studio zeigt Vorschauen aus `androidMain` zuverlässig an; Vorschauen in `commonMain` gehen mit unserer Compose-Version noch nicht stabil. Die Vorschauen rufen trotzdem genau den gemeinsamen UI-Code auf, iOS bleibt unberührt.
 
