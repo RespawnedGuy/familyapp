@@ -6,12 +6,12 @@ Die erste Installation geht von Hand. Danach aktualisiert sich die App selbst (s
 
 ## Weg A: über GitHub (Browser)
 
-1. Releases öffnen: `github.com/RespawnedGuy/familyapp-releases/releases` (öffentlich, keine Anmeldung nötig). Das oberste Release nehmen (Name „FamilyApp 0.x.y“). „CI-Testbuild“-Einträge im privaten Repo nie installieren.
+1. Releases öffnen: `github.com/RespawnedGuy/familyapp-releases/releases` (öffentlich, keine Anmeldung nötig). Das oberste Release nehmen (Name „FamilyApp 0.x.y“). „CI-Testbuild“-Einträge im Quellcode-Repo `familyapp` nie installieren.
 2. Weiter mit Schritt 3.
 3. Unter „Assets“ auf `familyapp-0.x.y.apk` tippen. Falls Chrome warnt („Datei kann schädlich sein“): „Trotzdem herunterladen“.
 4. Download antippen. Beim ersten Mal fragt Android, ob Chrome Apps installieren darf: „Einstellungen“ → „Dieser Quelle vertrauen“ einschalten → zurück.
 5. „Installieren“. Falls Google Play Protect fragt („Unbekannte App“): „Weitere Details“ → „Trotzdem installieren“. Einen Scan anzubieten ist in Ordnung.
-6. „Öffnen“. Es erscheint der Platzhalter-Bildschirm „FamilyApp“ mit Versionsnummer.
+6. „Öffnen“. Beim ersten Start fragt die App nach deinem Vornamen.
 
 ## Weg B: über Synology Drive
 
