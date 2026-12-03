@@ -1,6 +1,7 @@
 package io.github.respawnedguy.familyapp.ui
 
 import androidx.compose.foundation.layout.wrapContentHeight
+import io.github.respawnedguy.familyapp.domain.ExtraViews
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -297,6 +298,8 @@ fun TaskRow(
                     }
                     data.member(item.concerns)?.let { add("betrifft ${it.name}") }
                 }
+                val extras = ExtraViews.summary(ExtraViews.of(data, item.id))
+                if (extras.isNotEmpty()) Text(extras, color = c.textTertiary, fontSize = 12.sp)
                 if (parts.isNotEmpty()) {
                     val overdue = item.due?.let { DateFormat.overdue(it, today) } != null
                     Text(

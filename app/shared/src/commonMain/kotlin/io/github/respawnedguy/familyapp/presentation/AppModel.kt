@@ -96,6 +96,9 @@ class AppModel(
         kitchen.close()
     }
 
+    /** Note, place, photos, voice recordings and links of tasks, added later in the details. */
+    val extras = ItemExtrasModel(repo, platform, platform, platform::elapsedMs) { message, undo -> show(message, undo) }
+
     /** Pending latency measurement: which trigger, started when (monotonic ms). */
     private var latencyStart: Pair<String, Long>? = null
 

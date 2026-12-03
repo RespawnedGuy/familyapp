@@ -84,5 +84,11 @@ for PERM in READ_CONTACTS WRITE_CONTACTS CALL_PHONE; do
 done
 
 echo
+echo "== Standort nur auf Knopfdruck (Bedrohungsmodell ZU-4)"
+grep -q "uses-permission: name='android.permission.ACCESS_BACKGROUND_LOCATION'" <<<"$BADGING" \
+  && fail "Berechtigung ACCESS_BACKGROUND_LOCATION im Manifest (Standort nur im Vordergrund auf Tipp)" \
+  || pass "keine Berechtigung ACCESS_BACKGROUND_LOCATION"
+
+echo
 [ $FAILED -eq 0 ] && echo "ERGEBNIS: alle Prüfungen bestanden" || echo "ERGEBNIS: mindestens eine Prüfung fehlgeschlagen"
 exit $FAILED

@@ -51,12 +51,16 @@ import org.jetbrains.compose.resources.stringResource
 fun ItemDialog(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader?, onClose: () -> Unit) {
     val c = LocalFamilyColors.current
     var title by remember(item.id) { mutableStateOf(item.title) }
-    val saveTitle = { if (title.isNotBlank() && title != item.title) model.rename(item, title) }
-    // Every button that ends the dialog keeps a changed title instead of dropping it silently.
+    val drafts = rememberExtraDrafts(model, item.id)
+    val saveTitle = {
+        if (title.isNotBlank() && title != item.title) model.rename(item, title)
+        saveExtraDrafts(model, item.id, drafts)
+    }
+    // Every way out of the dialog keeps a changed title and a typed note instead of dropping them.
     fun act(action: () -> Unit) { saveTitle(); onClose(); action() }
     val active = item.status == ItemStatus.OPEN || item.status == ItemStatus.INBOX
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { saveTitle(); onClose() },
         title = { Text(stringResource(Res.string.item_dialog_title)) },
         text = {
             // Scrolls at 200 % font size, where photo, chips and buttons no longer fit (P1-4).
@@ -69,6 +73,7 @@ fun ItemDialog(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoade
                 )
                 item.photoPath?.let { PhotoThumb(it, photos, height = 200) }
                 if (active) ItemChips(item, data, model) else StatusLabel(item, data)
+                ItemExtrasSection(item.id, model, photos, drafts)
                 if (item.reasons.isNotEmpty()) {
                     Text(
                         stringResource(Res.string.item_rule, item.reasons.joinToString(" · ")),

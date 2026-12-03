@@ -17,6 +17,11 @@
     <!-- Photo capture and QR pairing. The QR library declares it anyway; once declared, Android also
          refuses the system camera app until it is granted, so it is asked on the first photo. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Place of a task: one position on the tap "Meinen Standort nehmen", never in the background
+         (no ACCESS_BACKGROUND_LOCATION, threat model ZU-4). Asked on that tap, not at install;
+         Android 12+ lets the person allow only the approximate position. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <!-- Deadline reminders (P1-1). Asked when the first deadline is confirmed, not at install. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -25,6 +30,8 @@
 
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <!-- Package visibility (Android 11+): find the speech service and a camera app. -->
     <queries>
