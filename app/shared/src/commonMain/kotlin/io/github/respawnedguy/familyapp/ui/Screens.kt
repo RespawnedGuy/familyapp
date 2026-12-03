@@ -1,6 +1,7 @@
 package io.github.respawnedguy.familyapp.ui
 
 import io.github.respawnedguy.familyapp.resources.urgent_title
+import io.github.respawnedguy.familyapp.resources.item_open
 import io.github.respawnedguy.familyapp.resources.family_people_hint
 import io.github.respawnedguy.familyapp.resources.search_contacts
 import io.github.respawnedguy.familyapp.domain.contacts.ContactViews
@@ -173,10 +174,11 @@ private fun UrgentCard(
             stringResource(Res.string.urgent_title), Modifier.semantics { heading() },
             fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.text,
         )
+        val openLabel = stringResource(Res.string.item_open)
         urgent.forEach { r ->
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
-                    .clickable(onClickLabel = "Öffnen", role = Role.Button) { onOpen(r.itemId) }
+                    .clickable(onClickLabel = openLabel, role = Role.Button) { onOpen(r.itemId) }
                     .padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -320,6 +322,7 @@ fun UpcomingScreen(data: FamilyData, model: AppModel, photos: PhotoLoader? = nul
     val today = model.today()
     val weeks = Views.upcoming(data, today)
     var opened by remember { mutableStateOf<String?>(null) }
+    val openLabel = stringResource(Res.string.item_open)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
         item { UpcomingMeals(data, model) }
         weeks.forEach { week ->
@@ -332,7 +335,7 @@ fun UpcomingScreen(data: FamilyData, model: AppModel, photos: PhotoLoader? = nul
                 val large = largeFont()
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(c.card)
-                        .clickable(onClickLabel = "Öffnen", role = Role.Button) { opened = item.id }.padding(12.dp),
+                        .clickable(onClickLabel = openLabel, role = Role.Button) { opened = item.id }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val overdueOpen = overdue != null && item.status == ItemStatus.OPEN
