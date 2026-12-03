@@ -1,7 +1,7 @@
 <h1 align="center">FamilyApp</h1>
 
 <p align="center">
-  <strong>Schnell rein, komplett später.</strong><br>
+  <strong>Schnell erfassen, gemeinsam tragen.</strong><br>
   Eine Familien-App gegen Mental Load: Sie nimmt das Vorausdenken und Nachhalten ab, nicht das Entscheiden.
 </p>
 
