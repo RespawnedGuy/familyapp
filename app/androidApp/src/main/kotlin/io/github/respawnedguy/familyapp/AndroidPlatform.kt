@@ -1,7 +1,10 @@
 package io.github.respawnedguy.familyapp
 
+import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -34,6 +37,7 @@ import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.ResourceUsage
 import io.github.respawnedguy.familyapp.domain.contacts.ContactDraft
 import io.github.respawnedguy.familyapp.presentation.BackupContent
+import io.github.respawnedguy.familyapp.presentation.PhotoResult
 import io.github.respawnedguy.familyapp.presentation.PlatformServices
 import io.github.respawnedguy.familyapp.presentation.RestoreRead
 import io.github.respawnedguy.familyapp.presentation.SpeechInput
@@ -95,35 +99,73 @@ class AndroidPlatform(private val app: FamilyApplication) : PlatformServices {
 
     // ---- Camera ------------------------------------------------------------------------------
 
-    private var pendingPhoto: File? = null
-    private var photoCallback: ((String?) -> Unit)? = null
+    private var photoCallback: ((PhotoResult) -> Unit)? = null
+
+    /**
+     * The file the camera app writes into. Kept on disk, not only in memory: Android may end this
+     * app while the camera app is open, and the photo should not be lost then.
+     */
+    private val cameraPrefs get() = app.getSharedPreferences("camera", Context.MODE_PRIVATE)
+    private var pendingPhoto: File?
+        get() = cameraPrefs.getString(PENDING_PHOTO, null)?.let(::File)?.takeIf { it.parentFile == photoDir }
+        set(value) = cameraPrefs.edit().apply { if (value == null) remove(PENDING_PHOTO) else putString(PENDING_PHOTO, value.absolutePath) }.apply()
 
     val photoDir: File get() = File(app.filesDir, "photos").apply { mkdirs() }
 
-    override fun takePhoto(onResult: (String?) -> Unit) {
-        val a = activity ?: return onResult(null)
+    /**
+     * The QR scanner library (ZXing) adds the CAMERA permission to the app. Once an app declares
+     * it, Android refuses to open even the system camera app until the permission is granted
+     * (SecurityException), so it is asked for here first, on the first photo, not at install.
+     */
+    override fun takePhoto(onResult: (PhotoResult) -> Unit) {
+        val a = activity ?: return onResult(PhotoResult.Problem(CAMERA_BUSY))
+        if (app.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            launchCamera(a, onResult)
+            return
+        }
+        a.requestCamera { granted ->
+            val current = activity
+            when {
+                !granted -> onResult(PhotoResult.Problem(CAMERA_DENIED))
+                current == null -> onResult(PhotoResult.Problem(CAMERA_BUSY))
+                else -> launchCamera(current, onResult)
+            }
+        }
+    }
+
+    private fun launchCamera(a: MainActivity, onResult: (PhotoResult) -> Unit) {
         val file = File(photoDir, "${UUID.randomUUID()}.jpg")
         val uri = FileProvider.getUriForFile(app, "${app.packageName}.files", file)
         pendingPhoto = file
         photoCallback = onResult
-        try {
+        val problem = try {
             a.takePicture.launch(uri)
+            null
         } catch (e: ActivityNotFoundException) {
-            onPhotoResult(false)
+            "Auf diesem Handy ist keine Kamera-App eingerichtet."
+        } catch (e: SecurityException) {
+            CAMERA_DENIED
         }
+        if (problem != null) finishPhoto(PhotoResult.Problem(problem))
     }
 
     fun onPhotoResult(ok: Boolean) {
-        val file = pendingPhoto
+        val taken = pendingPhoto?.takeIf { ok && it.length() > 0 }?.absolutePath
+        if (photoCallback == null) {
+            // The app was ended while the camera was open: no one waits any more, save it anyway.
+            if (taken != null) app.model.capturePhotoAfterRestart(taken) else pendingPhoto?.delete()
+            pendingPhoto = null
+            return
+        }
+        finishPhoto(if (taken != null) PhotoResult.Taken(taken) else PhotoResult.Cancelled)
+    }
+
+    private fun finishPhoto(result: PhotoResult) {
         val callback = photoCallback
+        if (result !is PhotoResult.Taken) pendingPhoto?.delete()
         pendingPhoto = null
         photoCallback = null
-        if (ok && file != null && file.length() > 0) {
-            callback?.invoke(file.absolutePath)
-        } else {
-            file?.delete()
-            callback?.invoke(null)
-        }
+        callback?.invoke(result)
     }
 
     // ---- Backup folder (Storage Access Framework) ---------------------------------------------
@@ -358,3 +400,8 @@ class AndroidPlatform(private val app: FamilyApplication) : PlatformServices {
         }.isSuccess
     }
 }
+
+private const val PENDING_PHOTO = "pendingPhoto"
+private const val CAMERA_BUSY = "Kamera gerade nicht erreichbar. Bitte nochmal tippen."
+private const val CAMERA_DENIED =
+    "Ohne Kamera-Erlaubnis gibt es kein Foto. Erlauben kannst du sie in den Android-Einstellungen unter Apps, FamilyApp, Berechtigungen. Sprechen und Tippen gehen immer."

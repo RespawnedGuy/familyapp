@@ -273,7 +273,7 @@ class AppModel(
             CaptureAction.PHOTO -> {
                 platform.speech?.cancel()
                 _capture.value = CaptureState.WaitingForPhoto
-                platform.takePhoto { path -> onPhoto(path) }
+                platform.takePhoto { result -> onPhoto(result) }
             }
             CaptureAction.TEXT -> {
                 platform.speech?.cancel()
@@ -341,12 +341,21 @@ class AppModel(
         save(text, Source.TEXT)
     }
 
-    private fun onPhoto(path: String?) {
+    private fun onPhoto(result: PhotoResult) {
         if (_capture.value != CaptureState.WaitingForPhoto) return
-        if (path == null) {
-            _capture.value = CaptureState.Closed
-            return
+        when (result) {
+            is PhotoResult.Taken -> save("", Source.PHOTO, result.path)
+            PhotoResult.Cancelled -> _capture.value = CaptureState.Closed
+            is PhotoResult.Problem -> _capture.value = CaptureState.Problem(result.message)
         }
+    }
+
+    /**
+     * A photo whose capture outlived the app: Android may end the app while the camera app is open
+     * (little memory, big camera). The photo is still saved instead of being lost.
+     */
+    fun capturePhotoAfterRestart(path: String) {
+        if (repo.current.selfId == null) return
         save("", Source.PHOTO, path)
     }
 

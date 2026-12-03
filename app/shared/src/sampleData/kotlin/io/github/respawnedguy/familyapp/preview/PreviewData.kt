@@ -30,6 +30,7 @@ import io.github.respawnedguy.familyapp.domain.Source
 import io.github.respawnedguy.familyapp.domain.Stamp
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.BackupContent
+import io.github.respawnedguy.familyapp.presentation.PhotoResult
 import io.github.respawnedguy.familyapp.presentation.PlatformServices
 import io.github.respawnedguy.familyapp.presentation.RestoreRead
 import io.github.respawnedguy.familyapp.presentation.SpeechInput
@@ -203,7 +204,7 @@ private object PreviewPlatform : PlatformServices {
     override val offerStore: TextStore = InMemoryTextStore().also { OfferCache.save(it, PreviewData.offers) }
     override fun elapsedMs(): Long = 0
     override fun reducedMotion(): Boolean = true
-    override fun takePhoto(onResult: (String?) -> Unit) = onResult(null)
+    override fun takePhoto(onResult: (PhotoResult) -> Unit) = onResult(PhotoResult.Cancelled)
     override fun pickBackupFolder(onResult: (String?) -> Unit) = onResult(null)
     override fun writeBackup(folder: String, backup: BackupContent): String? = null
     override fun readBackup(folder: String, code: String?): RestoreRead = RestoreRead.Failed("Vorschau")

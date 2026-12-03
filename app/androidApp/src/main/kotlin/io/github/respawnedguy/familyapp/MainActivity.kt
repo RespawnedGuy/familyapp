@@ -42,6 +42,12 @@ class MainActivity : ComponentActivity() {
         micCallback = null
     }
 
+    private var cameraCallback: ((Boolean) -> Unit)? = null
+    private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        cameraCallback?.invoke(granted)
+        cameraCallback = null
+    }
+
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     /** Android 13+ only; older versions show notifications without asking. */
@@ -49,6 +55,12 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
+    }
+
+    /** Asked on the first photo; also lets the QR scanner start without asking again. */
+    fun requestCamera(onResult: (Boolean) -> Unit) {
+        cameraCallback = onResult
+        cameraPermission.launch(android.Manifest.permission.CAMERA)
     }
 
     fun requestMicrophone(onResult: (Boolean) -> Unit) {

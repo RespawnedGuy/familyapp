@@ -33,6 +33,18 @@ interface SpeechInput {
  * Everything the shared UI needs from the platform. Android implements it in androidApp;
  * iOS gets its own implementation when the iOS app is built.
  */
+/** What came back from [PlatformServices.takePhoto]. */
+sealed interface PhotoResult {
+    /** The photo is stored at [path]. */
+    data class Taken(val path: String) : PhotoResult
+
+    /** The person went back without a photo. */
+    data object Cancelled : PhotoResult
+
+    /** No camera, or the camera is not allowed: said out loud instead of closing silently or crashing. */
+    data class Problem(val message: String) : PhotoResult
+}
+
 interface PlatformServices : DeviceMeasurements, ScreenControl, RecipeSources, ContactActions, OfferSources {
     /** Null where no recognizer is available; the capture sheet then offers text instead. */
     val speech: SpeechInput?
@@ -43,8 +55,8 @@ interface PlatformServices : DeviceMeasurements, ScreenControl, RecipeSources, C
     /** "Remove animations" / "Reduce motion" is on: no movement, only instant changes. */
     fun reducedMotion(): Boolean
 
-    /** Opens the system camera; returns the stored photo's path or null if cancelled. */
-    fun takePhoto(onResult: (String?) -> Unit)
+    /** Opens the system camera (asks for the camera permission first where needed). */
+    fun takePhoto(onResult: (PhotoResult) -> Unit)
 
     /** Lets the person choose a folder (for backups or to restore from); returns an opaque folder reference. */
     fun pickBackupFolder(onResult: (String?) -> Unit)

@@ -6,6 +6,7 @@ import io.github.respawnedguy.familyapp.data.TextStore
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.BackupContent
 import io.github.respawnedguy.familyapp.presentation.RestoreRead
+import io.github.respawnedguy.familyapp.presentation.PhotoResult
 import io.github.respawnedguy.familyapp.presentation.PlatformServices
 import io.github.respawnedguy.familyapp.presentation.SpeechInput
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -91,7 +92,7 @@ private object IosPlatform : PlatformServices {
     override val speech: SpeechInput? = null
     override fun elapsedMs(): Long = (NSProcessInfo.processInfo.systemUptime * 1000).toLong()
     override fun reducedMotion(): Boolean = false
-    override fun takePhoto(onResult: (String?) -> Unit) = onResult(null)
+    override fun takePhoto(onResult: (PhotoResult) -> Unit) = onResult(PhotoResult.Cancelled)
     override fun pickBackupFolder(onResult: (String?) -> Unit) = onResult(null)
     override fun writeBackup(folder: String, backup: BackupContent): String? = "Auf iOS noch nicht verfügbar"
     override fun readBackup(folder: String, code: String?): RestoreRead = RestoreRead.Failed("Auf iOS noch nicht verfügbar")
