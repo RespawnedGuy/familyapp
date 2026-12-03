@@ -252,7 +252,7 @@ private fun Main(
                 } else when (tab) {
                     Tab.TODAY -> TodayScreen(data, model, photos, reducedMotion)
                     Tab.FAMILY -> FamilyScreen(data, model, photos, reducedMotion)
-                    Tab.UPCOMING -> UpcomingScreen(data, model)
+                    Tab.UPCOMING -> UpcomingScreen(data, model, photos)
                     Tab.SEARCH -> SearchScreen(data, model, photos)
                 }
                 FeedbackBar(feedback, model, reducedMotion, Modifier.align(Alignment.BottomCenter))
