@@ -164,8 +164,14 @@ private fun TimeChip(item: Item, onPick: (LocalTime?, Boolean) -> Unit) {
     Box {
         DecisionChip(label = label, missing = !item.isEvent, suggested = false, onClick = { open = true })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(text = { Text(stringResource(Res.string.cal_time_pick)) }, onClick = { open = false; picker = true })
-            DropdownMenuItem(text = { Text(stringResource(Res.string.cal_all_day_event)) }, onClick = { open = false; onPick(null, true) })
+            DropdownMenuItem(text = { Text(stringResource(Res.string.cal_time_pick)) }, onClick = {
+                open = false
+                picker = true
+            })
+            DropdownMenuItem(text = { Text(stringResource(Res.string.cal_all_day_event)) }, onClick = {
+                open = false
+                onPick(null, true)
+            })
             DropdownMenuItem(text = { Text(stringResource(Res.string.cal_no_event)) }, onClick = {
                 open = false
                 onPick(null, false)
@@ -187,7 +193,9 @@ private fun TimeChip(item: Item, onPick: (LocalTime?, Boolean) -> Unit) {
                     Text(stringResource(Res.string.cal_apply))
                 }
             },
-            dismissButton = { TextButton(onClick = { picker = false }) { Text(stringResource(Res.string.common_cancel)) } },
+            dismissButton = {
+                TextButton(onClick = { picker = false }) { Text(stringResource(Res.string.common_cancel)) }
+            },
         )
     }
 }
@@ -199,7 +207,7 @@ private fun ParticipantsChip(item: Item, data: FamilyData, onPick: (List<String>
     var open by remember { mutableStateOf(false) }
     val people = item.people
     DecisionChip(
-        label = if (people.isEmpty()) stringResource(Res.string.cal_who_question) else stringResource(Res.string.cal_who_set),
+        label = stringResource(if (people.isEmpty()) Res.string.cal_who_question else Res.string.cal_who_set),
         missing = people.isEmpty(),
         suggested = false,
         onClick = { open = true },
@@ -224,14 +232,21 @@ private fun ParticipantsChip(item: Item, data: FamilyData, onPick: (List<String>
                         ) {
                             Checkbox(checked = on, onCheckedChange = null)
                             PersonDot(m, 24.dp)
-                            val name = if (m.id == data.selfId) stringResource(Res.string.family_member_self, m.name) else m.name
+                            val self = stringResource(Res.string.family_member_self, m.name)
+                            val name = if (m.id == data.selfId) self else m.name
                             Text(name, color = c.text, fontSize = 16.sp)
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { open = false; onPick(chosen.toList()) }) { Text(stringResource(Res.string.cal_done)) } },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(Res.string.common_cancel)) } },
+            confirmButton = {
+                TextButton(onClick = { open = false; onPick(chosen.toList()) }) {
+                    Text(stringResource(Res.string.cal_done))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { open = false }) { Text(stringResource(Res.string.common_cancel)) }
+            },
         )
     }
 }

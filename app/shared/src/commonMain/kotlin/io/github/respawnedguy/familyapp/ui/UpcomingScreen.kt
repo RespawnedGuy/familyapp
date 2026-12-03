@@ -147,7 +147,9 @@ private fun ViewSwitch(tiles: Boolean, onChange: (Boolean) -> Unit) {
             .padding(4.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        listOf(false to stringResource(Res.string.upcoming_list), true to stringResource(Res.string.upcoming_tiles)).forEach { (value, label) ->
+        val list = stringResource(Res.string.upcoming_list)
+        val options = listOf(false to list, true to stringResource(Res.string.upcoming_tiles))
+        options.forEach { (value, label) ->
             val on = value == tiles
             Box(
                 Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
@@ -188,15 +190,20 @@ private fun DayTile(day: CalendarDay, small: Boolean, modifier: Modifier, ctx: T
     val c = LocalFamilyColors.current
     val shown = if (small) Calendar.SMALL_SHOWN else Calendar.BIG_SHOWN
     val isToday = day.date == ctx.today
+    val openDay = stringResource(Res.string.upcoming_open_day)
     val shape = RoundedCornerShape(if (small) 12.dp else 14.dp)
     Column(
         modifier.heightIn(min = if (small) SMALL_TILE.dp else BIG_TILE.dp).clip(shape)
             .background(if (isToday) c.background else c.card)
             .then(if (isToday) Modifier.border(2.dp, c.text, shape) else Modifier)
-            .clickable(onClickLabel = stringResource(Res.string.upcoming_open_day), role = Role.Button) { ctx.onDay(day.date) }
+            .clickable(onClickLabel = openDay, role = Role.Button) { ctx.onDay(day.date) }
             .padding(horizontal = if (small) 6.dp else 8.dp, vertical = 6.dp),
     ) {
-        val heading = if (isToday) stringResource(Res.string.upcoming_today) else "${DateFormat.weekdayShort(day.date)} ${day.date.day}."
+        val heading = if (isToday) {
+            stringResource(Res.string.upcoming_today)
+        } else {
+            "${DateFormat.weekdayShort(day.date)} ${day.date.day}."
+        }
         Text(
             heading, Modifier.padding(bottom = 3.dp),
             color = c.text, fontSize = if (small) 12.sp else 13.sp, fontWeight = FontWeight.Bold,
@@ -205,7 +212,8 @@ private fun DayTile(day: CalendarDay, small: Boolean, modifier: Modifier, ctx: T
         val hidden = Calendar.hidden(day, shown)
         if (hidden > 0) {
             val size = if (small) 11.sp else 12.sp
-            Text(stringResource(Res.string.upcoming_more, hidden), color = c.textSecondary, fontSize = size, fontWeight = FontWeight.Bold)
+            val more = stringResource(Res.string.upcoming_more, hidden)
+            Text(more, color = c.textSecondary, fontSize = size, fontWeight = FontWeight.Bold)
         }
     }
 }
