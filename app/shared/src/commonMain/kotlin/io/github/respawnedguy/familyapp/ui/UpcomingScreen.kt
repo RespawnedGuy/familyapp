@@ -55,6 +55,21 @@ import io.github.respawnedguy.familyapp.domain.ReminderPlanner
 import io.github.respawnedguy.familyapp.domain.Views
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.Tab
+import io.github.respawnedguy.familyapp.resources.Res
+import io.github.respawnedguy.familyapp.resources.today_next
+import io.github.respawnedguy.familyapp.resources.upcoming_add
+import io.github.respawnedguy.familyapp.resources.upcoming_close
+import io.github.respawnedguy.familyapp.resources.upcoming_day_empty
+import io.github.respawnedguy.familyapp.resources.upcoming_empty
+import io.github.respawnedguy.familyapp.resources.upcoming_list
+import io.github.respawnedguy.familyapp.resources.upcoming_more
+import io.github.respawnedguy.familyapp.resources.upcoming_new_hint
+import io.github.respawnedguy.familyapp.resources.upcoming_open_day
+import io.github.respawnedguy.familyapp.resources.upcoming_overdue
+import io.github.respawnedguy.familyapp.resources.upcoming_tiles
+import io.github.respawnedguy.familyapp.resources.upcoming_today
+import io.github.respawnedguy.familyapp.resources.upcoming_until_end
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.datetime.LocalDate
 
 /**
@@ -70,8 +85,8 @@ fun UpcomingScreen(data: FamilyData, model: AppModel, photos: PhotoLoader? = nul
     var opened by remember { mutableStateOf<String?>(null) }
     var dayOpen by remember { mutableStateOf<LocalDate?>(null) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
-        item(key = "switch") { ViewSwitch(tiles) { model.setUpcomingTiles(it) } }
-        item(key = "meals") { UpcomingMeals(data, model) }
+        item(key = 1) { ViewSwitch(tiles) { model.setUpcomingTiles(it) } }
+        item(key = 2) { UpcomingMeals(data, model) }
         if (tiles) tileItems(TileContext(data, today) { dayOpen = it }) else listItems(data, today) { opened = it }
     }
     dayOpen?.let { day ->
@@ -90,12 +105,12 @@ private fun LazyListScope.listItems(data: FamilyData, today: LocalDate, onOpen: 
     val overdue = Calendar.overdue(data, today)
     val days = Calendar.list(data, today)
     if (overdue.isNotEmpty()) {
-        item(key = "h-overdue") { SectionHeader("Überfällig", overdue.size) }
+        item(key = 3) { SectionHeader(stringResource(Res.string.upcoming_overdue), overdue.size) }
         items(overdue, key = { "o-${it.id}" }) { item ->
             CalendarRow(item, data, own = false, note = DateFormat.overdue(item.due!!, today)) { onOpen(item.id) }
         }
     }
-    if (days.isEmpty()) item(key = "e-list") { EmptyNote("In den nächsten sechs Wochen steht nichts mit Datum an.") }
+    if (days.isEmpty()) item(key = 4) { EmptyNote(stringResource(Res.string.upcoming_empty)) }
     days.forEach { day ->
         item(key = "d-${day.date}") { DayHeading(day.date, today) }
         items(day.entries, key = { "l-${it.id}" }) { item ->
@@ -109,12 +124,14 @@ private class TileContext(val data: FamilyData, val today: LocalDate, val onDay:
 
 private fun LazyListScope.tileItems(ctx: TileContext) {
     val tiles = Calendar.tiles(ctx.data, ctx.today)
-    item(key = "h-big") { SectionHeader("Nächste 7 Tage") }
+    item(key = 5) { SectionHeader(stringResource(Res.string.today_next)) }
     tiles.big.chunked(BIG_COLUMNS).forEachIndexed { i, row ->
         item(key = "b-$i") { TileRow(row, BIG_COLUMNS, small = false, ctx) }
     }
     if (tiles.small.isNotEmpty()) {
-        item(key = "h-small") { SectionHeader("Bis Ende ${CalendarFormat.month(tiles.small.last().date)}") }
+        item(key = 6) {
+            SectionHeader(stringResource(Res.string.upcoming_until_end, CalendarFormat.month(tiles.small.last().date)))
+        }
         tiles.small.chunked(SMALL_COLUMNS).forEachIndexed { i, row ->
             item(key = "s-$i") { TileRow(row, SMALL_COLUMNS, small = true, ctx) }
         }
@@ -130,7 +147,9 @@ private fun ViewSwitch(tiles: Boolean, onChange: (Boolean) -> Unit) {
             .padding(4.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        listOf(false to "Liste", true to "Kacheln").forEach { (value, label) ->
+        val list = stringResource(Res.string.upcoming_list)
+        val options = listOf(false to list, true to stringResource(Res.string.upcoming_tiles))
+        options.forEach { (value, label) ->
             val on = value == tiles
             Box(
                 Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
@@ -171,15 +190,20 @@ private fun DayTile(day: CalendarDay, small: Boolean, modifier: Modifier, ctx: T
     val c = LocalFamilyColors.current
     val shown = if (small) Calendar.SMALL_SHOWN else Calendar.BIG_SHOWN
     val isToday = day.date == ctx.today
+    val openDay = stringResource(Res.string.upcoming_open_day)
     val shape = RoundedCornerShape(if (small) 12.dp else 14.dp)
     Column(
         modifier.heightIn(min = if (small) SMALL_TILE.dp else BIG_TILE.dp).clip(shape)
             .background(if (isToday) c.background else c.card)
             .then(if (isToday) Modifier.border(2.dp, c.text, shape) else Modifier)
-            .clickable(onClickLabel = "Tag öffnen", role = Role.Button) { ctx.onDay(day.date) }
+            .clickable(onClickLabel = openDay, role = Role.Button) { ctx.onDay(day.date) }
             .padding(horizontal = if (small) 6.dp else 8.dp, vertical = 6.dp),
     ) {
-        val heading = if (isToday) "Heute" else "${DateFormat.weekdayShort(day.date)} ${day.date.day}."
+        val heading = if (isToday) {
+            stringResource(Res.string.upcoming_today)
+        } else {
+            "${DateFormat.weekdayShort(day.date)} ${day.date.day}."
+        }
         Text(
             heading, Modifier.padding(bottom = 3.dp),
             color = c.text, fontSize = if (small) 12.sp else 13.sp, fontWeight = FontWeight.Bold,
@@ -188,7 +212,8 @@ private fun DayTile(day: CalendarDay, small: Boolean, modifier: Modifier, ctx: T
         val hidden = Calendar.hidden(day, shown)
         if (hidden > 0) {
             val size = if (small) 11.sp else 12.sp
-            Text("+$hidden weitere", color = c.textSecondary, fontSize = size, fontWeight = FontWeight.Bold)
+            val more = stringResource(Res.string.upcoming_more, hidden)
+            Text(more, color = c.textSecondary, fontSize = size, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -209,13 +234,13 @@ private fun DayDialog(
         title = { Text("${CalendarFormat.weekdayLong(day)}, ${DateFormat.dayMonth(day)}") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (entries.isEmpty()) EmptyNote("Noch nichts an diesem Tag.")
+                if (entries.isEmpty()) EmptyNote(stringResource(Res.string.upcoming_day_empty))
                 entries.forEach { item ->
                     CalendarRow(item, data, own = data.selfId in item.people) { onOpen(item.id) }
                 }
                 OutlinedTextField(
                     value = text, onValueChange = { text = it },
-                    label = { Text("Neuer Termin, z. B. „Zahnarzt 15:30“") },
+                    label = { Text(stringResource(Res.string.upcoming_new_hint)) },
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
             }
@@ -223,10 +248,10 @@ private fun DayDialog(
         confirmButton = {
             val add = { model.addAppointment(text, day)?.let { onOpen(it.id) } }
             TextButton(enabled = text.isNotBlank(), onClick = { add() }) {
-                Text("Eintragen")
+                Text(stringResource(Res.string.upcoming_add))
             }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("Schließen") } },
+        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(Res.string.upcoming_close)) } },
     )
 }
 
