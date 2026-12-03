@@ -37,13 +37,24 @@ class MainActivity : ComponentActivity() {
     val pickContact = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         app.platform.onContactPicked(result.data?.data?.takeIf { result.resultCode == RESULT_OK })
     }
-    /** Microphone on the first speech capture, camera on the first photo; never at install. */
-    private val runtimePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        permissionCallback?.invoke(granted)
+    /**
+     * Microphone on the first speech capture or voice note, camera on the first photo, location on
+     * "Meinen Standort nehmen"; never at install. Location asks for both levels together, so the
+     * person can pick "genau" or "ungefähr" (Android 12+); any granted level counts.
+     */
+    private val runtimePermission = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { result ->
+        permissionCallback?.invoke(result.values.any { it })
         permissionCallback = null
     }
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    /** System photo picker for task photos: no storage permission, the person hands over one picture. */
+    val pickImage = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        app.platform.onImagePicked(uri)
+    }
 
     /** Android 13+ only; older versions show notifications without asking. */
     fun requestNotifications() {
@@ -52,9 +63,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    fun requestPermission(permission: String, onResult: (Boolean) -> Unit) {
+    fun requestPermission(vararg permissions: String, onResult: (Boolean) -> Unit) {
         permissionCallback = onResult
-        runtimePermission.launch(permission)
+        runtimePermission.launch(arrayOf(*permissions))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -79,16 +79,21 @@ object Views {
         }
     }
 
-    /** Full-text search over titles, reasons and people; every status, newest first. */
+    /**
+     * Full-text search over titles, reasons, people and the task's note, address and links;
+     * every status, newest first.
+     */
     fun search(data: FamilyData, query: String): List<Item> {
         val terms = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (terms.isEmpty()) return emptyList()
+        val extras = ExtraViews.searchTexts(data)
         return data.items.filter { item ->
             val haystack = buildString {
                 append(item.title).append(' ')
                 item.reasons.forEach { append(it).append(' ') }
                 data.member(item.concerns)?.let { append(it.name).append(' ') }
                 data.member(item.assignee)?.let { append(it.name).append(' ') }
+                extras[item.id]?.let { append(it) }
             }.lowercase()
             terms.all { haystack.contains(it) }
         }.sortedByDescending { it.createdMs }

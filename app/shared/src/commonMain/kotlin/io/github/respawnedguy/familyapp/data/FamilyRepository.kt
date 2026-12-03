@@ -7,6 +7,7 @@ import io.github.respawnedguy.familyapp.domain.CaptureRules
 import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.HybridClock
 import io.github.respawnedguy.familyapp.domain.Item
+import io.github.respawnedguy.familyapp.domain.ItemExtra
 import io.github.respawnedguy.familyapp.domain.ItemKind
 import io.github.respawnedguy.familyapp.domain.ItemStatus
 import io.github.respawnedguy.familyapp.domain.LatencySample
@@ -52,6 +53,8 @@ class Undo internal constructor(
     internal val wholeBefore: FamilyData? = null,
     internal val kitchen: KitchenBefore = KitchenBefore(),
     internal val people: PeopleBefore = PeopleBefore(),
+    /** Task additions (note, place, photo, voice, link) an action touched. */
+    internal val extrasBefore: Map<String, ItemExtra?> = emptyMap(),
 ) {
     internal val recipesBefore: Map<String, Recipe?> get() = kitchen.recipes
     internal val shoppingBefore: Map<String, ShoppingEntry?> get() = kitchen.shopping
@@ -83,6 +86,7 @@ internal operator fun Undo.plus(other: Undo): Undo = Undo(
         people.links + other.people.links,
         people.entries + other.people.entries,
     ),
+    extrasBefore = extrasBefore + other.extrasBefore,
 )
 
 /** Contacts, links and portfolio facts an action touched (docs/kontakte-und-portfolio.md). */
@@ -181,6 +185,9 @@ class FamilyRepository(
     /** Shared contacts and the portfolio per person (docs/kontakte-und-portfolio.md). */
     val contactStore: ContactRepository by lazy { ContactRepository(this) }
     val portfolioStore: PortfolioRepository by lazy { PortfolioRepository(this) }
+
+    /** Notes, places, photos, voice recordings and links of tasks. */
+    val extraStore: ItemExtrasRepository by lazy { ItemExtrasRepository(this) }
 
     internal fun edit(change: (FamilyData) -> FamilyData) = update(change)
 
@@ -403,16 +410,23 @@ class FamilyRepository(
     /** Puts a finished or dismissed item back to the inbox. */
     fun reopen(id: String): Undo = change(id) { it.copy(status = ItemStatus.INBOX, doneMs = null, doneOn = null, doneBy = null) }
 
-    /** Removes the item and leaves a tombstone (no content), so a later sync cannot bring it back. */
+    /**
+     * Removes the item and leaves a tombstone (no content), so a later sync cannot bring it back.
+     * Its additions are emptied too: deleted means the note and the links are gone as well.
+     */
     fun delete(id: String): Undo {
         val before = item(id) ?: return Undo(emptyMap())
+        val extras = current.extras.filter { it.itemId == id && !it.deleted }
         update { d ->
             d.copy(
                 items = d.items.filterNot { it.id == id },
                 tombstones = d.tombstones.filterNot { it.id == id } + Tombstone(id, RecordKind.ITEM, clock.tick(), d.selfId),
+                extras = if (extras.isEmpty()) d.extras else d.extras.map { e ->
+                    if (e.itemId == id && !e.deleted) ItemExtrasRepository.emptied(e, d.selfId, clock.tick()) else e
+                },
             )
         }
-        return Undo(mapOf(id to before))
+        return Undo(mapOf(id to before), extrasBefore = extras.associateBy { it.id })
     }
 
     fun undo(undo: Undo) {
@@ -456,6 +470,9 @@ class FamilyRepository(
                 },
                 places = revertRecords(d.places, undo.kitchen.places, ShoppingPlace::id) { p, stamp ->
                     p?.copy(stamp = stamp)
+                },
+                extras = revertRecords(d.extras, undo.extrasBefore, ItemExtra::id) { e, stamp ->
+                    e?.copy(stamp = stamp)
                 },
             )
         }
@@ -504,6 +521,7 @@ class FamilyRepository(
         is ContactLink -> record.copy(deleted = true, stamp = stamp) as T
         is PortfolioEntry -> PortfolioRepository.emptied(record).copy(stamp = stamp) as T
         is PlannedMeal -> record.copy(deleted = true, stamp = stamp) as T
+        is ItemExtra -> ItemExtrasRepository.emptied(record, record.changedBy, stamp) as T
         else -> record
     }
 
@@ -582,6 +600,10 @@ class FamilyRepository(
                     recipe.photoPath?.let { path -> photoPaths[photoName(path)]?.let { recipe.copy(photoPath = it) } }
                         ?: recipe
                 },
+                extras = restored.extras.map { extra ->
+                    val unpacked = extra.filePath?.let { photoPaths[photoName(it)] }
+                    if (unpacked != null) extra.copy(filePath = unpacked) else extra
+                },
             ),
         )
         val extra = if (snapshotSaved) null else "Der vorige Stand ließ sich nicht sichern, nur 6 s Rückgängig."
@@ -619,7 +641,7 @@ class FamilyRepository(
         d.members.map { it.stamp } + d.items.map { it.stamp } + d.tombstones.map { it.stamp } +
             d.recipes.map { it.stamp } + d.shopping.map { it.stamp } + d.contacts.map { it.stamp } +
             d.contactLinks.map { it.stamp } + d.portfolio.map { it.stamp } + d.meals.map { it.stamp } +
-            d.places.map { it.stamp }
+            d.places.map { it.stamp } + d.extras.map { it.stamp }
 
     // ---- Sync between family devices (ADR 0003, ADR 0006) ---------------------------------------
 
@@ -640,6 +662,7 @@ class FamilyRepository(
         val family = records.copy(
             items = records.items.map { it.copy(photoPath = it.photoPath?.let { path -> photoPath(photoName(path)) }) },
             recipes = records.recipes.map { r -> r.copy(photoPath = r.photoPath?.let { photoPath(photoName(it)) }) },
+            extras = records.extras.map { e -> e.copy(filePath = e.filePath?.let { photoPath(photoName(it)) }) },
         )
         update { SyncMerge.adopt(it, family, selfMemberId, clock::tick) }
     }
@@ -665,6 +688,7 @@ class FamilyRepository(
         records.portfolio.forEach { clock.observe(it.stamp) }
         records.meals.forEach { clock.observe(it.stamp) }
         records.places.forEach { clock.observe(it.stamp) }
+        records.extras.forEach { clock.observe(it.stamp) }
     }
 
     companion object {
