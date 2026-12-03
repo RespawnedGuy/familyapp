@@ -1,8 +1,6 @@
 package io.github.respawnedguy.familyapp.ui
 
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import io.github.respawnedguy.familyapp.domain.ExtraViews
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -12,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,29 +69,23 @@ import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.task_mark_done
 import org.jetbrains.compose.resources.stringResource
 
-/** Inbox card (design "Eingang: eine Karte, ein Tap"): at most three chips, reason line, two buttons. */
+/** Inbox card (design "Eingang: eine Karte, ein Tap"): at most three chips, reason line, two buttons, no swipe. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader?, reducedMotion: Boolean) {
+fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader?) {
     val c = LocalFamilyColors.current
     val today = model.today()
     val confirmLabel = if (item.assignee == null) "Mach ich" else "Passt"
     var editing by remember { mutableStateOf(false) }
 
-    SwipeToDecide(
-        rightLabel = confirmLabel,
-        onRight = { model.confirm(item) },
-        leftLabel = "Irrelevant",
-        onLeft = { model.irrelevant(item) },
-        reducedMotion = reducedMotion,
-        modifier = Modifier.padding(vertical = 6.dp),
-    ) {
+    // Buttons only, no swipe gestures (Nils, 28.11.2026).
+    Box(Modifier.padding(vertical = 6.dp)) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.card)
                 .semantics {
                     customActions = listOf(
                         CustomAccessibilityAction(confirmLabel) { model.confirm(item); true },
-                        CustomAccessibilityAction("Irrelevant") { model.irrelevant(item); true },
+                        CustomAccessibilityAction("Löschen") { model.delete(item); true },
                     )
                 }
                 .padding(16.dp),
@@ -136,17 +130,17 @@ fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader
                 Text("Regel: " + item.reasons.joinToString(" · "), color = c.textTertiary, fontSize = 12.sp)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { model.irrelevant(item) }) { Text("Irrelevant", color = c.textSecondary) }
+                TextButton(onClick = { model.delete(item) }) { Text("Löschen", color = c.textSecondary) }
                 Spacer(Modifier.width(8.dp))
                 Button(onClick = { model.confirm(item) }) { Text(confirmLabel) }
             }
         }
     }
-    if (editing) ItemDialog(item, model, photos) { editing = false }
+    if (editing) ItemDialog(item, data, model, photos) { editing = false }
 }
 
 @Composable
-private fun PersonChip(
+internal fun PersonChip(
     data: FamilyData,
     selectedId: String?,
     origin: Origin?,
@@ -183,11 +177,11 @@ private fun PersonChip(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DateChip(item: Item, today: LocalDate, onPick: (LocalDate?) -> Unit) {
+internal fun DateChip(item: Item, today: LocalDate, onPick: (LocalDate?) -> Unit) {
     var open by remember { mutableStateOf(false) }
     var picker by remember { mutableStateOf(false) }
     val label = when {
-        item.due != null -> "bis " + DateFormat.chip(item.due, today)
+        item.due != null -> (if (item.isEvent) "am " else "bis ") + DateFormat.chip(item.due, today)
         item.dueDecided -> "Kein Datum"
         else -> "Bis wann?"
     }
@@ -273,21 +267,13 @@ fun TaskRow(
     data: FamilyData,
     model: AppModel,
     photos: PhotoLoader?,
-    reducedMotion: Boolean,
     showAssignee: Boolean,
     takeOver: Boolean,
 ) {
     val c = LocalFamilyColors.current
     val today = model.today()
     var editing by remember { mutableStateOf(false) }
-    SwipeToDecide(
-        rightLabel = "Erledigt",
-        onRight = { model.complete(item) },
-        leftLabel = null,
-        onLeft = null,
-        reducedMotion = reducedMotion,
-        modifier = Modifier.padding(vertical = 4.dp),
-    ) {
+    Box(Modifier.padding(vertical = 4.dp)) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.card)
                 .semantics { customActions = listOf(CustomAccessibilityAction("Erledigt") { model.complete(item); true }) }
@@ -334,43 +320,7 @@ fun TaskRow(
             }
         }
     }
-    if (editing) ItemDialog(item, model, photos) { editing = false }
-}
-
-/**
- * Details: rename, see the photo, add note, place, photos, voice recordings and links, put back,
- * delete (with undo, no confirmation dialog). Closing by tapping outside or "back" saves like
- * "Speichern", so a typed note is never lost; only "Abbrechen" throws the typing away.
- */
-@Composable
-fun ItemDialog(item: Item, model: AppModel, photos: PhotoLoader?, onClose: () -> Unit) {
-    var title by remember(item.id) { mutableStateOf(item.title) }
-    val drafts = rememberExtraDrafts(model, item.id)
-    val save = {
-        onClose()
-        if (title != item.title) model.rename(item, title)
-        saveExtraDrafts(model, item.id, drafts)
-    }
-    AlertDialog(
-        onDismissRequest = save,
-        title = { Text("Eintrag") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Titel") }, modifier = Modifier.fillMaxWidth())
-                item.photoPath?.let { PhotoThumb(it, photos, height = 200) }
-                ItemExtrasSection(item.id, model, photos, drafts)
-                if (item.reasons.isNotEmpty()) Text("Regel: " + item.reasons.joinToString(" · "), fontSize = 12.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (item.status != ItemStatus.INBOX) {
-                        TextButton(onClick = { save(); model.reopen(item) }) { Text("Zurück in den Eingang") }
-                    }
-                    TextButton(onClick = { onClose(); model.delete(item) }) { Text("Löschen") }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = save) { Text("Speichern") } },
-        dismissButton = { TextButton(onClick = onClose) { Text("Abbrechen") } },
-    )
+    if (editing) ItemDialog(item, data, model, photos) { editing = false }
 }
 
 /** Status with the person who finished it: done work is visible to everyone (P0-5). */
@@ -382,7 +332,7 @@ fun StatusLabel(item: Item, data: FamilyData? = null) {
         ItemStatus.INBOX -> "im Eingang"
         ItemStatus.OPEN -> "offen"
         ItemStatus.DONE -> "erledigt$by"
-        ItemStatus.IRRELEVANT -> "irrelevant"
+        ItemStatus.IRRELEVANT -> "aussortiert"
     }
     Text(text, color = c.textTertiary, fontSize = 12.sp, modifier = Modifier.heightIn(min = 16.dp))
 }

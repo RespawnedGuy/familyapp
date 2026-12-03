@@ -1,7 +1,6 @@
 package io.github.respawnedguy.familyapp.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -55,13 +53,11 @@ import io.github.respawnedguy.familyapp.resources.kitchen_cook_screen_on
 import io.github.respawnedguy.familyapp.resources.kitchen_cook_step
 import org.jetbrains.compose.resources.stringResource
 
-/** Swipe distance in px that turns the page; small enough for a wet thumb. */
-private const val SWIPE_PX = 80f
-
 /**
  * Cooking mode (concept "Kochmodus"): made for greasy fingers and a glance from a metre away.
  * Page 0 "Alles bereitlegen" to tick off, then one step per page with its ingredients, big text,
- * large Weiter/Zurück areas at the bottom and swiping, and a last page "Gekocht?". The screen stays
+ * large Weiter/Zurück areas at the bottom (buttons only, no swiping, decided 28.11.2026), and a last
+ * page "Gekocht?" that still has Zurück. The screen stays
  * on while this is open ([io.github.respawnedguy.familyapp.presentation.KitchenModel]).
  */
 @Composable
@@ -76,14 +72,7 @@ fun CookOverlay(route: KitchenRoute.Cook, data: FamilyData, model: AppModel) {
         page = (page + by).coerceIn(0, pages - 1)
     }
     Column(
-        Modifier.fillMaxSize().background(c.background).statusBarsPadding().navigationBarsPadding()
-            .pointerInput(route) {
-                var dragged = 0f
-                detectHorizontalDragGestures(
-                    onDragStart = { dragged = 0f },
-                    onDragEnd = { if (dragged < -SWIPE_PX) turn(1) else if (dragged > SWIPE_PX) turn(-1) },
-                ) { _, amount -> dragged += amount }
-            },
+        Modifier.fillMaxSize().background(c.background).statusBarsPadding().navigationBarsPadding(),
     ) {
         CookHeader(recipe, page, pages, model)
         Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp)) {
@@ -93,7 +82,8 @@ fun CookOverlay(route: KitchenRoute.Cook, data: FamilyData, model: AppModel) {
                 else -> StepPage(recipe, page - 1, factor)
             }
         }
-        if (page < pages - 1) CookNavigation(page, onBack = { turn(-1) }, onNext = { turn(1) })
+        // The last page has its own "Gekocht?" buttons, but Zurück must stay: swiping back is gone.
+        CookNavigation(page, onBack = { turn(-1) }, onNext = if (page < pages - 1) ({ turn(1) }) else null)
     }
 }
 
@@ -189,15 +179,17 @@ private fun DonePage(recipe: Recipe, model: AppModel) {
     }
 }
 
-/** Large areas at the bottom: reachable with a knuckle. */
+/** Large areas at the bottom: reachable with a knuckle. Without [onNext] (last page) only Zurück. */
 @Composable
-private fun CookNavigation(page: Int, onBack: () -> Unit, onNext: () -> Unit) {
+private fun CookNavigation(page: Int, onBack: () -> Unit, onNext: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedButton(onClick = onBack, enabled = page > 0, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) {
             Text(stringResource(Res.string.kitchen_cook_back), fontSize = 20.sp)
         }
-        Button(onClick = onNext, modifier = Modifier.weight(2f).heightIn(min = 72.dp)) {
-            Text(stringResource(Res.string.kitchen_cook_next), fontSize = 20.sp)
+        if (onNext != null) {
+            Button(onClick = onNext, modifier = Modifier.weight(2f).heightIn(min = 72.dp)) {
+                Text(stringResource(Res.string.kitchen_cook_next), fontSize = 20.sp)
+            }
         }
     }
 }

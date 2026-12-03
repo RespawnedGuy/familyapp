@@ -8,6 +8,7 @@ import io.github.respawnedguy.familyapp.domain.recipe.PlannedMeal
 import io.github.respawnedguy.familyapp.domain.recipe.Recipe
 import io.github.respawnedguy.familyapp.domain.recipe.ShoppingEntry
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.serialization.Serializable
 
 /** Index into the fixed person palette (design D6). Never derived from the system theme. */
@@ -46,6 +47,13 @@ enum class ItemStatus {
     IRRELEVANT,
 }
 
+/**
+ * Two kinds of entries (docs/gestaltung/termine-aufgaben, T1): an appointment happens at a time
+ * and place whether anyone acts or not; a task needs someone to act, maybe by a deadline.
+ */
+@Serializable
+enum class ItemKind { TASK, EVENT }
+
 /** Who set a field: a deterministic rule (shown as suggestion with reason) or a person. */
 @Serializable
 enum class Origin { RULE, PERSON }
@@ -80,9 +88,19 @@ data class Item(
     val doneBy: String? = null,
     /** Member who made the last change (ISO 25010 accountability, QA-6). Null for data from schema 1. */
     val changedBy: String? = null,
+    /** Appointment or task. Entries from before 03.12.2026 are tasks. */
+    val kind: ItemKind = ItemKind.TASK,
+    /** Start of an appointment; null for an all-day appointment and for tasks. */
+    val time: LocalTime? = null,
+    /** Everyone an appointment involves, several possible. Empty: "kümmert sich" and "betrifft". */
+    val participants: List<String> = emptyList(),
     val stamp: Stamp,
 ) {
     val hasFixedDate: Boolean get() = due != null
+    val isEvent: Boolean get() = kind == ItemKind.EVENT
+
+    /** The people shown as colour dots with initials, in a stable order, without duplicates. */
+    val people: List<String> get() = participants.ifEmpty { listOfNotNull(assignee, concerns) }.distinct()
 }
 
 @Serializable
@@ -127,6 +145,8 @@ data class Settings(
      * the default everywhere a number of people is asked. Per phone, not synced.
      */
     val lastServings: Int? = null,
+    /** "Demnächst" shows tiles instead of the list (Nils, 28.11.2026: the app remembers the choice). Per phone. */
+    val upcomingTiles: Boolean = false,
 )
 
 @Serializable

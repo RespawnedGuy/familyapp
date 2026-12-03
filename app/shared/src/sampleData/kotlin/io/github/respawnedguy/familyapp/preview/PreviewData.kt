@@ -19,6 +19,7 @@ import io.github.respawnedguy.familyapp.domain.recipe.RecipeStatus
 import io.github.respawnedguy.familyapp.domain.recipe.ShoppingEntry
 import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.Item
+import io.github.respawnedguy.familyapp.domain.ItemKind
 import io.github.respawnedguy.familyapp.domain.ItemStatus
 import io.github.respawnedguy.familyapp.domain.LatencySample
 import io.github.respawnedguy.familyapp.domain.Member
@@ -36,6 +37,7 @@ import io.github.respawnedguy.familyapp.presentation.RestoreRead
 import io.github.respawnedguy.familyapp.presentation.SpeechInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 /**
  * Sample family for the Android Studio previews (Design/Split view) and the desktop dev window
@@ -111,6 +113,9 @@ object PreviewData {
         stamp = stamp,
     )
 
+    private fun event(id: String, title: String, who: Member, day: LocalDate, time: LocalTime?, vararg people: Member) =
+        open(id, title, who, day).copy(kind = ItemKind.EVENT, time = time, participants = people.map { it.id })
+
     val overdue = open("i-hausschuhe", "Hausschuhe für Mia kaufen", nils, LocalDate(2026, 11, 20), concerns = mia)
     val noDate = open("i-zahnarzt", "Zahnarzttermin vereinbaren", nils, null)
     val soon = open("i-geschenk", "Geschenk für Pauls Geburtstag", nils, LocalDate(2026, 11, 28), concerns = mia)
@@ -179,6 +184,11 @@ object PreviewData {
                 status = ItemStatus.DONE, doneMs = NOW_MS - HOUR, doneOn = today,
             ),
             inboxEmpty.copy(id = "i-pizza", title = "Flyer Pizzadienst", status = ItemStatus.IRRELEVANT),
+            // Appointments (Termine-Konzept, 03.12.2026): today for everyone, several people, all day.
+            event("e-kinderarzt", "Kinderarzt", lisa, today, LocalTime(14, 0), lisa, mia),
+            event("e-beirat", "Elternbeirat", nils, today, LocalTime(18, 30), nils),
+            event("e-schwimmen", "Schwimmen", nils, LocalDate(2026, 11, 25), LocalTime(16, 0), nils, mia),
+            event("e-oma", "Geburtstag Oma Gerda", lisa, LocalDate(2026, 11, 26), null, nils, lisa, mia, oma),
         ),
         settings = Settings(
             lastBackupMs = NOW_MS - 5 * HOUR,

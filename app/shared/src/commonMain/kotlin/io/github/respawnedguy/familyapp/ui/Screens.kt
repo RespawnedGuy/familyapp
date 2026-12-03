@@ -1,6 +1,5 @@
 package io.github.respawnedguy.familyapp.ui
 
-import io.github.respawnedguy.familyapp.resources.urgent_title
 import io.github.respawnedguy.familyapp.resources.family_people_hint
 import io.github.respawnedguy.familyapp.resources.search_contacts
 import io.github.respawnedguy.familyapp.domain.contacts.ContactViews
@@ -10,12 +9,8 @@ import io.github.respawnedguy.familyapp.resources.local_only_text
 import io.github.respawnedguy.familyapp.resources.local_only_title
 import org.jetbrains.compose.resources.stringResource
 import io.github.respawnedguy.familyapp.resources.Res
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
-import io.github.respawnedguy.familyapp.domain.ReminderPlanner
-import io.github.respawnedguy.familyapp.domain.ReminderKind
-import io.github.respawnedguy.familyapp.domain.Reminder
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.selectable
@@ -56,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.respawnedguy.familyapp.domain.DateFormat
 import io.github.respawnedguy.familyapp.domain.FamilyData
-import io.github.respawnedguy.familyapp.domain.ItemStatus
 import io.github.respawnedguy.familyapp.domain.Member
 import io.github.respawnedguy.familyapp.domain.MemberKind
 import io.github.respawnedguy.familyapp.domain.PERSON_COLOR_COUNT
@@ -64,59 +58,11 @@ import io.github.respawnedguy.familyapp.domain.Views
 import io.github.respawnedguy.familyapp.domain.Load
 import io.github.respawnedguy.familyapp.presentation.AppModel
 
-private val ListPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)
-
-/** Start screen: inbox on top, then "Meins" (design: idea taken over from variant B). */
-@Composable
-fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reducedMotion: Boolean) {
-    val c = LocalFamilyColors.current
-    val inbox = Views.inbox(data)
-    val mine = Views.mine(data)
-    val planner = remember { ReminderPlanner() }
-    val paired = LocalSync.current?.controller?.status?.collectAsState()?.value?.paired ?: false
-    val urgent = planner.urgent(data, model.today())
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
-        // What matters today waits here instead of in many notifications (Nils, 26.11.2026).
-        if (urgent.isNotEmpty()) {
-            item(key = "urgent") { UrgentCard(urgent, data, planner) }
-        }
-        if (Views.showLocalOnlyHint(data, paired)) {
-            item(key = "local-only") { LocalOnlyCard(model) }
-        }
-        // Today's dish and a pointer to the meal suggestions wait here at app start, never as a
-        // notification; the suggestions themselves live above the shopping list (Familie › Einkauf).
-        item { TodayMealsCard(data, model) }
-        item(key = "h-inbox") { SectionHeader("Eingang", inbox.size) }
-        if (inbox.isEmpty()) {
-            item(key = "e-inbox") { EmptyNote("Alles sortiert. Darüber musst du gerade nicht nachdenken.") }
-        }
-        items(inbox, key = { it.id }) { item ->
-            Box(if (reducedMotion) Modifier else Modifier.animateItem()) {
-                InboxCard(item, data, model, photos, reducedMotion)
-            }
-        }
-        item(key = "h-mine") { SectionHeader("Meins", mine.size) }
-        if (mine.isEmpty()) {
-            item(key = "e-mine") { EmptyNote("Nichts offen für dich.") }
-        }
-        items(mine, key = { it.id }) { item ->
-            Box(if (reducedMotion) Modifier else Modifier.animateItem()) {
-                TaskRow(item, data, model, photos, reducedMotion, showAssignee = false, takeOver = false)
-            }
-        }
-        item(key = "done") {
-            Text(
-                "Diese Woche erledigt: ${Views.doneThisWeek(data, model.today())}",
-                Modifier.fillMaxWidth().padding(top = 16.dp),
-                color = c.textSecondary, fontSize = 14.sp,
-            )
-        }
-    }
-}
+internal val ListPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)
 
 /** P1-11: one quiet card, no notification; "Später" puts it aside for 30 more entries. */
 @Composable
-private fun LocalOnlyCard(model: AppModel) {
+internal fun LocalOnlyCard(model: AppModel) {
     val c = LocalFamilyColors.current
     Column(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
@@ -147,31 +93,7 @@ private fun LocalOnlyCard(model: AppModel) {
     }
 }
 
-@Composable
-private fun UrgentCard(urgent: List<Reminder>, data: FamilyData, planner: ReminderPlanner) {
-    val c = LocalFamilyColors.current
-    Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            stringResource(Res.string.urgent_title), Modifier.semantics { heading() },
-            fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.text,
-        )
-        urgent.forEach { r ->
-            Column(Modifier.semantics(mergeDescendants = true) {}) {
-                Text(r.title, fontSize = 15.sp, color = c.text, fontWeight = FontWeight.Medium)
-                val color = if (r.kind == ReminderKind.DUE_TODAY) c.textSecondary else c.overdue
-                Text(planner.reason(r, data), fontSize = 13.sp, color = color)
-            }
-        }
-    }
-}
 
-/**
- * Tab "Personen" under Familie: everybody in the family, adding and changing people, and the way
- * into each portfolio (what to know to step in, docs/kontakte-und-portfolio.md).
- */
 @Composable
 internal fun FamilyPeople(data: FamilyData, model: AppModel) {
     val c = LocalFamilyColors.current
@@ -286,56 +208,6 @@ private fun MemberDialog(
     )
 }
 
-/** Six weeks by calendar week; open responsibility is a dashed circle with a question mark. */
-@Composable
-fun UpcomingScreen(data: FamilyData, model: AppModel) {
-    val c = LocalFamilyColors.current
-    val today = model.today()
-    val weeks = Views.upcoming(data, today)
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
-        item { UpcomingMeals(data, model) }
-        weeks.forEach { week ->
-            item(key = "w-${week.monday}") { SectionHeader(DateFormat.weekLabel(week.monday)) }
-            if (week.items.isEmpty()) {
-                item(key = "we-${week.monday}") { Text("Nichts mit Datum.", color = c.textTertiary, fontSize = 14.sp) }
-            }
-            items(week.items, key = { "u-${it.id}" }) { item ->
-                val overdue = DateFormat.overdue(item.due!!, today)
-                val large = largeFont()
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(c.card).padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val overdueOpen = overdue != null && item.status == ItemStatus.OPEN
-                    val dateColor = if (overdueOpen) c.overdue else c.textSecondary
-                    val date: @Composable (Modifier) -> Unit = { m ->
-                        Text(
-                            DateFormat.short(item.due),
-                            m,
-                            color = dateColor,
-                            fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                    // With large fonts the date goes above the title; beside it the title column
-                    // would be too narrow for words like "Tabletten" (P1-4).
-                    if (!large) date(Modifier.width(84.dp))
-                    Column(Modifier.weight(1f)) {
-                        if (large) date(Modifier)
-                        // No line limit: this row cannot be opened, so a shortened title could never be read in full.
-                        Text(item.title, color = c.text, fontSize = 15.sp)
-                        val note = buildList {
-                            if (item.status == ItemStatus.INBOX) add("noch nicht bestätigt")
-                            if (overdue != null && item.status == ItemStatus.OPEN) add(overdue)
-                        }
-                        if (note.isNotEmpty()) Text(note.joinToString(" · "), color = c.textTertiary, fontSize = 12.sp)
-                    }
-                    PersonDot(data.member(item.assignee), 28.dp)
-                }
-            }
-        }
-    }
-}
-
 /**
  * One person in the load card. With large fonts (P1-4) name, bar and counts are stacked; side by
  * side they would push the counts off a narrow screen.
@@ -423,5 +295,5 @@ fun SearchScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?) {
             }
         }
     }
-    open?.let { id -> data.items.firstOrNull { it.id == id }?.let { ItemDialog(it, model, photos) { open = null } } }
+    OpenedDialog(open, data, model, photos) { open = null }
 }

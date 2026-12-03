@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 enum class Tab { TODAY, FAMILY, UPCOMING, SEARCH }
 
@@ -205,7 +206,6 @@ class AppModel(
         askForNotificationsOnce(item.id)
     }
 
-    fun irrelevant(item: Item) = show("Als irrelevant markiert.", repo.markIrrelevant(item.id))
 
     fun complete(item: Item) = show("Erledigt.", repo.complete(item.id))
 
@@ -233,9 +233,27 @@ class AppModel(
 
     fun setRemindersOn(on: Boolean) = repo.setRemindersOn(on)
 
+    fun setUpcomingTiles(tiles: Boolean) = repo.setUpcomingTiles(tiles)
+
     fun notificationsBlocked(): Boolean = platform.notificationsBlocked()
 
     fun dismissLocalOnlyHint() = repo.dismissLocalOnlyHint()
+
+    fun setTime(item: Item, time: LocalTime?, allDay: Boolean = false) {
+        repo.setTime(item.id, time, allDay)
+    }
+
+    /** "Neuer Termin" on a day tile; returns the new entry so the screen can open it right away. */
+    fun addAppointment(text: String, day: LocalDate): Item? {
+        if (text.isBlank()) return null
+        val item = repo.addAppointment(text, day)
+        show("Termin am ${DateFormat.short(day)} eingetragen.", Undo(mapOf(item.id to null)))
+        return item
+    }
+
+    fun setParticipants(item: Item, memberIds: List<String>) {
+        repo.setParticipants(item.id, memberIds)
+    }
 
     fun setConcerns(item: Item, memberId: String?) {
         repo.setConcerns(item.id, memberId)

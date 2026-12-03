@@ -8,6 +8,7 @@ import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.HybridClock
 import io.github.respawnedguy.familyapp.domain.Item
 import io.github.respawnedguy.familyapp.domain.ItemExtra
+import io.github.respawnedguy.familyapp.domain.ItemKind
 import io.github.respawnedguy.familyapp.domain.ItemStatus
 import io.github.respawnedguy.familyapp.domain.LatencySample
 import io.github.respawnedguy.familyapp.domain.Measurements
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 /**
  * Reverts exactly the records an action touched, so other changes made meanwhile survive.
@@ -228,7 +230,7 @@ class FamilyRepository(
     fun removeMember(id: String): Undo? {
         if (id == current.selfId) return null
         val before = current
-        val touched = before.items.filter { it.assignee == id || it.concerns == id }
+        val touched = before.items.filter { it.assignee == id || it.concerns == id || id in it.participants }
         val links = before.contactLinks.filter { it.memberId == id && !it.deleted }
         val entries = before.portfolio.filter { it.memberId == id && !it.deleted }
         update { d ->
@@ -241,6 +243,7 @@ class FamilyRepository(
                         assigneeOrigin = item.assigneeOrigin.takeUnless { item.assignee == id },
                         concerns = item.concerns.takeUnless { it == id },
                         concernsOrigin = item.concernsOrigin.takeUnless { item.concerns == id },
+                        participants = item.participants - id,
                         status = if (item.assignee == id && item.status == ItemStatus.OPEN) ItemStatus.INBOX else item.status,
                         changedBy = d.selfId,
                         stamp = clock.tick(),
@@ -279,11 +282,25 @@ class FamilyRepository(
             concernsOrigin = s.concerns?.let { Origin.RULE },
             due = s.due,
             dueOrigin = s.due?.let { Origin.RULE },
+            kind = if (s.time != null) ItemKind.EVENT else ItemKind.TASK,
+            time = s.time,
+            participants = s.participants,
             reasons = s.reasons,
             stamp = clock.tick(),
         )
         update { it.copy(items = it.items + item) }
         return item
+    }
+
+    /**
+     * "Neuer Termin" from a day in the calendar (Planen = Demnächst › Kacheln, Nils 30.11.2026): the
+     * day is the person's choice, so it counts as decided; a time in the text sets the start, without
+     * one it is an all-day appointment. Stays in the inbox until someone takes care of it (HITL).
+     */
+    fun addAppointment(text: String, day: LocalDate): Item {
+        val item = capture(text, Source.TEXT)
+        change(item.id) { it.copy(kind = ItemKind.EVENT, due = day, dueDecided = true, dueOrigin = Origin.PERSON) }
+        return item(item.id) ?: item
     }
 
     private fun defaultTitle(source: Source) = when (source) {
@@ -370,6 +387,22 @@ class FamilyRepository(
             })
         }
         return moved.size to Undo(moved.associateBy { it.id })
+    }
+
+    /**
+     * Chip "Uhrzeit": a time makes the entry an appointment, [allDay] an all-day appointment, and
+     * neither turns it back into a task. Does not confirm: the date and the person still decide (D4).
+     */
+    fun setTime(id: String, time: LocalTime?, allDay: Boolean = false): Undo = change(id) {
+        val event = time != null || allDay
+        val kind = if (event) ItemKind.EVENT else ItemKind.TASK
+        it.copy(kind = kind, time = time.takeIf { event }, inboxTaps = it.inboxTapsPlus(2))
+    }
+
+    /** Chip "Wer ist dabei?": everyone an appointment involves; empty falls back to the two person chips. */
+    fun setParticipants(id: String, memberIds: List<String>): Undo = change(id) {
+        val known = current.members.map { m -> m.id }.toSet()
+        it.copy(participants = memberIds.filter { m -> m in known }.distinct(), inboxTaps = it.inboxTapsPlus(2))
     }
 
     fun rename(id: String, title: String): Undo = change(id) { it.copy(title = title.trim().ifEmpty { it.title }) }
@@ -517,6 +550,8 @@ class FamilyRepository(
     fun setBackupCode(code: String) = settings { it.copy(backupCode = code) }
 
     fun setRemindersOn(on: Boolean) = settings { it.copy(remindersOn = on) }
+
+    fun setUpcomingTiles(tiles: Boolean) = settings { it.copy(upcomingTiles = tiles) }
 
     fun recordRemindersChecked(ms: Long) = settings { it.copy(remindersCheckedMs = ms) }
 

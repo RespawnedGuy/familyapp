@@ -232,6 +232,7 @@ object SyncMerge {
                 concerns = map(item.concerns),
                 doneBy = map(item.doneBy),
                 changedBy = map(item.changedBy),
+                participants = item.participants.mapNotNull { map(it) },
                 stamp = restamp(),
             )
         }
