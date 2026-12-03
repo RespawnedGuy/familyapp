@@ -115,7 +115,9 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
             )
         }
     }
-    opened?.let { id -> data.items.firstOrNull { it.id == id }?.let { ItemDialog(it, data, model, photos) { opened = null } } }
+    opened?.let { id ->
+        data.items.firstOrNull { it.id == id }?.let { ItemDialog(it, data, model, photos) { opened = null } }
+    }
 }
 
 /** P1-11: one quiet card, no notification; "Später" puts it aside for 30 more entries. */
@@ -156,7 +158,12 @@ private fun LocalOnlyCard(model: AppModel) {
  * over) instead of hunting for it in the lists below (Nils, 03.12.2026: no list just to look at).
  */
 @Composable
-private fun UrgentCard(urgent: List<Reminder>, data: FamilyData, planner: ReminderPlanner, onOpen: (String) -> Unit) {
+private fun UrgentCard(
+    urgent: List<Reminder>,
+    data: FamilyData,
+    planner: ReminderPlanner,
+    onOpen: (String) -> Unit,
+) {
     val c = LocalFamilyColors.current
     Column(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
@@ -179,7 +186,10 @@ private fun UrgentCard(urgent: List<Reminder>, data: FamilyData, planner: Remind
                     Text(planner.reason(r, data), fontSize = 13.sp, color = color)
                 }
                 // Visual hint that the line opens; the click label already says so to screen readers.
-                Text("›", Modifier.padding(start = 8.dp).clearAndSetSemantics {}, fontSize = 22.sp, color = c.textTertiary)
+                Text(
+                    "›", Modifier.padding(start = 8.dp).clearAndSetSemantics {},
+                    fontSize = 22.sp, color = c.textTertiary,
+                )
             }
         }
     }
@@ -353,7 +363,9 @@ fun UpcomingScreen(data: FamilyData, model: AppModel, photos: PhotoLoader? = nul
             }
         }
     }
-    opened?.let { id -> data.items.firstOrNull { it.id == id }?.let { ItemDialog(it, data, model, photos) { opened = null } } }
+    opened?.let { id ->
+        data.items.firstOrNull { it.id == id }?.let { ItemDialog(it, data, model, photos) { opened = null } }
+    }
 }
 
 /**
@@ -443,5 +455,7 @@ fun SearchScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?) {
             }
         }
     }
-    open?.let { id -> data.items.firstOrNull { it.id == id }?.let { ItemDialog(it, data, model, photos) { open = null } } }
+    open?.let { id ->
+        data.items.firstOrNull { it.id == id }?.let { ItemDialog(it, data, model, photos) { open = null } }
+    }
 }

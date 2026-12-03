@@ -357,54 +357,64 @@ fun ItemDialog(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoade
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Titel") }, modifier = Modifier.fillMaxWidth())
                 item.photoPath?.let { PhotoThumb(it, photos, height = 200) }
-                if (active) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PersonChip(
-                            data = data,
-                            selectedId = item.assignee,
-                            origin = item.assigneeOrigin,
-                            question = "Wer kümmert sich?",
-                            prefix = null,
-                            allowNone = false,
-                            onPick = { id -> id?.let { model.setAssignee(item, it) } },
-                        )
-                        DateChip(item, model.today()) { model.setDue(item, it) }
-                        PersonChip(
-                            data = data,
-                            selectedId = item.concerns,
-                            origin = item.concernsOrigin,
-                            question = "Betrifft wen?",
-                            prefix = "betrifft",
-                            allowNone = true,
-                            onPick = { model.setConcerns(item, it) },
-                        )
-                    }
-                } else {
-                    StatusLabel(item, data)
-                }
+                if (active) ItemChips(item, data, model) else StatusLabel(item, data)
                 if (item.reasons.isNotEmpty()) {
                     Text("Regel: " + item.reasons.joinToString(" · "), color = c.textTertiary, fontSize = 12.sp)
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    when (item.status) {
-                        ItemStatus.OPEN -> Button(onClick = { act { model.complete(item) } }) { Text("Erledigt") }
-                        ItemStatus.INBOX -> Button(onClick = { act { model.confirm(item) } }) {
-                            Text(if (item.assignee == null) "Mach ich" else "Passt")
-                        }
-                        else -> Unit
-                    }
-                    if (item.status == ItemStatus.OPEN && item.assignee != data.selfId) {
-                        TextButton(onClick = { act { model.takeOver(item) } }) { Text("Übernehme ich") }
-                    }
-                    if (item.status != ItemStatus.INBOX) {
-                        TextButton(onClick = { act { model.reopen(item) } }) { Text("Zurück in den Eingang") }
-                    }
-                    TextButton(onClick = { act { model.delete(item) } }) { Text("Löschen") }
-                }
+                ItemActions(item, data, model, ::act)
             }
         },
         confirmButton = { TextButton(onClick = { saveTitle(); onClose() }) { Text("Fertig") } },
     )
+}
+
+/** Who takes care, until when, for whom: the same chips as on the inbox card, applied at once. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ItemChips(item: Item, data: FamilyData, model: AppModel) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PersonChip(
+            data = data,
+            selectedId = item.assignee,
+            origin = item.assigneeOrigin,
+            question = "Wer kümmert sich?",
+            prefix = null,
+            allowNone = false,
+            onPick = { id -> id?.let { model.setAssignee(item, it) } },
+        )
+        DateChip(item, model.today()) { model.setDue(item, it) }
+        PersonChip(
+            data = data,
+            selectedId = item.concerns,
+            origin = item.concernsOrigin,
+            question = "Betrifft wen?",
+            prefix = "betrifft",
+            allowNone = true,
+            onPick = { model.setConcerns(item, it) },
+        )
+    }
+}
+
+/** The buttons of the detail dialog; [act] closes the dialog first and keeps a changed title. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ItemActions(item: Item, data: FamilyData, model: AppModel, act: (() -> Unit) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        when (item.status) {
+            ItemStatus.OPEN -> Button(onClick = { act { model.complete(item) } }) { Text("Erledigt") }
+            ItemStatus.INBOX -> Button(onClick = { act { model.confirm(item) } }) {
+                Text(if (item.assignee == null) "Mach ich" else "Passt")
+            }
+            else -> Unit
+        }
+        if (item.status == ItemStatus.OPEN && item.assignee != data.selfId) {
+            TextButton(onClick = { act { model.takeOver(item) } }) { Text("Übernehme ich") }
+        }
+        if (item.status != ItemStatus.INBOX) {
+            TextButton(onClick = { act { model.reopen(item) } }) { Text("Zurück in den Eingang") }
+        }
+        TextButton(onClick = { act { model.delete(item) } }) { Text("Löschen") }
+    }
 }
 
 /** Status with the person who finished it: done work is visible to everyone (P0-5). */
