@@ -1,6 +1,7 @@
 package io.github.respawnedguy.familyapp.sync
 
 import io.github.respawnedguy.familyapp.data.FamilyRepository
+import io.github.respawnedguy.familyapp.data.ItemExtrasRepository
 import io.github.respawnedguy.familyapp.data.usedPhotoNames
 import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.Item
@@ -138,6 +139,7 @@ object SyncMerge {
                 members = members.values.toList(),
                 items = items.values.toList(),
                 tombstones = tombstones.values.toList(),
+                extras = withoutDeletedTasks(merged.extras, tombstones.keys - items.keys),
             ),
             changed,
         )
@@ -310,3 +312,13 @@ private fun familyIds(family: SyncRecords): Set<String> =
         family.recipes.map { it.id } + family.shopping.map { it.id } + family.contacts.map { it.id } +
         family.contactLinks.map { it.id } + family.portfolio.map { it.id } + family.meals.map { it.id } +
         family.extras.map { it.id }).toSet()
+
+/**
+ * An addition made on another phone before it heard that the task was deleted arrives live; it is
+ * emptied here like the additions emptied by the deletion itself (ZU-6). It keeps its stamp: every
+ * phone that knows the deletion empties it the same way, so nothing new has to travel.
+ */
+private fun withoutDeletedTasks(extras: List<ItemExtra>, deletedTasks: Set<String>): List<ItemExtra> =
+    extras.map {
+        if (!it.deleted && it.itemId in deletedTasks) ItemExtrasRepository.emptied(it, it.changedBy, it.stamp) else it
+    }

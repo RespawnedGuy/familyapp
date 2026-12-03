@@ -102,6 +102,25 @@ class ItemExtrasSyncTest {
     }
 
     @Test
+    fun zu6_additionMadeOfflineOnADeletedTaskIsEmptiedToo() = runTest {
+        val (a, b, ticks) = pair()
+        val item = a.capture("Arzttermin", Source.TEXT)
+        meet(a, b)
+        ticks.first()
+        a.delete(item.id)
+        // Phone b has not heard of the deletion yet and adds a photo and a note.
+        ticks.second(); ticks.second()
+        b.extraStore.addPhoto(item.id, "/phone-b/photos/rezept.jpg")
+        b.extraStore.setNote(item.id, "Versichertenkarte")
+        meet(a, b)
+        listOf(a, b).forEach { phone ->
+            assertTrue(phone.current.items.isEmpty())
+            assertTrue(phone.current.extras.all { it.deleted && it.text.isEmpty() && it.filePath == null })
+            assertTrue(SyncMerge.photoNames(phone.current).isEmpty())
+        }
+    }
+
+    @Test
     fun aJoiningPhoneBringsItsAdditionsAlong() = runTest {
         val (a, _) = device("a")
         val (c, _) = device("c")
