@@ -26,7 +26,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -139,11 +138,11 @@ fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader
             }
         }
     }
-    if (editing) ItemDialog(item, model, photos) { editing = false }
+    if (editing) ItemDialog(item, data, model, photos) { editing = false }
 }
 
 @Composable
-private fun PersonChip(
+internal fun PersonChip(
     data: FamilyData,
     selectedId: String?,
     origin: Origin?,
@@ -180,7 +179,7 @@ private fun PersonChip(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DateChip(item: Item, today: LocalDate, onPick: (LocalDate?) -> Unit) {
+internal fun DateChip(item: Item, today: LocalDate, onPick: (LocalDate?) -> Unit) {
     var open by remember { mutableStateOf(false) }
     var picker by remember { mutableStateOf(false) }
     val label = when {
@@ -329,34 +328,7 @@ fun TaskRow(
             }
         }
     }
-    if (editing) ItemDialog(item, model, photos) { editing = false }
-}
-
-/** Details: rename, see the photo, put back, delete (with undo, no confirmation dialog). */
-@Composable
-fun ItemDialog(item: Item, model: AppModel, photos: PhotoLoader?, onClose: () -> Unit) {
-    var title by remember(item.id) { mutableStateOf(item.title) }
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("Eintrag") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Titel") }, modifier = Modifier.fillMaxWidth())
-                item.photoPath?.let { PhotoThumb(it, photos, height = 200) }
-                if (item.reasons.isNotEmpty()) Text("Regel: " + item.reasons.joinToString(" · "), fontSize = 12.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (item.status != ItemStatus.INBOX) {
-                        TextButton(onClick = { onClose(); model.reopen(item) }) { Text("Zurück in den Eingang") }
-                    }
-                    TextButton(onClick = { onClose(); model.delete(item) }) { Text("Löschen") }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onClose(); if (title != item.title) model.rename(item, title) }) { Text("Speichern") }
-        },
-        dismissButton = { TextButton(onClick = onClose) { Text("Abbrechen") } },
-    )
+    if (editing) ItemDialog(item, data, model, photos) { editing = false }
 }
 
 /** Status with the person who finished it: done work is visible to everyone (P0-5). */

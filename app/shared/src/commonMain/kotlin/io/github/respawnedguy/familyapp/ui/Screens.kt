@@ -13,6 +13,7 @@ import io.github.respawnedguy.familyapp.resources.Res
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.respawnedguy.familyapp.domain.ReminderPlanner
 import io.github.respawnedguy.familyapp.domain.ReminderKind
 import io.github.respawnedguy.familyapp.domain.Reminder
@@ -75,10 +76,12 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
     val planner = remember { ReminderPlanner() }
     val paired = LocalSync.current?.controller?.status?.collectAsState()?.value?.paired ?: false
     val urgent = planner.urgent(data, model.today())
+    // Held here, not in the card: the dialog stays open when a new date takes the entry off the list.
+    var opened by remember { mutableStateOf<String?>(null) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
         // What matters today waits here instead of in many notifications (Nils, 26.11.2026).
         if (urgent.isNotEmpty()) {
-            item(key = "urgent") { UrgentCard(urgent, data, planner) }
+            item(key = "urgent") { UrgentCard(urgent, data, planner) { opened = it } }
         }
         if (Views.showLocalOnlyHint(data, paired)) {
             item(key = "local-only") { LocalOnlyCard(model) }
@@ -111,6 +114,9 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
                 color = c.textSecondary, fontSize = 14.sp,
             )
         }
+    }
+    opened?.let { id ->
+        data.items.firstOrNull { it.id == id }?.let { ItemDialog(it, data, model, photos) { opened = null } }
     }
 }
 
@@ -147,8 +153,17 @@ private fun LocalOnlyCard(model: AppModel) {
     }
 }
 
+/**
+ * "Heute wichtig". Every line opens the entry, so you can act right away (done, new date, take
+ * over) instead of hunting for it in the lists below (Nils, 03.12.2026: no list just to look at).
+ */
 @Composable
-private fun UrgentCard(urgent: List<Reminder>, data: FamilyData, planner: ReminderPlanner) {
+private fun UrgentCard(
+    urgent: List<Reminder>,
+    data: FamilyData,
+    planner: ReminderPlanner,
+    onOpen: (String) -> Unit,
+) {
     val c = LocalFamilyColors.current
     Column(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
@@ -159,10 +174,22 @@ private fun UrgentCard(urgent: List<Reminder>, data: FamilyData, planner: Remind
             fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.text,
         )
         urgent.forEach { r ->
-            Column(Modifier.semantics(mergeDescendants = true) {}) {
-                Text(r.title, fontSize = 15.sp, color = c.text, fontWeight = FontWeight.Medium)
-                val color = if (r.kind == ReminderKind.DUE_TODAY) c.textSecondary else c.overdue
-                Text(planner.reason(r, data), fontSize = 13.sp, color = color)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+                    .clickable(onClickLabel = "Öffnen", role = Role.Button) { onOpen(r.itemId) }
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(r.title, fontSize = 15.sp, color = c.text, fontWeight = FontWeight.Medium)
+                    val color = if (r.kind == ReminderKind.DUE_TODAY) c.textSecondary else c.overdue
+                    Text(planner.reason(r, data), fontSize = 13.sp, color = color)
+                }
+                // Visual hint that the line opens; the click label already says so to screen readers.
+                Text(
+                    "›", Modifier.padding(start = 8.dp).clearAndSetSemantics {},
+                    fontSize = 22.sp, color = c.textTertiary,
+                )
             }
         }
     }
@@ -288,10 +315,11 @@ private fun MemberDialog(
 
 /** Six weeks by calendar week; open responsibility is a dashed circle with a question mark. */
 @Composable
-fun UpcomingScreen(data: FamilyData, model: AppModel) {
+fun UpcomingScreen(data: FamilyData, model: AppModel, photos: PhotoLoader? = null) {
     val c = LocalFamilyColors.current
     val today = model.today()
     val weeks = Views.upcoming(data, today)
+    var opened by remember { mutableStateOf<String?>(null) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
         item { UpcomingMeals(data, model) }
         weeks.forEach { week ->
@@ -303,7 +331,8 @@ fun UpcomingScreen(data: FamilyData, model: AppModel) {
                 val overdue = DateFormat.overdue(item.due!!, today)
                 val large = largeFont()
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(c.card).padding(12.dp),
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(c.card)
+                        .clickable(onClickLabel = "Öffnen", role = Role.Button) { opened = item.id }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val overdueOpen = overdue != null && item.status == ItemStatus.OPEN
@@ -321,7 +350,7 @@ fun UpcomingScreen(data: FamilyData, model: AppModel) {
                     if (!large) date(Modifier.width(84.dp))
                     Column(Modifier.weight(1f)) {
                         if (large) date(Modifier)
-                        // No line limit: this row cannot be opened, so a shortened title could never be read in full.
+                        // No line limit: the whole title is readable without opening the entry.
                         Text(item.title, color = c.text, fontSize = 15.sp)
                         val note = buildList {
                             if (item.status == ItemStatus.INBOX) add("noch nicht bestätigt")
@@ -333,6 +362,9 @@ fun UpcomingScreen(data: FamilyData, model: AppModel) {
                 }
             }
         }
+    }
+    opened?.let { id ->
+        data.items.firstOrNull { it.id == id }?.let { ItemDialog(it, data, model, photos) { opened = null } }
     }
 }
 
@@ -423,5 +455,7 @@ fun SearchScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?) {
             }
         }
     }
-    open?.let { id -> data.items.firstOrNull { it.id == id }?.let { ItemDialog(it, model, photos) { open = null } } }
+    open?.let { id ->
+        data.items.firstOrNull { it.id == id }?.let { ItemDialog(it, data, model, photos) { open = null } }
+    }
 }
