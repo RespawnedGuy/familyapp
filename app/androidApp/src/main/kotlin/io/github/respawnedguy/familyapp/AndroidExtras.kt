@@ -194,12 +194,13 @@ class AndroidVoiceRecorder(
     }
 
     override fun stop(): VoiceClip? {
+        // First, so a microphone prompt still open (dialog closed meanwhile) cannot start recording later.
+        listener = null
         val r = recorder ?: return null
         val f = file
         val duration = SystemClock.elapsedRealtime() - startedAt
         recorder = null
         file = null
-        listener = null
         // stop() throws when nothing was recorded yet (tapped "Stopp" right away): no clip then.
         val ok = runCatching { r.stop() }.isSuccess
         runCatching { r.release() }
