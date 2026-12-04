@@ -1,6 +1,6 @@
 # Klickwege Küche: Essen planen, Einkaufsliste, Erfassen, Markt
 
-- Status: Vorschlag, wartet auf Nils' OK (K1–K4)
+- Status: K1–K4 von Nils angenommen („Go“, 04.12.2026). Stufe 1 umgesetzt am 04.12.2026 (siehe „Stand Stufe 1“ unten)
 - Datum: 2026-11-28
 - Ansicht mit Mockups: [klickwege-kueche.html](klickwege-kueche.html), Bild: [mockups.png](mockups.png) (Stil: Richtung A organisch)
 - Anlass, Nils 28.11.2026: „möglichst wenige Klicks zum Ziel und geführte Bewegungen. Ein Essen planen muss schnell gehen, es einem Einkauf hinzufügen ebenfalls. Dinge auf die Einkaufsliste setzen mit Erfassen. Gleichzeitig müssen wir angeben, wo etwas gekauft werden muss, nach Angeboten.“
@@ -45,3 +45,11 @@ Fest bleibt: Navigation A, keine Wischgesten, keine Vibration, Erfassen startet 
 | 3 | Optik A organisch (Theme, Schrift Rubik, Formen) | ui, Penpot-Tokens | `:shared:jvmTest` Token-Abgleich, Bildschirmfotos 100/200 % |
 
 Neues Eingabeformat (gesprochene Einkaufsliste) wird im Bedrohungsmodell nachgetragen (Länge, Anzahl Teile begrenzen).
+
+## Stand Stufe 1 (04.12.2026)
+
+- **K1** `ShoppingCaptureRule` (domain/recipe): Signalwörter oder nur bekannte Lebensmittel (Grundbedarf, Saisonkalender, Zutaten der eigenen Rezepte); Name, Datum, Uhrzeit oder ein Wort wie „abholen“ lassen es eine Aufgabe. Statt 1 s Vorschau speichert Erfassen sofort und zeigt die Rückmeldung 6 s lang mit „Rückgängig“ und „Ist eine Aufgabe“ (mehr Zeit zum Korrigieren, kein eigener Bildschirm). Geteilte Texte und Fotos gehen weiter in den Eingang.
+- **K2** `MarketAssignment` (domain/offers): Wahl der Person (oder Markt des angetippten Angebots) → günstigstes heute gültiges Angebot → zuletzt für diese Sache gewählter Markt → Stammmarkt → erster Markt. Wird bei jeder Anzeige neu berechnet, ein abgelaufenes Angebot fällt also von selbst zurück. Neue Felder `ShoppingEntry.market`, `ShoppingPlace.homeChain`, `ShoppingPlace.marketFor` (ältere Apps überspringen sie).
+- **K3** Tab Einkauf: Liste nach Markt oben (mit ≈ Summe der Angebote), „Ich bin bei …“, „Woanders kaufen“ je Zeile, darunter Essensvorschläge und alle Angebote.
+- Noch offen, kommt mit der neuen Optik (Theme-PR): Zeile „8 Dinge auf der Liste · 3 bei Lidl“ auf Heute (`MarketActions.summary` ist fertig), Knopf „Auf die Einkaufsliste“ auf unsicheren Eingangskarten, Stammmarkt-Wahl in Einstellungen › Einkauf (Vorgabe heute: erster Markt).
+- Tests: `ShoppingCaptureRuleTest`, `MarketAssignmentTest`, `ShoppingModelTest`, Emulator-Smoke „Milch, Eier und Backpapier“. Bedrohungsmodell EK-1, AN-11.

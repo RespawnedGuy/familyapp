@@ -293,6 +293,14 @@ class FamilyRepository(
     }
 
     /**
+     * True when the capture rules find a member's name, a date or a clock time: such a text is a task
+     * or an appointment, never a shopping list (docs/gestaltung/klickwege K1, HITL).
+     */
+    fun looksLikeTask(text: String): Boolean =
+        // Every finding (and every ambiguity, "Mehrere Namen erkannt") comes with a reason.
+        rules.analyze(text, current.members, today()).reasons.isNotEmpty()
+
+    /**
      * "Neuer Termin" from a day in the calendar (Planen = Demnächst › Kacheln, Nils 30.11.2026): the
      * day is the person's choice, so it counts as decided; a time in the text sets the start, without
      * one it is an all-day appointment. Stays in the inbox until someone takes care of it (HITL).

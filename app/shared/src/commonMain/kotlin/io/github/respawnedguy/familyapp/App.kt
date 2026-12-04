@@ -406,7 +406,10 @@ private fun FeedbackBar(feedback: Feedback?, model: AppModel, reducedMotion: Boo
     LaunchedEffect(feedback?.id) {
         val f = feedback ?: return@LaunchedEffect
         val visible = a11y?.calculateRecommendedTimeoutMillis(
-            Motion.UNDO_VISIBLE_MS, containsIcons = false, containsText = true, containsControls = f.undo != null,
+            Motion.UNDO_VISIBLE_MS,
+            containsIcons = false,
+            containsText = true,
+            containsControls = f.undo != null || f.action != null,
         ) ?: Motion.UNDO_VISIBLE_MS
         delay(visible)
         model.dismissFeedback(f.id)
@@ -422,6 +425,9 @@ private fun FeedbackBar(feedback: Feedback?, model: AppModel, reducedMotion: Boo
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(f.message, Modifier.weight(1f).padding(vertical = 14.dp), color = c.background, fontSize = 14.sp)
+            f.action?.let { action ->
+                TextButton(onClick = { model.runAction(f) }) { Text(action.label, color = c.background) }
+            }
             if (f.undo != null) {
                 TextButton(onClick = { model.undo(f) }) {
                     Text(stringResource(Res.string.feedback_undo), color = c.background, fontWeight = FontWeight.Bold)

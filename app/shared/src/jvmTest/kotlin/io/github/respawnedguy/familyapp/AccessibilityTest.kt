@@ -110,7 +110,7 @@ class AccessibilityTest {
     }
 
     @Test
-    fun shoppingTabShowsSuggestionsListAndOffersInThatOrder() = tallPhone {
+    fun shoppingTabShowsListSuggestionsAndOffersInThatOrder() = tallPhone {
         val model = showApp()
         runOnIdle { model.openSection(FamilySection.SHOPPING) }
         waitForIdle()
@@ -119,7 +119,8 @@ class AccessibilityTest {
         val suggestions = top("Vorgeschlagene Rezepte")
         val list = top("Einkaufsliste")
         val offers = top("Angebote in der Nähe")
-        assertTrue(suggestions < list && list < offers, "suggestions, then the list, then the offers")
+        // Klickwege Küche K3: the list by market comes first, then the meal suggestions, then the offers.
+        assertTrue(list < suggestions && suggestions < offers, "the list, then suggestions, then the offers")
         top("Hokkaido Kürbis, Stück")
         top("Grünkohl")
     }

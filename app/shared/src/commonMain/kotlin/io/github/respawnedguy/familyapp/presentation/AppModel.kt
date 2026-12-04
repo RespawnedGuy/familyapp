@@ -43,7 +43,10 @@ enum class FamilySection { TASKS, CONTACTS, PEOPLE, RECIPES, SHOPPING }
 data class RestoreCodeRequest(val folder: String, val wrong: Boolean)
 
 /** Bottom message with optional undo, visible for 6 s (design: undo instead of dialogs). */
-data class Feedback(val id: Long, val message: String, val undo: Undo? = null)
+data class Feedback(val id: Long, val message: String, val undo: Undo? = null, val action: FeedbackAction? = null)
+
+/** A second button beside "Rückgängig", such as "Ist eine Aufgabe" after a capture went onto the list. */
+class FeedbackAction(val label: String, internal val run: () -> Unit)
 
 sealed interface CaptureState {
     data object Closed : CaptureState
@@ -83,12 +86,14 @@ class AppModel(
     val capture: StateFlow<CaptureState> = _capture.asStateFlow()
 
     /** Kitchen library: recipes, cooking mode, shopping list (docs/kochbibliothek.md). */
-    val kitchen = KitchenModel(repo, platform, Background(scope, io), { openSection(it) }) { message, undo ->
-        show(message, undo)
-    }
+    val kitchen: KitchenModel = KitchenModel(
+        repo, platform, Background(scope, io), { openSection(it) },
+        offers = { repo.current.place?.let { offers.cache.value.offers(it.markets) }.orEmpty() },
+    ) { message, undo -> show(message, undo) }
 
     /** Offers, season and meal suggestions (docs/angebote-und-vorschlaege.md). */
-    val offers = OffersModel(repo, platform, Background(scope, io), kitchen) { message, undo -> show(message, undo) }
+    val offers: OffersModel =
+        OffersModel(repo, platform, Background(scope, io), kitchen) { message, undo -> show(message, undo) }
 
     /** Shared contacts and the portfolio per person (docs/kontakte-und-portfolio.md). */
     val people = PeopleModel(repo, platform, { message, undo -> show(message, undo) }, { openSection(it) }) {
@@ -414,10 +419,35 @@ class AppModel(
         photoPath == null && rejected == null && RecipeImport.isRecipe(text)
 
     private fun save(text: String, source: Source, photoPath: String? = null, message: String = SAVED) {
+        val spoken = photoPath == null && (source == Source.VOICE || source == Source.TEXT)
+        if (spoken && saveAsShopping(text, source)) return
         val item = repo.capture(text, source, photoPath)
         _capture.value = CaptureState.Closed
         _tab.value = Tab.TODAY
         show(message, Undo(mapOf(item.id to null)))
+    }
+
+    /**
+     * Erfassen → Einkaufsliste (docs/gestaltung/klickwege K1): saved without a tap; the feedback bar
+     * offers "Rückgängig" and "Ist eine Aufgabe", which takes the lines back and files the text as a
+     * task in the inbox, as before. False: the rule is unsure, the capture stays a task.
+     */
+    private fun saveAsShopping(text: String, source: Source): Boolean {
+        val added = kitchen.shopping.fromCapture(text, repo.looksLikeTask(text)) ?: return false
+        _capture.value = CaptureState.Closed
+        _tab.value = Tab.TODAY
+        val asTask = FeedbackAction(IS_A_TASK) {
+            repo.undo(added.undo)
+            show(SAVED, Undo(mapOf(repo.capture(text, source).id to null)))
+        }
+        _feedback.value = Feedback(++feedbackCounter, added.message, added.undo, asTask)
+        return true
+    }
+
+    /** "Ist eine Aufgabe" (or another second button) on the feedback bar. */
+    fun runAction(feedback: Feedback) {
+        _feedback.value = null
+        feedback.action?.run?.invoke()
     }
 
     fun dismissCapture() {
@@ -590,6 +620,7 @@ class AppModel(
     companion object {
         const val AUTO_BACKUP_DELAY_MS = 3_000L
         private const val SAVED = "Gespeichert. Liegt oben im Eingang."
+        const val IS_A_TASK = "Ist eine Aufgabe"
 
         /** Triggers of [Metric.SAVE_AFTER_SPEECH]: the recognizer noticed the pause, or "Fertig" was tapped. */
         const val SPEECH_END_AUTO = "Sprechpause"
