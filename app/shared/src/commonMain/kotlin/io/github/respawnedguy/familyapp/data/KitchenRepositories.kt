@@ -8,6 +8,7 @@ import io.github.respawnedguy.familyapp.domain.recipe.RecipeDraft
 import io.github.respawnedguy.familyapp.domain.recipe.RecipeImport
 import io.github.respawnedguy.familyapp.domain.recipe.RecipeStatus
 import io.github.respawnedguy.familyapp.domain.recipe.ShoppingEntry
+import io.github.respawnedguy.familyapp.domain.offers.Chain
 import kotlinx.datetime.LocalDate
 
 /** What the edit form hands back; the repository turns it into a new version of the recipe. */
@@ -142,11 +143,20 @@ class ShoppingRepository internal constructor(private val repo: FamilyRepository
 
     private val self: String? get() = repo.current.selfId
 
-    /** Adds entries, from a recipe ([recipeId]) or typed. Returns the undo handle. */
-    fun addEntries(entries: List<NewEntry>, recipeId: String? = null, offers: Map<String, String> = emptyMap()): Undo {
+    /**
+     * Adds entries, from a recipe ([recipeId]) or typed. [market] is set for an entry taken from one
+     * market's offer (the person chose that product there). Returns the undo handle.
+     */
+    fun addEntries(
+        entries: List<NewEntry>,
+        recipeId: String? = null,
+        offers: Map<String, String> = emptyMap(),
+        market: Chain? = null,
+    ): Undo {
         val created = entries.map { e ->
             ShoppingEntry(
                 offer = offers[IngredientKey.of(e.name)],
+                market = market?.name,
                 id = repo.nextId(),
                 name = e.name,
                 amount = e.amount,
@@ -186,6 +196,9 @@ class ShoppingRepository internal constructor(private val repo: FamilyRepository
     fun needIt(ids: Collection<String>): Undo = changeEntries(ids) { it.copy(ask = false) }
 
     fun remove(ids: Collection<String>): Undo = changeEntries(ids) { it.copy(deleted = true) }
+
+    /** "Wo kaufen?": the person's market for a line (all its entries); wins over offers (K2). */
+    fun setMarket(ids: Collection<String>, chain: Chain): Undo = changeEntries(ids) { it.copy(market = chain.name) }
 
     /** After shopping: ticked lines go away for everybody. */
     fun clearChecked(): Undo = remove(repo.current.shopping.filter { it.checked && !it.deleted }.map { it.id })

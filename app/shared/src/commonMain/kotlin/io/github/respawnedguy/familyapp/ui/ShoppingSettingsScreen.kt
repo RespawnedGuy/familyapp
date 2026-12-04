@@ -1,6 +1,7 @@
 package io.github.respawnedguy.familyapp.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -8,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -23,15 +26,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.data.offers.NearbyStore
+import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.offers.Chain
+import io.github.respawnedguy.familyapp.domain.offers.ShoppingPlace
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.offers_address_label
 import io.github.respawnedguy.familyapp.resources.offers_address_note
 import io.github.respawnedguy.familyapp.resources.offers_address_save
 import io.github.respawnedguy.familyapp.resources.offers_attribution
+import io.github.respawnedguy.familyapp.resources.offers_home_market
+import io.github.respawnedguy.familyapp.resources.offers_home_market_change
+import io.github.respawnedguy.familyapp.resources.offers_home_market_note
 import io.github.respawnedguy.familyapp.resources.offers_kaufland_find
 import io.github.respawnedguy.familyapp.resources.offers_kaufland_other
 import io.github.respawnedguy.familyapp.resources.offers_kaufland_store
@@ -87,6 +94,7 @@ internal fun ShoppingSettings(data: FamilyData, model: AppModel) {
             }
         }
         Text(stringResource(Res.string.offers_not_readable), fontSize = 12.sp, color = c.textTertiary)
+        if (place.markets.size > 1) HomeMarket(place, model)
         if (place.has(Chain.KAUFLAND)) KauflandStore(place.kauflandStoreName, model)
         if (place.has(Chain.PENNY)) {
             PennyStore(place.pennyStoreId, place.pennyStoreName, cache.of(Chain.PENNY)?.nearby.orEmpty(), model)
@@ -110,6 +118,34 @@ internal fun ShoppingSettings(data: FamilyData, model: AppModel) {
         Text(stringResource(Res.string.offers_rules), fontSize = 12.sp, color = c.textTertiary)
         if (place.rejected.isNotEmpty()) RejectedList(place.rejected, model)
     }
+}
+
+/** Stammmarkt (docs/gestaltung/klickwege K2): where things without an offer go. */
+@Composable
+private fun HomeMarket(place: ShoppingPlace, model: AppModel) {
+    val c = LocalFamilyColors.current
+    var open by remember { mutableStateOf(false) }
+    val home = place.home ?: return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(Res.string.offers_home_market, home.label),
+            Modifier.weight(1f), fontSize = 15.sp, color = c.text,
+        )
+        Box {
+            TextButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(Res.string.offers_home_market_change))
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                place.markets.forEach { chain ->
+                    DropdownMenuItem(text = { Text(chain.label) }, onClick = {
+                        open = false
+                        model.kitchen.shopping.markets.setHome(chain)
+                    })
+                }
+            }
+        }
+    }
+    Text(stringResource(Res.string.offers_home_market_note), fontSize = 12.sp, color = c.textTertiary)
 }
 
 @Composable

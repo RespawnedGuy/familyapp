@@ -84,6 +84,13 @@ data class ShoppingEntry(
     val checkedBy: String? = null,
     /** "bei Aldi Süd, 1,69 €" for entries planned from an offer (Empfehlung 12); older apps skip it. */
     val offer: String? = null,
+    /**
+     * Market a person chose for this entry ([io.github.respawnedguy.familyapp.domain.offers.Chain] name),
+     * or the market of the offer it was planned from. Wins over every rule (docs/gestaltung/klickwege K2);
+     * null: the list picks one ([io.github.respawnedguy.familyapp.domain.offers.MarketAssignment]).
+     * Stored by name like [io.github.respawnedguy.familyapp.domain.offers.ShoppingPlace.chains]; older apps skip it.
+     */
+    val market: String? = null,
     val createdMs: Long,
     val createdBy: String,
     val changedBy: String? = null,

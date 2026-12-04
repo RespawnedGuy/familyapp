@@ -26,6 +26,13 @@ data class ShoppingPlace(
     val pennyStoreName: String? = null,
     /** "Passt nicht" keys ([OfferMatch.rejectionKey]): this offer word is not this ingredient. */
     val rejected: List<String> = emptyList(),
+    /** Stammmarkt: where things without an offer go (Chain name); null: the first chosen market. */
+    val homeChain: String? = null,
+    /**
+     * Market last chosen per thing (ingredient key → Chain name), used when no offer fits
+     * (docs/gestaltung/klickwege K2). Kept per family, at most [MAX_REMEMBERED] (threat model AN-11).
+     */
+    val marketFor: Map<String, String> = emptyMap(),
     val changedBy: String? = null,
     val stamp: Stamp,
 ) {
@@ -33,12 +40,18 @@ data class ShoppingPlace(
 
     fun has(chain: Chain): Boolean = chain.name in chains
 
+    /** The Stammmarkt if it is still chosen, else the first chosen market; null without markets. */
+    val home: Chain? get() = markets.firstOrNull { it.name == homeChain } ?: markets.firstOrNull()
+
     companion object {
         const val ID = "shopping-place"
         const val MAX_LABEL = 120
 
         /** "Passt nicht" kept per family; the oldest go first (threat model AN-6). */
         const val MAX_REJECTED = 500
+
+        /** Remembered market per thing; the oldest choice goes first (threat model AN-11). */
+        const val MAX_REMEMBERED = 300
 
         /**
          * Markets ticked for a new place. Lidl, Kaufland and Penny are everywhere. Aldi is split in two

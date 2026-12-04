@@ -81,6 +81,22 @@ class ShoppingPlaceRepository internal constructor(private val repo: FamilyRepos
             ?.copy(rejected = (old.rejected + rejectionKey).takeLast(ShoppingPlace.MAX_REJECTED))
     }
 
+    /** Stammmarkt: where things without offer and without a remembered market go. */
+    fun setHomeChain(chain: Chain) {
+        save { old -> old?.copy(homeChain = chain.name) }
+    }
+
+    /**
+     * The market chosen for a thing ([key] as IngredientKey makes it) is remembered for the next time
+     * no offer fits (K2). The newest choice goes to the end, the oldest drop out past the limit (AN-11).
+     */
+    fun rememberMarket(key: String, chain: Chain): Undo = save { old ->
+        old?.takeIf { key.isNotBlank() && it.marketFor[key] != chain.name }?.let { p ->
+            val next = (p.marketFor - key).entries.map { it.key to it.value } + (key to chain.name)
+            p.copy(marketFor = next.takeLast(ShoppingPlace.MAX_REMEMBERED).toMap())
+        }
+    }
+
     /** Takes a "Passt nicht" back (list in Einstellungen › Einkauf). */
     fun unreject(rejectionKey: String) {
         save { old -> old?.copy(rejected = old.rejected - rejectionKey) }

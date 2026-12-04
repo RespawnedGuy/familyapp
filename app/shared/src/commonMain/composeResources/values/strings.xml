@@ -158,7 +158,7 @@
     <string name="kitchen_shopping_title">Einkaufsliste</string>
     <string name="kitchen_shopping_add_placeholder">Eintragen, z. B. Milch und 6 Eier</string>
     <string name="kitchen_shopping_add">Hinzufügen</string>
-    <string name="kitchen_shopping_empty">Die Liste ist leer. Zutaten kommen über „Auf die Einkaufsliste“ in einem Rezept dazu oder hier per Tippen.</string>
+    <string name="kitchen_shopping_empty">Die Liste ist leer. Sag über Erfassen zum Beispiel „Milch und Eier“, tippe es hier ein oder nimm Zutaten aus einem Rezept.</string>
     <string name="kitchen_shopping_ask_title">Hast du noch …?</string>
     <string name="kitchen_shopping_ask_line">Hast du noch %1$s?</string>
     <string name="kitchen_shopping_need">Brauchen wir</string>
@@ -166,6 +166,12 @@
     <string name="kitchen_shopping_checked">Im Wagen</string>
     <string name="kitchen_shopping_clear">Abgehakte entfernen</string>
     <string name="kitchen_shopping_for">für %1$s</string>
+    <string name="kitchen_shopping_all_markets">Alle Märkte</string>
+    <string name="kitchen_shopping_at_market">Ich bin bei %1$s</string>
+    <string name="kitchen_shopping_no_market">Ohne Markt (Einstellungen › Einkauf)</string>
+    <string name="kitchen_shopping_group_total">≈ %1$s</string>
+    <string name="kitchen_shopping_change_market">Woanders kaufen</string>
+    <string name="kitchen_shopping_market_price">%1$s · %2$s</string>
     <string name="recipe_ai_title">Rezepte mit Cloud-KI</string>
     <string name="recipe_ai_explain">Finden die Regeln in einem geteilten Instagram-Rezept keine Zutaten, liest eine Cloud-KI den Beitrag. Empfohlen: Google Gemini mit kostenlosem Schlüssel von aistudio.google.com, sieht sich auch das Video an. Alternativ Claude mit Schlüssel von console.anthropic.com (wenige Cent pro Rezept, nur Text). Es gehen nur der öffentliche Text und das Video des Beitrags hinaus, keine Familiendaten. Google nutzt Inhalte aus der kostenlosen Stufe zur Verbesserung seiner Dienste. Das Ergebnis bleibt ein Vorschlag.</string>
     <string name="recipe_ai_on">An: %1$s. Schlüssel endet auf …%2$s</string>
@@ -272,6 +278,9 @@
     <string name="offers_store_distance">%1$s · ca. %2$s km</string>
     <string name="offers_store_choose">Wählen</string>
     <string name="offers_not_readable">Nicht dabei, weil sie automatisches Lesen nicht erlauben: Edeka mit E center, nah &amp; gut und Marktkauf, REWE, Netto Marken-Discount, Rossmann, Müller.</string>
+    <string name="offers_home_market">Stammmarkt: %1$s</string>
+    <string name="offers_home_market_change">Ändern</string>
+    <string name="offers_home_market_note">Dort landet auf der Einkaufsliste alles ohne Angebot, solange für die Sache kein anderer Markt gewählt wurde.</string>
     <string name="offers_refresh">Jetzt abrufen</string>
     <string name="offers_retry">Nochmal versuchen</string>
     <string name="offers_waiting_wifi">Neue Angebote werden im WLAN abgerufen. „Jetzt abrufen“ nutzt auch mobile Daten.</string>

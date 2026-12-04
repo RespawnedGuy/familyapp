@@ -17,6 +17,8 @@ data class ShoppingLine(
     val ask: Boolean,
     /** Where it is on offer ("bei Aldi Süd, 1,69 €"), if it came from an offer suggestion. */
     val offer: String? = null,
+    /** Market a person chose (newest entry that has one), see [ShoppingEntry.market]. */
+    val market: String? = null,
 )
 
 /** The list split the way the screen shows it. */
@@ -80,6 +82,7 @@ object ShoppingList {
             checked = first.checked,
             ask = first.ask,
             offer = group.sortedByDescending { it.createdMs }.firstNotNullOfOrNull { it.offer },
+            market = group.sortedByDescending { it.stamp }.firstNotNullOfOrNull { it.market },
         )
     }
 

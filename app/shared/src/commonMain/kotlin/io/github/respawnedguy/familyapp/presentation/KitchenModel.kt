@@ -9,17 +9,12 @@ import io.github.respawnedguy.familyapp.data.RecipeEdit
 import io.github.respawnedguy.familyapp.data.Undo
 import io.github.respawnedguy.familyapp.data.plus
 import io.github.respawnedguy.familyapp.domain.offers.Offer
-import io.github.respawnedguy.familyapp.domain.recipe.IngredientKey
 import io.github.respawnedguy.familyapp.domain.recipe.InstagramLink
-import io.github.respawnedguy.familyapp.domain.recipe.NewEntry
 import io.github.respawnedguy.familyapp.domain.recipe.InstagramPost
 import io.github.respawnedguy.familyapp.domain.recipe.Recipe
 import io.github.respawnedguy.familyapp.domain.recipe.RecipeImport
 import io.github.respawnedguy.familyapp.domain.recipe.RecipeStatus
 import io.github.respawnedguy.familyapp.domain.recipe.RecipeViews
-import io.github.respawnedguy.familyapp.domain.recipe.ShoppingEntry
-import io.github.respawnedguy.familyapp.domain.recipe.ShoppingLine
-import io.github.respawnedguy.familyapp.domain.recipe.ShoppingList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,9 +22,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.plus
 
 /** Where in the kitchen library the person is. Null in [KitchenModel.route] means: not in the kitchen. */
 sealed interface KitchenRoute {
@@ -51,6 +43,8 @@ class KitchenModel internal constructor(
     background: Background,
     /** Recipes and the shopping list are tabs under "Familie" ([FamilySection]), not pages here. */
     private val sections: (FamilySection) -> Unit,
+    /** Offers of the chosen markets on this phone, for the market of each list line (K2). */
+    offers: () -> List<Offer>,
     show: (String, Undo?) -> Unit,
 ) {
     private val instagram = platform.instagramPages?.let {
@@ -63,7 +57,7 @@ class KitchenModel internal constructor(
 
     /** "Bild von Instagram holen" for recipes without picture. */
     val pictures = RecipePictureActions(repo, show, background, instagram)
-    val shopping = ShoppingActions(repo, this, show)
+    val shopping = ShoppingActions(repo, this, show, MarketActions(repo, show, offers))
 
     private val _route = MutableStateFlow<KitchenRoute?>(null)
     val route: StateFlow<KitchenRoute?> = _route.asStateFlow()
@@ -347,105 +341,5 @@ class RecipePictureActions internal constructor(
         const val FETCHING_PHOTO = "Hole das Bild von Instagram …"
         const val PHOTO_FETCHED = "Bild von Instagram übernommen."
         const val PHOTO_UNAVAILABLE = "Kein Bild von Instagram abrufbar. Später noch einmal versuchen."
-    }
-}
-
-/** The shared shopping list: from recipes, typed, ticked, cleared after shopping. */
-class ShoppingActions internal constructor(
-    private val repo: FamilyRepository,
-    private val nav: KitchenModel,
-    private val show: (String, Undo?) -> Unit,
-) {
-    private val store get() = repo.shoppingStore
-
-    /** All ingredients at the chosen servings; basics (salt, oil) come as "Hast du noch …?". */
-    fun addRecipe(recipe: Recipe) {
-        repo.rememberServings(recipe, nav.servings.value)
-        val entries = ShoppingList.fromRecipe(recipe, RecipeViews.factor(recipe, nav.servings.value))
-        if (entries.isEmpty()) {
-            show(NOTHING_TO_BUY, null)
-            return
-        }
-        val undo = store.addEntries(entries, recipe.id)
-        val asks = entries.count { it.ask }
-        val message = if (asks == 0) {
-            "${entries.size} Zutaten auf der Einkaufsliste."
-        } else {
-            "${entries.size - asks} Zutaten auf der Einkaufsliste, $asks als Frage „Hast du noch …?“."
-        }
-        show(message, undo)
-    }
-
-    /**
-     * A suggestion tapped, "Wann?" and "Für wie viele?" answered (docs/angebote-und-vorschlaege.md
-     * "Ablauf"): the ingredients go on the list and the dish into the plan, one undo for both.
-     */
-    fun planAndAdd(recipe: Recipe, day: LocalDate?, servings: Int, offers: Map<String, String> = emptyMap()) {
-        val people = servings.coerceIn(RecipeViews.MIN_SERVINGS, RecipeViews.MAX_SERVINGS)
-        repo.rememberServings(recipe, people)
-        val entries = ShoppingList.fromRecipe(recipe, RecipeViews.factor(recipe, people))
-        val undo = repo.mealStore.plan(recipe.id, day, people) + store.addEntries(entries, recipe.id, offers)
-        show(planMessage(recipe.title, day, people, entries.size, repo.day()), undo)
-    }
-
-    /** "Milch und Klopapier" or "2 l Milch, Eier": every part becomes its own line. */
-    fun addTyped(text: String) {
-        val entries = ShoppingList.splitTyped(text)
-        if (entries.isNotEmpty()) store.addEntries(entries)
-    }
-
-    /**
-     * "Auf die Liste" on an offer under Familie › Einkauf: the product as it is called in the leaflet,
-     * with market and price beside it (Empfehlung 12), undo on the feedback bar. Market text enters
-     * the synced family data only on a tap and never longer than [MAX_OFFER_NAME] (threat model AN-8).
-     */
-    fun addOffer(offer: Offer) {
-        val name = offer.title.trim().take(MAX_OFFER_NAME).trim()
-        if (name.isEmpty()) return
-        val undo = store.addEntries(
-            listOf(NewEntry(name, null, null, ask = false)),
-            offers = mapOf(IngredientKey.of(name) to OffersModel.offerNote(offer)),
-        )
-        show("„$name“ steht auf der Einkaufsliste.", undo)
-    }
-
-    /** Names of the lines still to buy, lower case, so an offer already on the list says so. */
-    fun openNames(entries: List<ShoppingEntry> = repo.current.shopping): Set<String> =
-        entries.filter { !it.deleted && !it.checked && !it.ask }.map { it.name.trim().lowercase() }.toSet()
-
-    fun toggle(line: ShoppingLine) {
-        store.setChecked(line.entryIds, !line.checked)
-    }
-
-    fun needIt(line: ShoppingLine) {
-        store.needIt(line.entryIds)
-    }
-
-    fun remove(line: ShoppingLine) = show("${line.name} entfernt.", store.remove(line.entryIds))
-
-    fun clearChecked() = show(CLEARED, store.clearChecked())
-
-    companion object {
-        const val NOTHING_TO_BUY = "Dieses Rezept hat keine Zutaten zum Einkaufen."
-        const val CLEARED = "Abgehakte Einträge entfernt."
-
-        /** Same limit as the market parsers (AN-2), checked again where the text enters the family data. */
-        const val MAX_OFFER_NAME = 160
-
-        private val WEEKDAYS = listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
-
-        /** "Heute", "Morgen" or the weekday ("Do"); null day: "ohne Tag". */
-        fun dayLabel(day: LocalDate?, today: LocalDate): String = when {
-            day == null -> "ohne Tag"
-            day == today -> "heute"
-            day == today.plus(DatePeriod(days = 1)) -> "morgen"
-            else -> WEEKDAYS[day.dayOfWeek.ordinal]
-        }
-
-        fun planMessage(title: String, day: LocalDate?, servings: Int, count: Int, today: LocalDate): String {
-            val people = if (servings == 1) "1 Person" else "$servings Personen"
-            val list = if (count == 1) "1 Zutat auf der Liste" else "$count Zutaten auf der Liste"
-            return "$title: ${dayLabel(day, today)}, $people, $list."
-        }
     }
 }

@@ -255,8 +255,8 @@ private fun FamilyTab(
 }
 
 /**
- * Tab "Einkauf": suggested recipes on top (they fill the list), the shopping list in the middle,
- * all regional offers of the chosen markets below.
+ * Tab "Einkauf": the shopping list by market on top (K3), the meal suggestions below it, all regional
+ * offers of the chosen markets at the end.
  */
 @Composable
 private fun ShoppingTab(data: FamilyData, model: AppModel) {
@@ -266,9 +266,11 @@ private fun ShoppingTab(data: FamilyData, model: AppModel) {
     val all = data.place?.let { cache.offers(it.markets) }.orEmpty()
     val markets = OfferList.byMarket(all, today, query)
     val onList = model.kitchen.shopping.openNames(data.shopping)
+    val at by model.kitchen.shopping.markets.atMarket.collectAsState()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = KitchenPadding) {
+        // The list by market comes first (docs/gestaltung/klickwege K3), the meal plan below it.
+        shoppingListItems(data, model, all, at)
         item { MealsCard(data, model) }
-        shoppingListItems(data, model)
         item {
             SectionHeader(stringResource(Res.string.offers_all_title), markets.sumOf { it.offers.size })
         }
