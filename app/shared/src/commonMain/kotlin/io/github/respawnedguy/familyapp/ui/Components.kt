@@ -95,7 +95,8 @@ fun SectionHeader(title: String, count: Int? = null, modifier: Modifier = Modifi
     val c = LocalFamilyColors.current
     Row(modifier.fillMaxWidth().padding(top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            title, Modifier.semantics { heading() },
+            // weight without fill: a title that wraps at 200 % font still leaves room for the count.
+            title, Modifier.weight(1f, fill = false).semantics { heading() },
             fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = c.text,
         )
         if (count != null && count > 0) {
