@@ -40,8 +40,6 @@
     <ID>MagicNumber:Cards.kt$7</ID>
     <ID>MagicNumber:Cards.kt$800</ID>
     <ID>MagicNumber:Cards.kt$86_400_000L</ID>
-    <ID>MagicNumber:Components.kt$0.35f</ID>
-    <ID>MagicNumber:Components.kt$0xFF151513</ID>
     <ID>MagicNumber:Components.kt$24</ID>
     <ID>MagicNumber:Components.kt$48</ID>
     <ID>MagicNumber:Components.kt$60</ID>
@@ -83,36 +81,22 @@
     <ID>MagicNumber:SettingsScreen.kt$100</ID>
     <ID>MagicNumber:SettingsScreen.kt$5</ID>
     <ID>MagicNumber:SettingsScreen.kt$50</ID>
-    <ID>MagicNumber:Theme.kt$0xFF0B2E2C</ID>
-    <ID>MagicNumber:Theme.kt$0xFF0E6B66</ID>
-    <ID>MagicNumber:Theme.kt$0xFF151513</ID>
-    <ID>MagicNumber:Theme.kt$0xFF1D1C1A</ID>
-    <ID>MagicNumber:Theme.kt$0xFF201F1C</ID>
     <ID>MagicNumber:Theme.kt$0xFF2C7A4B</ID>
+    <ID>MagicNumber:Theme.kt$Motion$0.05f</ID>
+    <ID>MagicNumber:Theme.kt$Motion$0.1f</ID>
+    <ID>MagicNumber:Theme.kt$Motion$0.2f</ID>
+    <ID>MagicNumber:Theme.kt$Motion$0.7f</ID>
     <ID>MagicNumber:Theme.kt$0xFF2F5DA8</ID>
-    <ID>MagicNumber:Theme.kt$0xFF3A3934</ID>
-    <ID>MagicNumber:Theme.kt$0xFF5C5A55</ID>
-    <ID>MagicNumber:Theme.kt$0xFF5FC4BC</ID>
-    <ID>MagicNumber:Theme.kt$0xFF6E6B65</ID>
     <ID>MagicNumber:Theme.kt$0xFF7B3FA0</ID>
     <ID>MagicNumber:Theme.kt$0xFF7FCB9B</ID>
     <ID>MagicNumber:Theme.kt$0xFF8A5300</ID>
     <ID>MagicNumber:Theme.kt$0xFF8FB0EC</ID>
     <ID>MagicNumber:Theme.kt$0xFFA84B0C</ID>
-    <ID>MagicNumber:Theme.kt$0xFFB0ADA6</ID>
-    <ID>MagicNumber:Theme.kt$0xFFB3261E</ID>
     <ID>MagicNumber:Theme.kt$0xFFC9A0E6</ID>
-    <ID>MagicNumber:Theme.kt$0xFFD9D6CF</ID>
-    <ID>MagicNumber:Theme.kt$0xFFECEAE4</ID>
     <ID>MagicNumber:Theme.kt$0xFFF0A06A</ID>
     <ID>MagicNumber:Theme.kt$0xFFF2B85B</ID>
-    <ID>MagicNumber:Theme.kt$0xFFF6F5F2</ID>
     <ID>MagicNumber:Theme.kt$0xFFFF8A80</ID>
     <ID>MagicNumber:Theme.kt$0xFFFFFFFF</ID>
-    <ID>MagicNumber:Theme.kt$Motion$0.05f</ID>
-    <ID>MagicNumber:Theme.kt$Motion$0.1f</ID>
-    <ID>MagicNumber:Theme.kt$Motion$0.2f</ID>
-    <ID>MagicNumber:Theme.kt$Motion$0.7f</ID>
     <ID>MagicNumber:Views.kt$Views$7</ID>
     <ID>MatchingDeclarationName:Icons.kt$FamilyIcons</ID>
     <ID>MaxLineLength:AndroidPhotoLoader.kt$AndroidPhotoLoader$val</ID>
@@ -128,7 +112,6 @@
     <ID>MaxLineLength:AndroidTextStore.kt$AndroidTextStore$File(file.parentFile, "${file.nameWithoutExtension}-unlesbar-${System.currentTimeMillis()}.json").writeText(text)</ID>
     <ID>MaxLineLength:App.kt$)</ID>
     <ID>MaxLineLength:App.kt$Button</ID>
-    <ID>MaxLineLength:App.kt$Modifier.offset(y = (-10).dp).size(60.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(c.accent)</ID>
     <ID>MaxLineLength:App.kt$Modifier.padding(12.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.text).padding(start = 16.dp, end = 4.dp)</ID>
     <ID>MaxLineLength:App.kt$keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done)</ID>
     <ID>MaxLineLength:App.kt$val</ID>
@@ -153,13 +136,9 @@
     <ID>MaxLineLength:CaptureTileService.kt$CaptureTileService$val pending = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)</ID>
     <ID>MaxLineLength:Cards.kt$.</ID>
     <ID>MaxLineLength:Cards.kt$FlowRow</ID>
-    <ID>MaxLineLength:Cards.kt$OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Titel") }, modifier = Modifier.fillMaxWidth())</ID>
     <ID>MaxLineLength:Cards.kt$Row</ID>
-    <ID>MaxLineLength:Cards.kt$TextButton(onClick = { onClose(); if (title != item.title) model.rename(item, title) }) { Text("Speichern") }</ID>
     <ID>MaxLineLength:Cards.kt$modifier = Modifier.fillMaxWidth().height(height.dp).clip(RoundedCornerShape(12.dp)).clickable { full = true }</ID>
     <ID>MaxLineLength:Cards.kt$text = { big?.let { Image(it, contentDescription = "Foto", modifier = Modifier.fillMaxWidth(), contentScale = ContentScale.Fit) } }</ID>
-    <ID>MaxLineLength:Components.kt$Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp)</ID>
-    <ID>MaxLineLength:Components.kt$modifier = Modifier.padding(start = 8.dp).clip(CircleShape).background(c.accent).padding(horizontal = 8.dp, vertical = 1.dp)</ID>
     <ID>MaxLineLength:DateFormat.kt$DateFormat$private val MONTHS = listOf("Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez.")</ID>
     <ID>MaxLineLength:DateFormat.kt$DateFormat$val range = if (monday.month == sunday.month) "${monday.day}.–${dayMonth(sunday)}" else "${dayMonth(monday)} – ${dayMonth(sunday)}"</ID>
     <ID>MaxLineLength:FamilyRepository.kt$FamilyRepository$(before.members.map { it.stamp } + before.items.map { it.stamp } + before.tombstones.map { it.stamp }).forEach(clock::observe)</ID>

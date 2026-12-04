@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import io.github.respawnedguy.familyapp.domain.ExtraViews
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,7 +82,9 @@ fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader
     // Buttons only, no swipe gestures (Nils, 28.11.2026).
     Box(Modifier.padding(vertical = 6.dp)) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.card)
+            // Still open, so white with a rim; settled things lie on quiet grey ("A organisch").
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.Card)).background(c.surface)
+                .border(1.5.dp, c.outline, RoundedCornerShape(Radius.Card))
                 .semantics {
                     customActions = listOf(
                         CustomAccessibilityAction(confirmLabel) { model.confirm(item); true },
@@ -101,7 +104,7 @@ fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader
                 // Tap target at least 48 dp high even for a one-line title (P1-6).
                 modifier = Modifier.heightIn(min = 48.dp).clickable { editing = true }
                     .wrapContentHeight(Alignment.CenterVertically),
-                color = c.text, fontSize = 17.sp, fontWeight = FontWeight.Medium,
+                color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
                 maxLines = 3, overflow = TextOverflow.Ellipsis,
             )
             item.photoPath?.let { PhotoThumb(it, photos) }
@@ -275,7 +278,7 @@ fun TaskRow(
     var editing by remember { mutableStateOf(false) }
     Box(Modifier.padding(vertical = 4.dp)) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.card)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.Card)).background(c.card)
                 .semantics { customActions = listOf(CustomAccessibilityAction("Erledigt") { model.complete(item); true }) }
                 .clickable { editing = true }
                 .padding(horizontal = 8.dp, vertical = 6.dp),
@@ -291,7 +294,10 @@ fun TaskRow(
                 Box(Modifier.size(24.dp).dashedBorder(c.textSecondary, 12.dp, 2.dp))
             }
             Column(Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 6.dp)) {
-                Text(item.title, color = c.text, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(
+                    item.title, color = c.text, fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
                 val parts = buildList {
                     item.due?.let { due ->
                         add(DateFormat.overdue(due, today) ?: ("bis " + DateFormat.chip(due, today)))
@@ -302,8 +308,15 @@ fun TaskRow(
                 if (extras.isNotEmpty()) Text(extras, color = c.textTertiary, fontSize = 12.sp)
                 if (parts.isNotEmpty()) {
                     val overdue = item.due?.let { DateFormat.overdue(it, today) } != null
+                    // Overdue as a soft red label with words, never colour alone.
                     Text(
                         parts.joinToString(" · "),
+                        if (overdue) {
+                            Modifier.padding(top = 2.dp).clip(RoundedCornerShape(8.dp))
+                                .background(c.overdueSoft).padding(horizontal = 6.dp, vertical = 1.dp)
+                        } else {
+                            Modifier
+                        },
                         color = if (overdue) c.overdue else c.textSecondary,
                         fontSize = 13.sp,
                         fontWeight = if (overdue) FontWeight.SemiBold else FontWeight.Normal,
