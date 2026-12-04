@@ -16,6 +16,8 @@ class ShoppingCaptureRuleTest {
         val capture = assertNotNull(ShoppingCaptureRule.read("Milch, Eier und Backpapier", known))
         assertEquals(listOf("Milch", "Eier", "Backpapier"), capture.entries.map { it.name })
         assertEquals(ShoppingSignal.KNOWN, capture.signal)
+        // The emulator smoke test types this (English words survive the Android 8 keyboard).
+        assertEquals(listOf("Butter", "Pizza", "Salami"), names("Butter, Pizza, Salami"))
     }
 
     @Test fun signalWordsAreDroppedAndAllowUnknownThings() {

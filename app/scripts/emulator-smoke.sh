@@ -131,15 +131,15 @@ sleep 2; hide_update_banner
 wait_text "Hausschuhe b.s Donnerstag.*" 20 && pass "Eintrag übersteht Neustart (unter \"Meins\")" || fail "Eintrag nach Neustart weg"
 adb exec-out screencap -p > "$OUT/screen-today-api$API.png" || true
 # Klickwege Küche K1 (acceptance criterion 1): three groceries spoken or typed go onto the shopping
-# list as three lines, without a further tap and without an inbox card.
+# list as three lines, without a further tap and without an inbox card. Words that are English too:
+# the Android 8 keyboard autocorrects German ones ("Milch, Eier und" became "Mulch, Wire understand").
 tap_text "Erfassen" 10 && tap_text "Tippen" 15 || fail "Erfassen für die Einkaufsliste nicht geöffnet"
-sleep 2; adb shell input text "Milch,%sEier%sund%sBackpapier"; sleep 1
+sleep 2; adb shell input text "Butter,%sPizza,%sSalami"; sleep 1
 adb shell input keyevent 66; sleep 1
 if dump && python3 "$HERE/ui-tap.py" "$OUT/ui.xml" "Speichern" "$PKG" >/dev/null; then tap_text "Speichern" 5; fi
-wait_text "Auf der Einkaufsliste: Milch.*" 10 && pass "Erfassen erkennt Einkauf (3 Dinge)" || fail "Einkauf nicht erkannt"
-# "Eier" rather than "Backpapier": the keyboard may autocorrect the last word on older Android versions.
-tap_text "Familie" 10 && tap_text "Einkauf" 10 && seek_text "Eier" 10 \
-  && pass "Eier stehen auf der Einkaufsliste" || fail "Einkaufsliste ohne Eier"
+wait_text "Auf der Einkaufsliste: Butter.*" 10 && pass "Erfassen erkennt Einkauf (3 Dinge)" || fail "Einkauf nicht erkannt"
+tap_text "Familie" 10 && tap_text "Einkauf" 10 && seek_text "Pizza" 10 \
+  && pass "Pizza steht auf der Einkaufsliste" || fail "Einkaufsliste ohne Pizza"
 adb exec-out screencap -p > "$OUT/screen-shopping-api$API.png" || true
 tap_text "Heute" 10 || true
 adb logcat -d > "$OUT/logcat-core-api$API.txt"
