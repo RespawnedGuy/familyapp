@@ -14,20 +14,20 @@
 
 <table align="center">
   <tr>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/heute-dunkel.png"><img src="docs/bilder/readme/heute-hell.png" width="200" alt="Heute: die eine wichtige Sache des Tages und das Essen der Woche"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/erfassen-sprechen-dunkel.png"><img src="docs/bilder/readme/erfassen-sprechen-hell.png" width="200" alt="Erfassen: ein Tap, sprechen, wird von selbst gespeichert"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/familie-dunkel.png"><img src="docs/bilder/readme/familie-hell.png" width="200" alt="Familie: Lastkarte zeigt, wer welche Fristen trägt"></picture></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/familie-einkauf-dunkel.png"><img src="docs/bilder/readme/familie-einkauf-hell.png" width="200" alt="Einkauf: Rezeptvorschläge passend zu den Angeboten der Woche"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/heute-dunkel.png"><img src="docs/bilder/readme/heute-hell.png" width="200" alt="Heute: eine Kachel je Person mit offenen und überfälligen Dingen, darunter die Termine aller"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/erfassen-dunkel.png"><img src="docs/bilder/readme/erfassen-hell.png" width="200" alt="Erfassen: ein Tap, sprechen, wird von selbst gespeichert"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/eingang-dunkel.png"><img src="docs/bilder/readme/eingang-hell.png" width="200" alt="Eingang: Regeln haben Person und Datum erkannt, wer sich kümmert, bleibt offen"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/einkaufsliste-dunkel.png"><img src="docs/bilder/readme/einkaufsliste-hell.png" width="200" alt="Einkaufsliste nach Markt sortiert"></picture></td>
   </tr>
   <tr>
-    <td align="center"><b>Heute</b><br>nur, was heute zählt</td>
+    <td align="center"><b>Heute</b><br>wer hat wie viel offen</td>
     <td align="center"><b>Erfassen</b><br>ein Tap, sprechen, fertig</td>
-    <td align="center"><b>Lastkarte</b><br>wer trägt welche Fristen</td>
-    <td align="center"><b>Einkauf</b><br>Rezepte nach Angebot</td>
+    <td align="center"><b>Eingang</b><br>Regeln schlagen vor, du entscheidest</td>
+    <td align="center"><b>Einkauf</b><br>Liste nach Markt</td>
   </tr>
 </table>
 
-<p align="center"><em>Echte Bildschirme aus dem automatischen Emulator-Test (Android 16, Version 0.2.117) mit erfundenen Beispielpersonen. Die Optik wird gerade überarbeitet.</em></p>
+<p align="center"><em>Echte Bildschirme aus dem automatischen Emulator-Test (Android 16, Version 0.2.166) mit erfundenen Beispielpersonen. Im Dark Mode zeigt GitHub die dunkle Fassung.</em></p>
 
 ## Warum
 
@@ -41,18 +41,80 @@ Viele Familien-Apps verschieben die Last nur: Wer die App pflegt, wird zur Haush
 
 Jede Funktion hängt an einer Phase des Mental Load und hat eine Messgröße. Details und Quellen: [Konzept](docs/KONZEPT.md).
 
-## Was die App kann
+## Rundgang
 
-| Bereich | Stand | Was drin ist |
-| --- | --- | --- |
-| **Heute · Demnächst · Suchen** | in der App | Die wichtigste Frist des Tages, Eingang für Unzugeordnetes, Zeitleiste der nächsten Wochen, Suche auch im Erledigten |
-| **Erfassen** | in der App | Sprechen, tippen, Foto, Teilen aus anderen Apps; Regeln schlagen Person und Frist vor |
-| **Familie und Lastkarte** | in der App | Personen werden in der App angelegt, nie im Code; Stapel je Person für alle sichtbar |
-| **Kochbibliothek** | in der App | Rezepte, Portionen umrechnen, Kochmodus, gemeinsame Einkaufsliste; Import aus Instagram ([Kochbibliothek](docs/kochbibliothek.md)) |
-| **Angebote und Essensvorschläge** | in der App | Wochenangebote von Aldi Süd, Aldi Nord, Lidl, Kaufland, Penny, Norma, Netto und denn's; Rezepte passend dazu ([Prüfung von 50 Märkten](docs/angebote-maerkte.md)) |
-| **Kontakte und Portfolio** | Stufe 1 in der App | Gemeinsame Kontakte ohne Adressbuch-Berechtigung, Portfolio je Person, damit der andere Elternteil ohne Übergabe einspringen kann ([Konzept](docs/kontakte-und-portfolio.md)) |
-| **Kopplung und Abgleich** | in der App | Familienmitglieder per QR-Code koppeln, Abgleich direkt oder über einen Ordner (siehe unten) |
-| **iPhone** | geplant | Der gemeinsame Code ist Kotlin Multiplatform; die iOS-App ist vorbereitet, aber noch nicht gebaut |
+### Heute: alles Wichtige auf einen Blick
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/wochenleiste-dunkel.png"><img src="docs/bilder/readme/wochenleiste-hell.png" width="220" align="right" alt="Heute: Essen diese Woche mit Wochenleiste und Einkaufszeile"></picture>
+
+Oben steht der Wochentag, darunter eine Kachel je Person in ihrer Farbe: wie viel offen ist und was überfällig ist. Ein Tipp öffnet die Person. Es folgen die Termine aller, der Eingang mit allem, was noch niemandem gehört, und „Zu tun für dich“.
+
+Die Karte „Essen diese Woche“ zeigt eine Wochenleiste mit freien und geplanten Tagen und eine Zeile wie „2 Dinge auf der Liste · 2 bei Aldi Nord“. Ein Tipp darauf öffnet die Einkaufsliste.
+
+<br clear="right">
+
+### Erfassen und Eingang: schnell rein, komplett später
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/eingang-dunkel.png"><img src="docs/bilder/readme/eingang-hell.png" width="220" align="right" alt="Eingangskarte mit erkannter Person und erkanntem Datum"></picture>
+
+Der mittlere Knopf startet sofort die Spracheingabe. Was man sagt, wird gespeichert, sobald man aufhört zu sprechen. Tippen, Foto und Teilen aus anderen Apps gehen genauso.
+
+Feste Regeln lesen den Text: Ein Name schlägt vor, wen es betrifft, ein Datum schlägt vor, bis wann. Die Karte sagt, warum („Datum erkannt: Donnerstag · Name erkannt: Mia“). Wer sich kümmert, rät die App nie. „Mach ich“ übernimmt die Aufgabe, „Löschen“ entfernt sie und lässt sich rückgängig machen.
+
+Einkäufe erkennt das Erfassen selbst: „Milch, Eier und Backpapier“ wird zu drei Einträgen auf der Einkaufsliste, ohne weiteren Tipp.
+
+Jede Aufgabe kann später Fotos, Sprachnotizen, Links, einen Ort und eine Notiz bekommen. Beim Erfassen fragt die App nichts davon.
+
+<br clear="right">
+
+### Familie: Verantwortung wird sichtbar
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/lastkarte-dunkel.png"><img src="docs/bilder/readme/lastkarte-hell.png" width="220" align="right" alt="Lastkarte: Fristen und Überfälliges je Person"></picture>
+
+Die Lastkarte zeigt für feste Fristen und Termine, wer wie viel trägt und was überfällig ist. Darunter liegen die Stapel aller Personen, für alle sichtbar.
+
+Verpasst jemand eine Frist, erinnert die App erst die zuständige Person und einen Tag später alle.
+
+Unter „Personen“ steht, was man über jemanden wissen muss, um einzuspringen. Unter „Kontakte“ liegen die gemeinsamen Kontakte der Familie, ohne Zugriff aufs ganze Telefonbuch.
+
+<br clear="right">
+
+### Demnächst: ein Kalender für Fristen und Termine
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/demnaechst-dunkel.png"><img src="docs/bilder/readme/demnaechst-hell.png" width="220" align="right" alt="Demnächst: Überfälliges, heute, morgen, nach Tagen sortiert"></picture>
+
+Alles mit Datum steht in einer Liste nach Tagen, Überfälliges ganz oben. Die Farben zeigen, wen es betrifft. Wahlweise gibt es eine Ansicht als Kacheln.
+
+<br clear="right">
+
+### Küche: planen, einkaufen, kochen
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/angebote-dunkel.png"><img src="docs/bilder/readme/angebote-hell.png" width="220" align="right" alt="Angebote der Woche nach Markt mit „Auf die Liste“"></picture>
+
+- **Einkaufsliste nach Markt.** Jeder Eintrag bekommt einen Markt: das günstigste Angebot der Woche, sonst der zuletzt gewählte Markt, sonst der Stammmarkt. „Woanders kaufen“ ändert ihn.
+- **Essen planen in zwei Tipps.** Freien Tag in der Wochenleiste antippen, Gericht wählen. Die Zutaten landen mit Markt auf der Liste, und die App springt zum nächsten freien Tag.
+- **Vorschläge nach Angebot und Saison** aus den eigenen Rezepten.
+- **Wochenangebote** von Aldi Süd, Aldi Nord, Lidl, Kaufland, Penny, Norma, Netto und denn's. Händler, die automatisches Auslesen verbieten oder technisch abwehren, bleiben draußen ([Prüfung von 50 Märkten](docs/angebote-maerkte.md)).
+- **Rezepte** mit Portionsrechner und Kochmodus (ein Schritt pro Seite, große Schrift). Import per Teilen aus Instagram, auf Wunsch mit Cloud-KI und eigenem Schlüssel ([Kochbibliothek](docs/kochbibliothek.md)).
+
+<br clear="right">
+
+### Mehr Bildschirme
+
+<table align="center">
+  <tr>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/essensvorschlaege-dunkel.png"><img src="docs/bilder/readme/essensvorschlaege-hell.png" width="180" alt="Vorgeschlagene Rezepte passend zu den Angeboten"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/personen-dunkel.png"><img src="docs/bilder/readme/personen-hell.png" width="180" alt="Personen der Familie mit offenen Aufgaben"></picture></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Essensvorschläge</b></td>
+    <td align="center"><b>Personen</b></td>
+  </tr>
+</table>
+
+### Stand
+
+Auf Android ist alles oben in der App. Gemeinsame Kontakte und das Portfolio je Person haben Stufe 1 erreicht, weitere Stufen sind geplant ([Konzept](docs/kontakte-und-portfolio.md)). Das iPhone ist vorbereitet, aber noch nicht gebaut: Der gemeinsame Code ist Kotlin Multiplatform.
 
 ## Grundsätze
 
