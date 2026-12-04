@@ -4,8 +4,9 @@ import kotlinx.datetime.LocalDate
 
 /**
  * What "Heute" has to show (Nils, 04.12.2026: "was nicht gebraucht wird ausblenden"). A section
- * without content is left out entirely, heading included; when nothing is left the screen shows
- * one calm line instead ([isEmpty]). Pure function of the data, so the rule is tested without UI.
+ * without content is left out entirely, heading included; when nothing is left ([isEmpty]) the
+ * screen stays empty, without an "all done" line: information that says nothing is not useful.
+ * Pure function of the data, so the rule is tested without UI.
  *
  * [urgent] are the reminders due now, [mine] the user's other open tasks, [tiles] only the people
  * who carry something (an empty tile says nothing the load chart under Familie does not say).
@@ -20,7 +21,7 @@ data class TodayContent(
     val localOnlyHint: Boolean,
     val doneThisWeek: Int,
 ) {
-    /** True when no section has anything; the count of done work alone does not fill the screen. */
+    /** True when no section has anything; the count of done work alone does not fill the screen either. */
     val isEmpty: Boolean
         get() = !localOnlyHint && listOf(tiles, everyone, inbox, urgent, mine, nextDays).all { it.isEmpty() }
 
