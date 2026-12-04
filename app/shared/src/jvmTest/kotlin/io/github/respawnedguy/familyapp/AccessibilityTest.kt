@@ -197,11 +197,12 @@ class AccessibilityTest {
         onAllNodes(hasText("Alles sortiert", substring = true)).assertCountEquals(0)
     }
 
-    /** A family with nothing open sees one calm line instead of empty headings. */
+    /** A family with nothing open sees nothing on Heute: no headings, no "all done" line. */
     @Test
-    fun emptyTodayIsOneCalmLine() = tallPhone {
+    fun emptyTodayShowsNothing() = tallPhone {
         showApp(PreviewData.justCreated())
-        onNodeWithText("Alles sortiert. Heute ist nichts offen.").assertExists()
+        onAllNodes(hasText("Alles sortiert", substring = true)).assertCountEquals(0)
+        onAllNodes(hasText("niemand einen Termin", substring = true)).assertCountEquals(0)
         listOf("Eingang", "Heute bei allen", "Zu tun für dich", "Nächste 7 Tage", "Essen diese Woche").forEach {
             onAllNodes(hasText(it)).assertCountEquals(0)
         }

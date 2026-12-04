@@ -78,7 +78,7 @@ import kotlinx.datetime.LocalDate
  *    deadline passed), then the person's other tasks,
  * 4. Nächste 7 Tage: the appointments of the following days.
  * Every line opens the entry (Nils, 03.12.2026: no list just to look at). A section without
- * content is not shown at all, and an empty day is one calm line (Nils, 04.12.2026, [TodayContent]).
+ * content is not shown at all; with nothing at all the screen stays empty (Nils, 04.12.2026, [TodayContent]).
  */
 @Composable
 fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reducedMotion: Boolean) {
@@ -91,10 +91,8 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
     var opened by remember { mutableStateOf<String?>(null) }
     val open: (String) -> Unit = { opened = it }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
-        if (content.isEmpty && !meals.shown) {
-            item(key = 0) { EmptyToday(content.doneThisWeek) }
-            return@LazyColumn
-        }
+        // Nothing to show means nothing is shown: no "all done" line either (Nils, 04.12.2026).
+        if (content.isEmpty && !meals.shown) return@LazyColumn
         // Weekday, date and week stand in the top bar; here the family at one glance (A organisch).
         if (content.tiles.isNotEmpty()) {
             item(key = 1) { PersonTilesRow(content.tiles) { model.people.openPortfolio(it) } }

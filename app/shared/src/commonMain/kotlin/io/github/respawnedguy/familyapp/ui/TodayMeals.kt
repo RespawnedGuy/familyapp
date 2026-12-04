@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.respawnedguy.familyapp.domain.FamilyData
@@ -28,8 +27,6 @@ import io.github.respawnedguy.familyapp.presentation.FamilySection
 import io.github.respawnedguy.familyapp.presentation.MarketActions
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.offers_meals_title
-import io.github.respawnedguy.familyapp.resources.today_done_week
-import io.github.respawnedguy.familyapp.resources.today_empty_title
 import io.github.respawnedguy.familyapp.resources.today_meals_more
 import io.github.respawnedguy.familyapp.resources.today_plan_meal
 import org.jetbrains.compose.resources.stringResource
@@ -103,29 +100,4 @@ internal fun TodayMealsCard(meals: TodayMeals, data: FamilyData, model: AppModel
 @Composable
 private fun CardLink(text: String, onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(text) }
-}
-
-/**
- * Heute with nothing in it: one calm line, no illustration, no explanation, no call to action
- * (Erfassen sits in the bar below anyway). Done work of the week still shows, so an empty day
- * does not read as if nothing happened.
- */
-@Composable
-internal fun EmptyToday(doneThisWeek: Int) {
-    val c = LocalFamilyColors.current
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 64.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            stringResource(Res.string.today_empty_title), Modifier.fillMaxWidth().semantics { heading() },
-            color = c.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
-        )
-        if (doneThisWeek > 0) {
-            Text(
-                stringResource(Res.string.today_done_week, doneThisWeek), Modifier.fillMaxWidth().padding(top = 16.dp),
-                color = c.textSecondary, fontSize = 14.sp, textAlign = TextAlign.Center,
-            )
-        }
-    }
 }
