@@ -262,8 +262,9 @@ private fun EntryRow(
             // Why it sits at this market (K2): price of today's offer, Stammmarkt, chosen before.
             val why = pick?.let(MarketActions::reasonLabel) ?: line.offer.takeIf { pick == null && !line.checked }
             why?.let { Text(it, color = c.textSecondary, fontSize = 12.sp) }
+            // Under the text, not beside it: at 200 % font on a narrow phone the name keeps its width.
+            chooser?.invoke()
         }
-        chooser?.invoke()
     }
 }
 
