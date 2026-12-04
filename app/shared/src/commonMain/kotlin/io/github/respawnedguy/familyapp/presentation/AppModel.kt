@@ -86,13 +86,14 @@ class AppModel(
     val capture: StateFlow<CaptureState> = _capture.asStateFlow()
 
     /** Kitchen library: recipes, cooking mode, shopping list (docs/kochbibliothek.md). */
-    val kitchen = KitchenModel(
+    val kitchen: KitchenModel = KitchenModel(
         repo, platform, Background(scope, io), { openSection(it) },
         offers = { repo.current.place?.let { offers.cache.value.offers(it.markets) }.orEmpty() },
     ) { message, undo -> show(message, undo) }
 
     /** Offers, season and meal suggestions (docs/angebote-und-vorschlaege.md). */
-    val offers = OffersModel(repo, platform, Background(scope, io), kitchen) { message, undo -> show(message, undo) }
+    val offers: OffersModel =
+        OffersModel(repo, platform, Background(scope, io), kitchen) { message, undo -> show(message, undo) }
 
     /** Shared contacts and the portfolio per person (docs/kontakte-und-portfolio.md). */
     val people = PeopleModel(repo, platform, { message, undo -> show(message, undo) }, { openSection(it) }) {
