@@ -19,7 +19,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.respawnedguy.familyapp.domain.PersonTile
@@ -69,9 +68,8 @@ private fun PersonTileBox(tile: PersonTile, modifier: Modifier, onClick: () -> U
         Row(verticalAlignment = Alignment.CenterVertically) {
             PersonDot(tile.member, 16.dp)
             Text(
-                tile.member.name, Modifier.padding(start = 5.dp),
+                tile.member.name, Modifier.weight(1f).padding(start = 5.dp),
                 color = c.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         Text(tile.open.toString(), color = c.text, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
@@ -83,7 +81,6 @@ private fun PersonTileBox(tile: PersonTile, modifier: Modifier, onClick: () -> U
         Text(
             text, color = color, fontSize = 11.sp,
             fontWeight = if (tile.overdue > 0) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }

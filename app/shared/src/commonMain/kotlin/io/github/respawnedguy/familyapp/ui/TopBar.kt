@@ -2,6 +2,7 @@ package io.github.respawnedguy.familyapp.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -58,21 +59,28 @@ internal fun MainTopBar(
 private fun TopBar(title: String, meta: String?, data: FamilyData, onAvatar: () -> Unit) {
     val c = LocalFamilyColors.current
     val settings = stringResource(Res.string.common_settings)
+    // Beside the title at normal size; at large font sizes it would squeeze the title, so it moves below.
+    val large = largeFont()
+    val metaLines = meta?.lines().orEmpty()
     Row(
         Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FitLabel(
-            title,
-            TextStyle(color = c.text, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start),
-            Modifier.weight(1f).semantics { heading() },
-            minPhysical = 18f,
-        )
-        meta?.let {
-            Text(
-                it, Modifier.padding(horizontal = 8.dp),
-                color = c.textSecondary, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.End,
+        Column(Modifier.weight(1f)) {
+            FitLabel(
+                title,
+                TextStyle(color = c.text, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start),
+                Modifier.fillMaxWidth().semantics { heading() },
+                minPhysical = 18f,
             )
+            if (large && metaLines.isNotEmpty()) {
+                Text(metaLines.joinToString(" · "), color = c.textSecondary, fontSize = 13.sp)
+            }
+        }
+        if (!large && metaLines.isNotEmpty()) {
+            Column(Modifier.padding(horizontal = 8.dp), horizontalAlignment = Alignment.End) {
+                metaLines.forEach { Text(it, color = c.textSecondary, fontSize = 13.sp, softWrap = false) }
+            }
         }
         Box(
             Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = settings, onClick = onAvatar)

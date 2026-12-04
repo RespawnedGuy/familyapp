@@ -214,7 +214,7 @@ private fun FamilyTabs(selected: FamilySection, modifier: Modifier, onSelect: (F
             }
         }
     } else {
-        Row(padding.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(padding.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             FamilySection.entries.forEach { s ->
                 FamilyTab(s, s == selected, Modifier.weight(1f), fit = true) { onSelect(s) }
             }
@@ -246,7 +246,7 @@ private fun FamilyTab(
         Box(
             (if (fit) Modifier.fillMaxWidth() else Modifier).heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp))
                 .background(if (selected) c.accent else c.background)
-                .padding(horizontal = if (fit) 4.dp else 16.dp, vertical = 8.dp),
+                .padding(horizontal = if (fit) 2.dp else 16.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
             if (fit) FitLabel(label, style) else Text(label, style = style)

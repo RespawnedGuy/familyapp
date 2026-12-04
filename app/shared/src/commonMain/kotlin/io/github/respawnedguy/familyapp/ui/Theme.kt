@@ -14,10 +14,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.rubik_bold
 import io.github.respawnedguy.familyapp.resources.rubik_medium
@@ -129,16 +131,21 @@ fun rubik(): FontFamily = FontFamily(
     Font(Res.font.rubik_bold, FontWeight.Bold),
 )
 
-private fun Typography.withFamily(f: FontFamily) = Typography(
-    displayLarge = displayLarge.copy(fontFamily = f), displayMedium = displayMedium.copy(fontFamily = f),
-    displaySmall = displaySmall.copy(fontFamily = f), headlineLarge = headlineLarge.copy(fontFamily = f),
-    headlineMedium = headlineMedium.copy(fontFamily = f), headlineSmall = headlineSmall.copy(fontFamily = f),
-    titleLarge = titleLarge.copy(fontFamily = f), titleMedium = titleMedium.copy(fontFamily = f),
-    titleSmall = titleSmall.copy(fontFamily = f), bodyLarge = bodyLarge.copy(fontFamily = f),
-    bodyMedium = bodyMedium.copy(fontFamily = f), bodySmall = bodySmall.copy(fontFamily = f),
-    labelLarge = labelLarge.copy(fontFamily = f, fontWeight = FontWeight.SemiBold),
-    labelMedium = labelMedium.copy(fontFamily = f), labelSmall = labelSmall.copy(fontFamily = f),
-)
+/**
+ * Rubik with the Material sizes, but without Material's extra letter spacing (0.25 to 0.5 sp):
+ * Rubik is drawn for normal tracking, and the spacing would cost long German words their room.
+ */
+private fun Typography.withFamily(f: FontFamily): Typography {
+    fun TextStyle.rubik() = copy(fontFamily = f, letterSpacing = 0.sp)
+    return Typography(
+        displayLarge = displayLarge.rubik(), displayMedium = displayMedium.rubik(), displaySmall = displaySmall.rubik(),
+        headlineLarge = headlineLarge.rubik(), headlineMedium = headlineMedium.rubik(),
+        headlineSmall = headlineSmall.rubik(), titleLarge = titleLarge.rubik(), titleMedium = titleMedium.rubik(),
+        titleSmall = titleSmall.rubik(), bodyLarge = bodyLarge.rubik(), bodyMedium = bodyMedium.rubik(),
+        bodySmall = bodySmall.rubik(), labelLarge = labelLarge.rubik().copy(fontWeight = FontWeight.SemiBold),
+        labelMedium = labelMedium.rubik(), labelSmall = labelSmall.rubik(),
+    )
+}
 
 /** Radii 10 to 20 dp ("organisch"): chips 12, cards 16, sheets and dialogs 20. */
 object Radius {
