@@ -71,4 +71,20 @@ class ShoppingCaptureRuleTest {
         assertEquals(ShoppingCaptureRule.MAX_PARTS, names(twenty).size)
         assertNull(ShoppingCaptureRule.read("Milch kaufen " + "x".repeat(ShoppingCaptureRule.MAX_TEXT), known))
     }
+
+    @Test fun inboxCardsMentioningShoppingCanGoOnTheList() {
+        assertEquals(true, ShoppingCaptureRule.mentionsShopping("Milch kaufen bis Freitag", known))
+        assertEquals(true, ShoppingCaptureRule.mentionsShopping("Milch und Eier", known))
+        assertEquals(false, ShoppingCaptureRule.mentionsShopping("Zahnarzt anrufen", known))
+        val entries = ShoppingCaptureRule.fromTask("Milch und Eier kaufen bis Freitag", drop = listOf("Freitag"))
+        assertEquals(listOf("Milch", "Eier"), entries.map { it.name })
+        assertEquals(listOf("Batterien"), ShoppingCaptureRule.fromTask("Batterien besorgen am 4.12.", listOf("4.12.")).map { it.name })
+    }
+
+    /** EK-1 also for the button: a long card is cut and never spread over more than [MAX_PARTS] lines. */
+    @Test fun ek1_theInboxButtonIsBoundedToo() {
+        val many = List(40) { "Milch" }.joinToString(", ")
+        assertEquals(ShoppingCaptureRule.MAX_PARTS, ShoppingCaptureRule.fromTask(many, emptyList()).size)
+        assertEquals(false, ShoppingCaptureRule.mentionsShopping("kaufen " + "x".repeat(ShoppingCaptureRule.MAX_TEXT), known))
+    }
 }

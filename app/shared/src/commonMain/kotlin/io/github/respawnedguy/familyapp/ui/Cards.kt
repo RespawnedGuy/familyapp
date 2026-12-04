@@ -67,6 +67,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.plus
 import io.github.respawnedguy.familyapp.resources.Res
+import io.github.respawnedguy.familyapp.resources.inbox_to_shopping
 import io.github.respawnedguy.familyapp.resources.task_mark_done
 import org.jetbrains.compose.resources.stringResource
 
@@ -131,6 +132,13 @@ fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader
             }
             if (item.reasons.isNotEmpty()) {
                 Text("Regel: " + item.reasons.joinToString(" · "), color = c.textTertiary, fontSize = 12.sp)
+            }
+            // Klickwege Küche K1: the rule was unsure (name, date, time), the person decides with one tap.
+            val toList = model.kitchen.shopping.captures
+            if (toList.canMove(item)) {
+                TextButton(onClick = { toList.move(item) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(Res.string.inbox_to_shopping))
+                }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { model.delete(item) }) { Text("Löschen", color = c.textSecondary) }

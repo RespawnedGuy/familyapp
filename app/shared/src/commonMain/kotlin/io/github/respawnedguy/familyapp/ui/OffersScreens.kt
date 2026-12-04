@@ -38,6 +38,7 @@ import io.github.respawnedguy.familyapp.domain.recipe.MealPlan
 import io.github.respawnedguy.familyapp.domain.recipe.PlannedMeal
 import io.github.respawnedguy.familyapp.domain.recipe.RecipeViews
 import io.github.respawnedguy.familyapp.presentation.AppModel
+import io.github.respawnedguy.familyapp.presentation.MarketActions
 import io.github.respawnedguy.familyapp.presentation.FamilySection
 import io.github.respawnedguy.familyapp.presentation.PlanSheet
 import io.github.respawnedguy.familyapp.resources.Res
@@ -87,7 +88,10 @@ internal fun TodayMealsCard(data: FamilyData, model: AppModel) {
     val cache by model.offers.cache.collectAsState()
     val planned = MealPlan.today(data.meals, model.today())
     val suggestions = model.offers.suggestions.recipes(data, cache).size
-    if (planned.isEmpty() && suggestions == 0) return
+    // "8 Dinge auf der Liste · 3 bei Lidl": one tap to the list in the shop (Klickwege Küche).
+    val offers = cache.offers(data.place?.markets.orEmpty())
+    val list = MarketActions.summary(model.kitchen.shopping.markets.board(data, offers, at = null))
+    if (planned.isEmpty() && suggestions == 0 && list == null) return
     Column(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -97,6 +101,12 @@ internal fun TodayMealsCard(data: FamilyData, model: AppModel) {
             fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.text,
         )
         planned.forEach { meal -> TodayMealRow(meal, data, model) }
+        list?.let {
+            TextButton(
+                onClick = { model.openSection(FamilySection.SHOPPING) },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text(it) }
+        }
         if (suggestions > 0) {
             TextButton(
                 onClick = { model.openSection(FamilySection.SHOPPING) },

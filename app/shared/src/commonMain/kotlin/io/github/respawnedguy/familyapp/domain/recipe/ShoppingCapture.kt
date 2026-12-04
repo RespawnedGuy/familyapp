@@ -99,6 +99,35 @@ object ShoppingCaptureRule {
         }
     }
 
+    /** A signal word anywhere in the text ("Milch kaufen bis Freitag"), not only at its start or end. */
+    private val SIGNAL_ANYWHERE = Regex(
+        """(?<!\p{L})(?:auf\s+die\s+(?:einkaufs)?liste|einkaufsliste|einkaufen|kaufen|besorgen)(?!\p{L})""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** Little words left over once a date or time is taken out ("bis", "am", "um"). */
+    private val DANGLING =
+        Regex("""(?<!\p{L})(?:bis|am|um|ab|zum|spätestens|noch|bitte)(?!\p{L})""", RegexOption.IGNORE_CASE)
+
+    /**
+     * True when an inbox card may offer "Auf die Einkaufsliste" (K1, the unsure case): a signal word
+     * anywhere, or a text the rule would read as shopping if no name, date or time were in it.
+     */
+    fun mentionsShopping(text: String, known: Set<String>): Boolean =
+        text.length <= MAX_TEXT && (SIGNAL_ANYWHERE.containsMatchIn(text) || read(text, known) != null)
+
+    /**
+     * "Auf die Einkaufsliste" tapped on an inbox card: the person decided it is shopping, so every part
+     * goes on the list. [drop] are the date and time phrases the capture rules found ("bis Freitag");
+     * they and the signal words are taken out. At most [MAX_PARTS] entries (EK-1).
+     */
+    fun fromTask(text: String, drop: List<String>): List<NewEntry> {
+        val cleaned = drop.fold(text.take(MAX_TEXT)) { t, phrase -> t.replace(phrase, " ", ignoreCase = true) }
+            .replace(SIGNAL_ANYWHERE, " ").replace(DANGLING, " ").replace(TRAILING, "").replace(LINE_SPACE, " ")
+        return cleaned.split(SEPARATOR).map { it.trim() }.filter { it.isNotEmpty() }
+            .mapNotNull(ShoppingList::fromText).take(MAX_PARTS)
+    }
+
     private fun isErrand(part: String): Boolean {
         val words = part.lowercase().split(SPACE)
         return words.size > MAX_WORDS || words.any { it in ERRAND }
