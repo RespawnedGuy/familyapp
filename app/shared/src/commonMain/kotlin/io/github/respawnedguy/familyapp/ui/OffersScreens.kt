@@ -91,7 +91,10 @@ internal fun TodayMealsCard(data: FamilyData, model: AppModel) {
     // "8 Dinge auf der Liste · 3 bei Lidl": one tap to the list in the shop (Klickwege Küche).
     val offers = cache.offers(data.place?.markets.orEmpty())
     val list = MarketActions.summary(model.kitchen.shopping.markets.board(data, offers, at = null))
-    if (planned.isEmpty() && suggestions == 0 && list == null) return
+    // The week strip needs recipes to plan from (Klickwege Küche K4).
+    val week = data.recipes.any { !it.deleted }
+    val nothing = planned.isEmpty() && suggestions == 0
+    if (nothing && list == null && !week) return
     Column(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -101,6 +104,7 @@ internal fun TodayMealsCard(data: FamilyData, model: AppModel) {
             fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.text,
         )
         planned.forEach { meal -> TodayMealRow(meal, data, model) }
+        if (week) WeekStrip(data, model)
         list?.let {
             TextButton(
                 onClick = { model.openSection(FamilySection.SHOPPING) },
@@ -266,7 +270,7 @@ internal fun PlanSheetDialog(sheet: PlanSheet, model: AppModel) {
                         model.offers.plan.setDay(null)
                     }
                 }
-                if (!planned) ServingsChooser(sheet, model)
+                if (!planned) ServingsChooser(sheet.servings, sheet.hasServings) { model.offers.plan.setServings(it) }
             }
         },
         confirmButton = {
@@ -292,7 +296,7 @@ internal fun PlanSheetDialog(sheet: PlanSheet, model: AppModel) {
 }
 
 @Composable
-private fun Question(text: String) {
+internal fun Question(text: String) {
     val c = LocalFamilyColors.current
     Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text)
 }
@@ -306,31 +310,32 @@ private fun DayChip(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
+/** "Für wie viele?" with − and +; [hasServings] false: batches, amounts as in the recipe. */
 @Composable
-private fun ServingsChooser(sheet: PlanSheet, model: AppModel) {
+internal fun ServingsChooser(servings: Int, hasServings: Boolean, onChange: (Int) -> Unit) {
     val c = LocalFamilyColors.current
     Question(stringResource(Res.string.offers_plan_how_many))
-    val label = if (sheet.hasServings) {
-        stringResource(Res.string.kitchen_servings_value, sheet.servings)
+    val label = if (hasServings) {
+        stringResource(Res.string.kitchen_servings_value, servings)
     } else {
-        stringResource(Res.string.kitchen_batches_value, sheet.servings)
+        stringResource(Res.string.kitchen_batches_value, servings)
     }
     val less = stringResource(Res.string.kitchen_servings_less)
     val more = stringResource(Res.string.kitchen_servings_more)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedButton(
-            onClick = { model.offers.plan.setServings(sheet.servings - 1) },
-            enabled = sheet.servings > RecipeViews.MIN_SERVINGS,
+            onClick = { onChange(servings - 1) },
+            enabled = servings > RecipeViews.MIN_SERVINGS,
             modifier = Modifier.size(56.dp, 48.dp).semantics { contentDescription = less },
         ) { Text("−", fontSize = 20.sp) }
         Text(label, color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         OutlinedButton(
-            onClick = { model.offers.plan.setServings(sheet.servings + 1) },
-            enabled = sheet.servings < RecipeViews.MAX_SERVINGS,
+            onClick = { onChange(servings + 1) },
+            enabled = servings < RecipeViews.MAX_SERVINGS,
             modifier = Modifier.size(56.dp, 48.dp).semantics { contentDescription = more },
         ) { Text("+", fontSize = 20.sp) }
     }
-    if (!sheet.hasServings) {
+    if (!hasServings) {
         Text(stringResource(Res.string.offers_plan_no_servings), fontSize = 12.sp, color = c.textTertiary)
     }
 }

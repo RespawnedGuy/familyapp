@@ -268,8 +268,9 @@ private fun ShoppingTab(data: FamilyData, model: AppModel) {
     val onList = model.kitchen.shopping.openNames(data.shopping)
     val at by model.kitchen.shopping.markets.atMarket.collectAsState()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = KitchenPadding) {
-        // The list by market comes first (docs/gestaltung/klickwege K3), the meal plan below it.
+        // The list by market comes first (docs/gestaltung/klickwege K3), the week strip (K4) and suggestions below.
         shoppingListItems(data, model, all, at)
+        item { WeekCard(data, model) }
         item { MealsCard(data, model) }
         item {
             SectionHeader(stringResource(Res.string.offers_all_title), markets.sumOf { it.offers.size })

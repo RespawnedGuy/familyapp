@@ -8,10 +8,14 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.runComposeUiTest
@@ -118,9 +122,11 @@ class AccessibilityTest {
             .also { assertTrue(it.isNotEmpty(), "„$text“ is shown") }.first().boundsInRoot.top
         val suggestions = top("Vorgeschlagene Rezepte")
         val list = top("Einkaufsliste")
+        val week = top("Essen diese Woche")
         val offers = top("Angebote in der Nähe")
-        // Klickwege Küche K3: the list by market comes first, then the meal suggestions, then the offers.
-        assertTrue(list < suggestions && suggestions < offers, "the list, then suggestions, then the offers")
+        // Klickwege Küche K3/K4: the list by market first, then the week, the meal suggestions, the offers.
+        assertTrue(list < week && week < suggestions, "the list, then the week strip, then suggestions")
+        assertTrue(suggestions < offers, "suggestions before the offers")
         top("Hokkaido Kürbis, Stück")
         top("Grünkohl")
     }
@@ -179,5 +185,21 @@ class AccessibilityTest {
         waitForIdle()
         onNodeWithText("Eintrag").assertExists()
         assertTrue(smallTouchTargets().isEmpty(), "dialog buttons are large enough: ${smallTouchTargets()}")
+    }
+
+    /** Klickwege Küche K4, acceptance criterion 2: a suggested dish is planned with two taps from Heute. */
+    @Test
+    fun suggestedDishIsPlannedWithTwoTapsFromToday() = tallPhone {
+        val model = showApp()
+        val before = runOnIdle { model.repo.current.meals.count { !it.deleted } }
+        onAllNodes(hasContentDescription("frei, Essen planen", substring = true)).onFirst().performClick()
+        waitForIdle()
+        val day = runOnIdle { model.offers.week.sheet.value?.day }
+        val dish = runOnIdle { model.offers.week.options().suggested.first().recipe.title }
+        onAllNodes(hasText(dish) and hasClickAction() and hasAnyAncestor(isDialog())).onFirst().performClick()
+        waitForIdle()
+        val meals = runOnIdle { model.repo.current.meals.filter { !it.deleted } }
+        assertEquals(before + 1, meals.size, "two taps planned one dish")
+        assertEquals(day, meals.maxBy { it.createdMs }.day)
     }
 }

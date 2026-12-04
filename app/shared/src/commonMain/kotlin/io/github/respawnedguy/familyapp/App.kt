@@ -74,27 +74,28 @@ import io.github.respawnedguy.familyapp.presentation.Tab
 import io.github.respawnedguy.familyapp.sync.SyncUi
 import io.github.respawnedguy.familyapp.presentation.KitchenRoute
 import io.github.respawnedguy.familyapp.ui.CaptureSheet
-import io.github.respawnedguy.familyapp.ui.MainTopBar
-import io.github.respawnedguy.familyapp.ui.Radius
-import io.github.respawnedguy.familyapp.ui.PlanSheetDialog
 import io.github.respawnedguy.familyapp.ui.CookOverlay
-import io.github.respawnedguy.familyapp.ui.KitchenScreen
+import io.github.respawnedguy.familyapp.ui.DaySheetDialog
 import io.github.respawnedguy.familyapp.ui.FamilyIcons
-import io.github.respawnedguy.familyapp.ui.FitLabel
 import io.github.respawnedguy.familyapp.ui.FamilyScreen
 import io.github.respawnedguy.familyapp.ui.FamilyTheme
+import io.github.respawnedguy.familyapp.ui.FitLabel
 import io.github.respawnedguy.familyapp.ui.JoinFamilyForm
-import io.github.respawnedguy.familyapp.ui.LocalSync
-import io.github.respawnedguy.familyapp.ui.PairingOverlay
+import io.github.respawnedguy.familyapp.ui.KitchenScreen
 import io.github.respawnedguy.familyapp.ui.LocalFamilyColors
+import io.github.respawnedguy.familyapp.ui.LocalSync
+import io.github.respawnedguy.familyapp.ui.MainTopBar
 import io.github.respawnedguy.familyapp.ui.Motion
+import io.github.respawnedguy.familyapp.ui.PairingOverlay
 import io.github.respawnedguy.familyapp.ui.PeopleScreen
-import io.github.respawnedguy.familyapp.ui.mainTitle
 import io.github.respawnedguy.familyapp.ui.PhotoLoader
+import io.github.respawnedguy.familyapp.ui.PlanSheetDialog
+import io.github.respawnedguy.familyapp.ui.Radius
 import io.github.respawnedguy.familyapp.ui.SearchScreen
 import io.github.respawnedguy.familyapp.ui.SettingsScreen
 import io.github.respawnedguy.familyapp.ui.TodayScreen
 import io.github.respawnedguy.familyapp.ui.UpcomingScreen
+import io.github.respawnedguy.familyapp.ui.mainTitle
 import io.github.respawnedguy.familyapp.update.UpdateController
 import io.github.respawnedguy.familyapp.update.UpdateSection
 import io.github.respawnedguy.familyapp.update.UpdateState
@@ -229,6 +230,7 @@ private fun Main(
     val kitchen by model.kitchen.route.collectAsState()
     val people by model.people.route.collectAsState()
     val planSheet by model.offers.plan.sheet.collectAsState()
+    val daySheet by model.offers.week.sheet.collectAsState()
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -258,6 +260,7 @@ private fun Main(
         CaptureSheet(capture, model, reducedMotion)
         restoreCode?.let { RestoreCodeDialog(it, model) }
         planSheet?.let { PlanSheetDialog(it, model) }
+        daySheet?.let { DaySheetDialog(it, data, model) }
     }
 }
 
