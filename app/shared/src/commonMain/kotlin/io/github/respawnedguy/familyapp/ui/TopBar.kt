@@ -1,0 +1,83 @@
+package io.github.respawnedguy.familyapp.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.respawnedguy.familyapp.domain.CalendarFormat
+import io.github.respawnedguy.familyapp.domain.FamilyData
+import io.github.respawnedguy.familyapp.label
+import io.github.respawnedguy.familyapp.presentation.AppModel
+import io.github.respawnedguy.familyapp.presentation.KitchenRoute
+import io.github.respawnedguy.familyapp.presentation.PeopleRoute
+import io.github.respawnedguy.familyapp.presentation.Tab
+import io.github.respawnedguy.familyapp.resources.Res
+import io.github.respawnedguy.familyapp.resources.common_settings
+import org.jetbrains.compose.resources.stringResource
+
+/** "Heute" is titled with the weekday, date and calendar week beside it (design principle 5). */
+@Composable
+internal fun MainTopBar(
+    settingsOpen: Boolean,
+    people: PeopleRoute?,
+    kitchen: KitchenRoute?,
+    data: FamilyData,
+    model: AppModel,
+) {
+    val tab by model.tab.collectAsState()
+    val todayOnTop = tab == Tab.TODAY && !settingsOpen && people == null && kitchen == null
+    TopBar(
+        title = if (todayOnTop) CalendarFormat.weekdayLong(model.today())
+        else mainTitle(settingsOpen, people, kitchen, stringResource(tab.label), data),
+        meta = if (todayOnTop) CalendarFormat.dateAndWeek(model.today()) else null,
+        data = data,
+        onAvatar = { model.openSettings() },
+    )
+}
+
+@Composable
+private fun TopBar(title: String, meta: String?, data: FamilyData, onAvatar: () -> Unit) {
+    val c = LocalFamilyColors.current
+    val settings = stringResource(Res.string.common_settings)
+    Row(
+        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FitLabel(
+            title,
+            TextStyle(color = c.text, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start),
+            Modifier.weight(1f).semantics { heading() },
+            minPhysical = 18f,
+        )
+        meta?.let {
+            Text(
+                it, Modifier.padding(horizontal = 8.dp),
+                color = c.textSecondary, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.End,
+            )
+        }
+        Box(
+            Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = settings, onClick = onAvatar)
+                .semantics { contentDescription = settings },
+            contentAlignment = Alignment.Center,
+        ) { PersonDot(data.self, 36.dp) }
+    }
+}

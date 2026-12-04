@@ -51,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -61,12 +60,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.respawnedguy.familyapp.domain.CalendarFormat
 import io.github.respawnedguy.familyapp.domain.CaptureAction
 import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.Views
@@ -77,6 +74,8 @@ import io.github.respawnedguy.familyapp.presentation.Tab
 import io.github.respawnedguy.familyapp.sync.SyncUi
 import io.github.respawnedguy.familyapp.presentation.KitchenRoute
 import io.github.respawnedguy.familyapp.ui.CaptureSheet
+import io.github.respawnedguy.familyapp.ui.MainTopBar
+import io.github.respawnedguy.familyapp.ui.Radius
 import io.github.respawnedguy.familyapp.ui.PlanSheetDialog
 import io.github.respawnedguy.familyapp.ui.CookOverlay
 import io.github.respawnedguy.familyapp.ui.KitchenScreen
@@ -89,7 +88,6 @@ import io.github.respawnedguy.familyapp.ui.LocalSync
 import io.github.respawnedguy.familyapp.ui.PairingOverlay
 import io.github.respawnedguy.familyapp.ui.LocalFamilyColors
 import io.github.respawnedguy.familyapp.ui.Motion
-import io.github.respawnedguy.familyapp.ui.PersonDot
 import io.github.respawnedguy.familyapp.ui.PeopleScreen
 import io.github.respawnedguy.familyapp.ui.mainTitle
 import io.github.respawnedguy.familyapp.ui.PhotoLoader
@@ -104,7 +102,6 @@ import kotlinx.coroutines.delay
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.app_tagline
 import io.github.respawnedguy.familyapp.resources.common_cancel
-import io.github.respawnedguy.familyapp.resources.common_settings
 import io.github.respawnedguy.familyapp.resources.feedback_undo
 import io.github.respawnedguy.familyapp.resources.nav_capture
 import io.github.respawnedguy.familyapp.resources.onboarding_invited
@@ -237,15 +234,7 @@ private fun Main(
         Column(Modifier.fillMaxSize()) {
             val kitchenRoute = kitchen
             val peopleRoute = people
-            // "Heute" is titled with the weekday, date and calendar week beside it (design principle 5).
-            val todayOnTop = tab == Tab.TODAY && !settingsOpen && peopleRoute == null && kitchenRoute == null
-            TopBar(
-                title = if (todayOnTop) CalendarFormat.weekdayLong(model.today())
-                else mainTitle(settingsOpen, peopleRoute, kitchenRoute, stringResource(tab.label), data),
-                meta = if (todayOnTop) CalendarFormat.dateAndWeek(model.today()) else null,
-                data = data,
-                onAvatar = { model.openSettings() },
-            )
+            MainTopBar(settingsOpen, peopleRoute, kitchenRoute, data, model)
             saveProblem?.let { SaveProblemBanner(it) { model.retrySave() } }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (settingsOpen) {
@@ -322,34 +311,6 @@ private fun RestoreCodeDialog(request: RestoreCodeRequest, model: AppModel) {
 }
 
 @Composable
-private fun TopBar(title: String, meta: String?, data: FamilyData, onAvatar: () -> Unit) {
-    val c = LocalFamilyColors.current
-    val settings = stringResource(Res.string.common_settings)
-    Row(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        FitLabel(
-            title,
-            TextStyle(color = c.text, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start),
-            Modifier.weight(1f).semantics { heading() },
-            minPhysical = 18f,
-        )
-        meta?.let {
-            Text(
-                it, Modifier.padding(horizontal = 8.dp),
-                color = c.textSecondary, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.End,
-            )
-        }
-        Box(
-            Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = settings, onClick = onAvatar)
-                .semantics { contentDescription = settings },
-            contentAlignment = Alignment.Center,
-        ) { PersonDot(data.self, 36.dp) }
-    }
-}
-
-@Composable
 private fun BottomBar(selected: Tab?, inboxCount: Int, first: CaptureAction, model: AppModel) {
     val c = LocalFamilyColors.current
     Row(
@@ -390,7 +351,7 @@ private fun BottomBar(selected: Tab?, inboxCount: Int, first: CaptureAction, mod
     }
 }
 
-private val Tab.label: StringResource
+internal val Tab.label: StringResource
     get() = when (this) {
         Tab.TODAY -> Res.string.tab_today
         Tab.FAMILY -> Res.string.tab_family
