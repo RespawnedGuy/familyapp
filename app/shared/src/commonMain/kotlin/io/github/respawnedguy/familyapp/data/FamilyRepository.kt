@@ -282,7 +282,7 @@ class FamilyRepository(
             concernsOrigin = s.concerns?.let { Origin.RULE },
             due = s.due,
             dueOrigin = s.due?.let { Origin.RULE },
-            kind = if (s.time != null) ItemKind.EVENT else ItemKind.TASK,
+            kind = s.kind,
             time = s.time,
             participants = s.participants,
             reasons = s.reasons,

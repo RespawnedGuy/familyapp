@@ -12,9 +12,11 @@ data class FoundDate(val date: LocalDate, val phrase: String)
  * Deterministic parser for German date phrases, ported from spikes/rule-engine (same behaviour,
  * same tests) and extended for spoken input. Returns all distinct dates, sorted.
  *
- * Supported: "12.03.2027", "12.03.27", "12.03." (next occurrence), "12. März [2027]",
- * "heute", "morgen", "übermorgen", weekdays ("bis Freitag": next occurrence after today),
- * "in 3 Tagen", "in zwei Wochen". Vague phrases ("nächste Woche", "bald") give no date on purpose:
+ * Supported: "12.03.2027", "12.03.27", "12.03." (next occurrence), "am 12.03" (without the last
+ * dot only after am/zum/den, because "bis 8.10" may be a time), "12. März [2027]",
+ * "heute", "morgen", "übermorgen", weekdays ([WeekdayPhrases]: "bis Freitag", "am Fr.",
+ * "übernächsten Freitag", "Freitag nächste Woche"), "in 3 Tagen", "in zwei Wochen".
+ * Vague phrases ("nächste Woche", "bald") give no date on purpose:
  * the card then asks instead of guessing (HITL).
  *
  * Not a deadline, so skipped (P1-5, found with the corpus in tools/quality-check/corpus): numbers
@@ -24,7 +26,11 @@ data class FoundDate(val date: LocalDate, val phrase: String)
  */
 class GermanDateParser {
 
-    private val fullDate = Regex("""(?<!\d)(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d{2})(?!\d)""")
+    // A two-digit year needs no space: "20.12. 16 Uhr" is the 20th at four, not 20.12.2016.
+    private val fullDate = Regex(
+        """(?<!\d)(\d{1,2})\.\s?(\d{1,2})\.(?:\s?(\d{4})|(\d{2}))(?![\d:]|\.\d|\s*uhr)""",
+        RegexOption.IGNORE_CASE,
+    )
     private val rangeDate = Regex("""(?<![\d.])(\d{1,2})\.\s?[-–]\s?(\d{1,2})\.\s?(\d{1,2})\.(?!\d)""")
     private val numbering = Regex(
         """(?:kapitel|kap\.|seite|s\.|nr\.|nummer|aufgabe|abschnitt|übung|punkt|version|raum)\s*$""",
@@ -33,13 +39,22 @@ class GermanDateParser {
     private val reference = Regex("""${WORD_START}(?:vom|von)\s*$""", RegexOption.IGNORE_CASE)
     private val rangeContinues = Regex("""^\s*(?:bis|[-–])""", RegexOption.IGNORE_CASE)
     private val shortDate = Regex("""(?<![\d.])(\d{1,2})\.\s?(\d{1,2})\.(?!\d)""")
+    private val bareShortDate = Regex(
+        """${WORD_START}(?:am|zum|den)\s+(\d{1,2})\.(\d{1,2})(?![\d.,:]|\s*uhr)""",
+        RegexOption.IGNORE_CASE,
+    )
     private val monthDate = Regex(
         """(?<!\d)(\d{1,2})\.?\s+($MONTHS)(?:\s+(\d{4}))?$WORD_END""",
         RegexOption.IGNORE_CASE,
     )
     private val relative = Regex("""$WORD_START(übermorgen|morgen|heute)$WORD_END""", RegexOption.IGNORE_CASE)
-    private val weekday = Regex(
-        """$WORD_START(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)$WORD_END""",
+    private val dayBefore = Regex(
+        """$WORD_START(?:heute|gestern|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\s+$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val weekdayBeforeDate = Regex(
+        """$WORD_START(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|mo|di|mi|do|fr|sa|so)""" +
+            """\.?,?\s+(?:den\s+)?(?=\d)""",
         RegexOption.IGNORE_CASE,
     )
     private val inDays = Regex(
@@ -51,14 +66,39 @@ class GermanDateParser {
 
     fun find(text: String, today: LocalDate): List<FoundDate> {
         val found = linkedMapOf<LocalDate, String>()
-        fun add(date: LocalDate?, phrase: String) {
+        val add = { date: LocalDate?, phrase: String ->
             if (date != null && date !in found) found[date] = phrase.trim()
         }
+        explicit(text, today, add)
+        val spoken = withoutConfirmingWeekdays(text, today)
+
+        relative.findAll(spoken).filterNot { morningOfADay(spoken, it) }.forEach { m ->
+            when (m.groupValues[1].lowercase()) {
+                "heute" -> add(today, m.value)
+                "morgen" -> add(today.plus(1, DateTimeUnit.DAY), m.value)
+                "übermorgen" -> add(today.plus(2, DateTimeUnit.DAY), m.value)
+            }
+        }
+
+        WeekdayPhrases.find(spoken, today) { date, phrase -> add(date, phrase) }
+
+        inDays.findAll(spoken).forEach { m ->
+            val n = number(m.groupValues[1])
+            val days = if (m.groupValues[2].lowercase().startsWith("woche")) n * 7 else n
+            add(today.plus(days, DateTimeUnit.DAY), m.value)
+        }
+
+        return found.entries.map { FoundDate(it.key, it.value) }.sortedBy { it.date }
+    }
+
+    /** Written dates: "12.03.2027", "12. März", "15.-19.6.", "12.03.", "am 12.03". */
+    private fun explicit(text: String, today: LocalDate, add: (LocalDate?, String) -> Unit) {
         var rest = text
 
         fullDate.findAll(rest).filterNot { notADeadline(rest, it) }.forEach { m ->
-            val (d, mo, y) = m.destructured
-            val year = if (y.length == 2) 2000 + y.toInt() else y.toInt()
+            val (d, mo, y4) = m.destructured
+            val y2 = m.groupValues[SHORT_YEAR]
+            val year = if (y2.isNotEmpty()) 2000 + y2.toInt() else y4.toInt()
             add(dateOrNull(year, mo.toInt(), d.toInt()), m.value)
         }
         rest = fullDate.replace(rest, " ")
@@ -82,25 +122,30 @@ class GermanDateParser {
             val (d, mo) = m.destructured
             add(nextOccurrence(today, mo.toInt(), d.toInt()), m.value)
         }
+        rest = shortDate.replace(rest, " ")
 
-        relative.findAll(text).forEach { m ->
-            when (m.groupValues[1].lowercase()) {
-                "heute" -> add(today, m.value)
-                "morgen" -> add(today.plus(1, DateTimeUnit.DAY), m.value)
-                "übermorgen" -> add(today.plus(2, DateTimeUnit.DAY), m.value)
-            }
+        bareShortDate.findAll(rest).forEach { m ->
+            val (d, mo) = m.destructured
+            add(nextOccurrence(today, mo.toInt(), d.toInt()), m.value)
         }
-
-        weekday.findAll(text).forEach { m -> add(nextWeekday(today, isoDay(m.groupValues[1])), m.value) }
-
-        inDays.findAll(text).forEach { m ->
-            val n = number(m.groupValues[1])
-            val days = if (m.groupValues[2].lowercase().startsWith("woche")) n * 7 else n
-            add(today.plus(days, DateTimeUnit.DAY), m.value)
-        }
-
-        return found.entries.map { FoundDate(it.key, it.value) }.sortedBy { it.date }
     }
+
+    /**
+     * "Sonntag, den 20.12.": the weekday only confirms the date that follows, so it is not a second
+     * date. If the weekday does not fit ("Sonntag, den 21.12."), both stay and the card asks.
+     */
+    private fun withoutConfirmingWeekdays(text: String, today: LocalDate): String =
+        weekdayBeforeDate.replace(text) { m ->
+            val following = mutableListOf<LocalDate>()
+            val window = text.substring(m.range.last + 1).take(DATE_WINDOW)
+            explicit(window, today) { d, _ -> if (d != null) following += d }
+            val fits = following.firstOrNull()?.dayOfWeek?.isoDayNumber == WeekdayPhrases.iso(m.groupValues[1])
+            if (fits) " ".repeat(m.value.length) else m.value
+        }
+
+    /** "Montag morgen", "heute morgen": the time of day, not tomorrow. */
+    private fun morningOfADay(text: String, m: MatchResult): Boolean =
+        m.groupValues[1].lowercase() == "morgen" && dayBefore.containsMatchIn(text.substring(0, m.range.first))
 
     private fun notADeadline(text: String, m: MatchResult): Boolean {
         val before = text.substring(0, m.range.first)
@@ -117,13 +162,6 @@ class GermanDateParser {
 
     private fun dateOrNull(year: Int, month: Int, day: Int): LocalDate? =
         runCatching { LocalDate(year, month, day) }.getOrNull()
-
-    private fun nextWeekday(today: LocalDate, isoDay: Int): LocalDate {
-        val diff = (isoDay - today.dayOfWeek.isoDayNumber + 7) % 7
-        return today.plus(if (diff == 0) 7 else diff, DateTimeUnit.DAY)
-    }
-
-    private fun isoDay(word: String): Int = WEEKDAYS.indexOf(word.lowercase()) + 1
 
     private fun monthNumber(word: String): Int {
         val w = word.lowercase().removeSuffix(".")
@@ -148,7 +186,8 @@ class GermanDateParser {
         private const val LETTER = "A-Za-zÄÖÜäöüß"
         private const val WORD_START = "(?<![$LETTER])"
         private const val WORD_END = "(?![$LETTER])"
-        private val WEEKDAYS = listOf("montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag")
+        private const val DATE_WINDOW = 20
+        private const val SHORT_YEAR = 4
         val MONTH_NAMES = listOf(
             "januar", "februar", "märz", "april", "mai", "juni",
             "juli", "august", "september", "oktober", "november", "dezember",

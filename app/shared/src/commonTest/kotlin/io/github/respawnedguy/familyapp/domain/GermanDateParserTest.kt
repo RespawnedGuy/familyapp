@@ -92,4 +92,59 @@ class GermanDateParserTest {
     @Test
     fun phraseIsReportedForTheReasonLine() =
         assertEquals("12.03.27", parser.find("bis 12.03.27 zahlen", friday).single().phrase)
+
+    // ---- More written and spoken forms (04.12.2026) ---------------------------------------------
+
+    @Test
+    fun shortDateWithoutTheLastDotAfterAm() {
+        assertEquals(listOf(LocalDate(2026, 12, 12)), parser.parse("Weihnachtsmarkt am 12.12", friday))
+        assertEquals(listOf(LocalDate(2026, 12, 12)), parser.parse("bis zum 12.12", friday))
+        assertEquals(emptyList(), parser.parse("Abholung bis 8.10", friday), "may be a time")
+        assertEquals(emptyList(), parser.parse("am 7.45 Uhr", friday))
+        assertEquals(emptyList(), parser.parse("Kosten 12.12 Euro", friday))
+    }
+
+    @Test
+    fun twoDigitYearNeedsNoSpaceSoATimeIsNotAYear() {
+        assertEquals(listOf(LocalDate(2026, 12, 20)), parser.parse("Krippenspiel 20.12. 16 Uhr", friday))
+        assertEquals(listOf(LocalDate(2026, 12, 20)), parser.parse("am 20.12. 16:30", friday))
+        assertEquals(listOf(LocalDate(2027, 3, 12)), parser.parse("bis 12.03.27 zahlen", friday))
+        assertEquals(listOf(LocalDate(2027, 3, 12)), parser.parse("am 12.03. 2027", friday))
+    }
+
+    @Test
+    fun weekdayThatConfirmsTheDateIsNotASecondDate() {
+        assertEquals(listOf(LocalDate(2026, 12, 20)), parser.parse("am Sonntag, den 20.12.", friday))
+        assertEquals(listOf(LocalDate(2026, 12, 12)), parser.parse("am Sa. 12.12.", friday))
+        assertEquals(listOf(LocalDate(2026, 12, 20)), parser.parse("Sonntag 20. Dezember", friday))
+        assertEquals(
+            listOf(LocalDate(2026, 11, 22), LocalDate(2026, 12, 21)),
+            parser.parse("am Sonntag, den 21.12.", friday),
+            "a weekday that does not fit stays, so the card asks",
+        )
+    }
+
+    @Test
+    fun shortWeekdaysOnlyAfterAmBisAb() {
+        assertEquals(listOf(LocalDate(2026, 11, 26)), parser.parse("Sportfest am Do", friday))
+        assertEquals(listOf(LocalDate(2026, 11, 27)), parser.parse("bis Fr.", friday))
+        assertEquals(emptyList(), parser.parse("So ein Mist, Mo hat recht", friday))
+    }
+
+    @Test
+    fun weekdayNextWeekAndTheWeekAfter() {
+        assertEquals(listOf(LocalDate(2026, 12, 4)), parser.parse("übernächsten Freitag", friday))
+        assertEquals(listOf(LocalDate(2026, 11, 27)), parser.parse("Freitag nächste Woche", friday))
+        val monday = LocalDate(2026, 11, 23)
+        assertEquals(listOf(LocalDate(2026, 12, 4)), parser.parse("am Freitag nächster Woche", monday))
+        assertEquals(listOf(LocalDate(2026, 12, 2)), parser.parse("nächste Woche Mittwoch", monday))
+        assertEquals(listOf(LocalDate(2026, 11, 27)), parser.parse("am Freitag", monday), "plain stays this week")
+    }
+
+    @Test
+    fun morgenAfterAWeekdayIsTheTimeOfDay() {
+        assertEquals(listOf(LocalDate(2026, 11, 23)), parser.parse("Montag morgen Turnbeutel", friday))
+        assertEquals(listOf(friday), parser.parse("heute morgen angerufen", friday))
+        assertEquals(listOf(LocalDate(2026, 11, 21)), parser.parse("morgen früh", friday))
+    }
 }
