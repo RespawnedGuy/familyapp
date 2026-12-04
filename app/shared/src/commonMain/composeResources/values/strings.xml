@@ -337,6 +337,10 @@
     <string name="today_next_empty">Keine Termine in den nächsten 7 Tagen.</string>
     <string name="today_to_upcoming">Ganzer Kalender in Demnächst</string>
     <string name="today_done_week">Diese Woche erledigt: %1$d</string>
+    <string name="today_tile_overdue">%1$d überfällig</string>
+    <string name="today_tile_open">offen</string>
+    <string name="today_tile_concerns">betrifft</string>
+    <string name="today_tile_open_person">Offenes von %1$s ansehen</string>
     <string name="upcoming_overdue">Überfällig</string>
     <string name="upcoming_empty">In den nächsten sechs Wochen steht nichts mit Datum an.</string>
     <string name="upcoming_until_end">Bis Ende %1$s</string>

@@ -115,27 +115,30 @@ Der Erfassen-Knopf sitzt **in der Mitte der Navigationsleiste**, leicht erhaben 
 
 ## Visuelle Sprache
 
-Ruhig, warm, wenig Farbe. Farbe trägt nur Bedeutung: Akzent für die Hauptaktion, Rot für überfällig, Personenfarben für Zuordnung.
+Richtung „A, organisch“ (Nils, 28.11.2026, [richtungen/](richtungen/README.md), umgesetzt 04.12.2026): Tinte auf warmem Weiß, Personen als helle Farbspuren, weiche Formen. Farbe trägt nur Bedeutung: Tinte für den einen lauten Knopf, Rot für überfällig, Personenfarben für Zuordnung. Alle Paare prüft `ThemeContrastTest` (jvmTest).
 
-| Token | Hell | Dunkel | Kontrast hell auf Grund #F6F5F2 / Karte #FFFFFF | Kontrast dunkel auf #151513 |
+| Token | Hell | Dunkel | Kontrast hell auf Grund #FBFAF8 / Karte #F0F1F5 | Kontrast dunkel auf #14161D |
 | --- | --- | --- | --- | --- |
-| Grund | #F6F5F2 | #151513 | – | – |
-| Karte | #FFFFFF | #201F1C | – | – |
-| Text | #1D1C1A | #ECEAE4 | 15,6 / 17,0 | 15,2 |
-| Text sekundär | #5C5A55 | #B0ADA6 | 6,3 / 6,9 | 8,2 |
-| Text tertiär (Metazeilen) | #6E6B65 | – | 4,9 / 5,3 | – |
-| Akzent (Passt, Erfassen) | #0E6B66 | #5FC4BC | 5,8 / 6,3, Weiß darauf 6,3 | 8,8 |
-| Überfällig | #B3261E | #FF8A80 | 6,0 / 6,5 | 8,0 |
-| Bald fällig | #8A5300 | #F2B85B | 5,8 / 6,3 | 10,3 |
-| Person 1 (Blau) | #2F5DA8 | #8FB0EC | 5,9 / 6,5, Weiß darauf 6,5 | 8,4 |
-| Person 2 (Orange) | #A84B0C | #F0A06A | 5,2 / 5,7, Weiß darauf 5,7 | 8,7 |
-| Person 3 (Lila) | #7B3FA0 | #C9A0E6 | 6,3 / 6,9, Weiß darauf 6,9 | 8,4 |
-| Person 4 (Grün) | #2C7A4B | #7FCB9B | 4,8 / 5,3, Weiß darauf 5,3 | 9,5 |
+| Grund | #FBFAF8 | #14161D | – | – |
+| Karte (Erledigtes, Zeilen) | #F0F1F5 | #1F222C | – | – |
+| Offenes (Eingang, Felder) | #FFFFFF | #191C25 | – | – |
+| Chip, zweiter Knopf | #E6E8EE | #2C303C | – | – |
+| Text | #1E2333 | #ECEDF2 | 15,0 / 13,8 | 15,5 |
+| Text sekundär | #545A6B | #AEB3C2 | 6,6 / 6,1 | 8,6 |
+| Text tertiär (Metazeilen) | #5C6274 | #AEB3C2 | 5,8 / 5,4 | 8,6 |
+| Akzent = Tinte (ein lauter Knopf, Erfassen) | #1E2333 | #ECEDF2 | 15,0, Weiß darauf 15,6 | Tinte darauf 13,4 |
+| Überfällig (Text) | #A3241C | #FF8A80 | 7,1 / 6,6 | 7,9 |
+| Überfällig (Etikett-Fläche) | #FBE4E1 | #44201E | – | – |
+| Bald fällig | #8A5300 | #F2B85B | 6,1 / 5,6 | 10,1 |
+| Person 1 (Blau) / Spur | #2F5DA8 / #E3EAF6 | #8FB0EC / #1E2A40 | Weiß darauf 6,5, Punkt auf Spur 5,3, Text auf Spur 12,9 | Punkt auf Spur 6,6, Text auf Spur 12,3 |
+| Person 2 (Orange) / Spur | #A84B0C / #F5E6DB | #F0A06A / #3A2A20 | Weiß darauf 5,7, Punkt auf Spur 4,7, Text auf Spur 12,8 | Punkt auf Spur 6,5, Text auf Spur 11,7 |
+| Person 3 (Lila) / Spur | #7B3FA0 / #EEE3F4 | #C9A0E6 / #32263E | Weiß darauf 6,9, Punkt auf Spur 5,5, Text auf Spur 12,6 | Punkt auf Spur 6,5, Text auf Spur 12,1 |
+| Person 4 (Grün) / Spur | #2C7A4B / #E0EFE5 | #7FCB9B / #1E3328 | Weiß darauf 5,3, Punkt auf Spur 4,4, Text auf Spur 13,1 | Punkt auf Spur 7,0, Text auf Spur 11,5 |
 
 Alle Werte erfüllen WCAG 2.2 AA für Text (4,5:1), nachgerechnet mit der Formel für relative Leuchtdichte. Die Personenfarben haben fast gleiche Helligkeit (relative Leuchtdichte 0,10–0,15). Deshalb trägt **jeder Personen-Punkt immer die Initiale**, Farbe allein reicht für Farbfehlsichtige nicht.
 
-- **Schrift:** Systemschrift (Roboto bzw. SF Pro), weil beide mit der Schriftgrößen-Einstellung des Systems skalieren. Fließtext 15–16 sp, Metazeilen 12 sp, nichts unter 11 sp. Layout muss bei 200 % Schriftgröße funktionieren.
-- **Formen:** Karten mit 16 dp Radius, Chips 16 dp hoch-rund, Bottom Sheet 28 dp oben (Material-3-Werte).
+- **Schrift:** Rubik (SIL Open Font License, in der App eingebunden, Schnitte 400/500/600/700, Lizenz unter `composeResources/files/licenses/`). Sie skaliert über `sp` mit der Schriftgrößen-Einstellung wie die Systemschrift. Titel 30 sp fett, Abschnitte 15 sp halbfett grau, Einträge 16–17 sp, Metazeilen 12 sp, nichts unter 11 sp. Layout muss bei 200 % Schriftgröße funktionieren.
+- **Formen:** Radien 10–20 dp: Chips und Tabs 12, Karten und Zeilen 16, Blätter, Dialoge und der Erfassen-Knopf (abgerundetes Quadrat, ohne Schatten) 20. Offenes ist weiß mit Rand, Erledigtes liegt auf ruhigem Grau.
 - **Dynamische Farbe (Material You):** nur für die Oberfläche denkbar, nie für Personenfarben, weil Lisas Orange auf allen Geräten Lisas Orange bleiben muss. Entschieden: aus (D6), dann sehen Android und iPhone gleich aus.
 - **Dunkelmodus** von Anfang an, Werte oben.
 - **Keine Gamification:** keine Punkte, Ranglisten oder Konfetti. Sichtbar ist, was offen und was überfällig ist.

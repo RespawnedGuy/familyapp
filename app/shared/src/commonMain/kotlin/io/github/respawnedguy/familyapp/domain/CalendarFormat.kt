@@ -21,6 +21,9 @@ object CalendarFormat {
     fun todayLine(date: LocalDate): String =
         "${weekdayLong(date)}, ${date.day}. ${month(date)} · KW ${DateFormat.isoWeek(date)}"
 
+    /** "28. November" over "KW 48": beside the weekday that titles "Heute". */
+    fun dateAndWeek(date: LocalDate): String = "${date.day}. ${month(date)}\nKW ${DateFormat.isoWeek(date)}"
+
     private fun two(n: Int) = n.toString().padStart(2, '0')
 
     /** "14:30" for an appointment's start, always two digits so a column of times lines up. */

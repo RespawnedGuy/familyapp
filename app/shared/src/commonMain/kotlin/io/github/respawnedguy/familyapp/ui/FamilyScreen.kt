@@ -245,7 +245,7 @@ private fun FamilyTab(
     ) {
         Box(
             (if (fit) Modifier.fillMaxWidth() else Modifier).heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp))
-                .background(if (selected) c.accent else c.card)
+                .background(if (selected) c.accent else c.background)
                 .padding(horizontal = if (fit) 4.dp else 16.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {

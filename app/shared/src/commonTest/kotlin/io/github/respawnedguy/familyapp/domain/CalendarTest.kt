@@ -146,6 +146,7 @@ class CalendarTest {
         assertEquals("Morgen", CalendarFormat.dayHeading(day(1), monday))
         assertEquals("Mittwoch", CalendarFormat.dayHeading(day(2), monday))
         assertEquals("Montag, 30. November · KW 49", CalendarFormat.todayLine(monday))
+        assertEquals("30. November\nKW 49", CalendarFormat.dateAndWeek(monday))
         assertEquals("Dezember", CalendarFormat.month(day(31)))
     }
 

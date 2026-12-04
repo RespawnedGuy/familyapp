@@ -67,7 +67,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlinx.datetime.LocalTime
 
 private const val DOT_OVERLAP = 0.3f
-private const val TINT_ALPHA = 0.16f
 private const val DEFAULT_HOUR = 9
 private const val LINE_HEIGHT = 1.2f
 
@@ -97,12 +96,12 @@ fun PeopleDots(data: FamilyData, ids: List<String>, size: Dp = 22.dp, modifier: 
     }
 }
 
-/** Soft background of an entry: the first person's colour, faint, so text keeps full contrast. */
+/** Background of an entry: the first person's light lane colour, text keeps full contrast on it. */
 @Composable
 fun personTint(data: FamilyData, item: Item): Color {
     val c = LocalFamilyColors.current
     val first = item.people.firstNotNullOfOrNull { data.member(it) } ?: return c.card
-    return c.person(first.colorIndex).copy(alpha = TINT_ALPHA)
+    return c.lane(first.colorIndex)
 }
 
 /**

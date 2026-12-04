@@ -51,7 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -66,6 +66,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.respawnedguy.familyapp.domain.CalendarFormat
 import io.github.respawnedguy.familyapp.domain.CaptureAction
 import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.Views
@@ -236,8 +237,12 @@ private fun Main(
         Column(Modifier.fillMaxSize()) {
             val kitchenRoute = kitchen
             val peopleRoute = people
+            // "Heute" is titled with the weekday, date and calendar week beside it (design principle 5).
+            val todayOnTop = tab == Tab.TODAY && !settingsOpen && peopleRoute == null && kitchenRoute == null
             TopBar(
-                title = mainTitle(settingsOpen, peopleRoute, kitchenRoute, stringResource(tab.label), data),
+                title = if (todayOnTop) CalendarFormat.weekdayLong(model.today())
+                else mainTitle(settingsOpen, peopleRoute, kitchenRoute, stringResource(tab.label), data),
+                meta = if (todayOnTop) CalendarFormat.dateAndWeek(model.today()) else null,
                 data = data,
                 onAvatar = { model.openSettings() },
             )
@@ -317,19 +322,25 @@ private fun RestoreCodeDialog(request: RestoreCodeRequest, model: AppModel) {
 }
 
 @Composable
-private fun TopBar(title: String, data: FamilyData, onAvatar: () -> Unit) {
+private fun TopBar(title: String, meta: String?, data: FamilyData, onAvatar: () -> Unit) {
     val c = LocalFamilyColors.current
     val settings = stringResource(Res.string.common_settings)
     Row(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FitLabel(
             title,
-            TextStyle(color = c.text, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start),
-            Modifier.weight(1f),
+            TextStyle(color = c.text, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start),
+            Modifier.weight(1f).semantics { heading() },
             minPhysical = 18f,
         )
+        meta?.let {
+            Text(
+                it, Modifier.padding(horizontal = 8.dp),
+                color = c.textSecondary, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.End,
+            )
+        }
         Box(
             Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = settings, onClick = onAvatar)
                 .semantics { contentDescription = settings },
@@ -343,7 +354,7 @@ private fun BottomBar(selected: Tab?, inboxCount: Int, first: CaptureAction, mod
     val c = LocalFamilyColors.current
     Row(
         // Minimum instead of fixed height: labels must not be cut off at 200 % font size (P1-6).
-        Modifier.fillMaxWidth().background(c.card).navigationBarsPadding().heightIn(min = 80.dp),
+        Modifier.fillMaxWidth().background(c.background).navigationBarsPadding().heightIn(min = 80.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         NavItem(Tab.TODAY, FamilyIcons.Today, selected == Tab.TODAY, badge = inboxCount) { model.select(Tab.TODAY) }
@@ -356,7 +367,9 @@ private fun BottomBar(selected: Tab?, inboxCount: Int, first: CaptureAction, mod
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
-                Modifier.offset(y = (-10).dp).size(60.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(c.accent),
+                // Rounded square in ink, no shadow ("A organisch"): the one loud shape in the bar.
+                Modifier.offset(y = (-10).dp).size(width = 60.dp, height = 54.dp)
+                    .clip(RoundedCornerShape(Radius.Sheet)).background(c.accent),
                 contentAlignment = Alignment.Center,
             ) {
                 val icon = when (first) {
@@ -395,9 +408,12 @@ private fun RowScope.NavItem(tab: Tab, icon: ImageVector, selected: Boolean, bad
     ) {
         Box {
             Box(
-                Modifier.clip(RoundedCornerShape(16.dp)).background(if (selected) c.background else c.card)
+                Modifier.clip(RoundedCornerShape(Radius.Chip)).background(if (selected) c.chip else c.background)
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-            ) { Icon(icon, contentDescription = null, tint = if (selected) c.accent else c.textSecondary, modifier = Modifier.size(24.dp)) }
+            ) {
+                val tint = if (selected) c.text else c.textSecondary
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+            }
             if (badge > 0) {
                 Text(
                     badge.toString(),
