@@ -51,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -61,7 +60,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -76,6 +74,8 @@ import io.github.respawnedguy.familyapp.presentation.Tab
 import io.github.respawnedguy.familyapp.sync.SyncUi
 import io.github.respawnedguy.familyapp.presentation.KitchenRoute
 import io.github.respawnedguy.familyapp.ui.CaptureSheet
+import io.github.respawnedguy.familyapp.ui.MainTopBar
+import io.github.respawnedguy.familyapp.ui.Radius
 import io.github.respawnedguy.familyapp.ui.PlanSheetDialog
 import io.github.respawnedguy.familyapp.ui.CookOverlay
 import io.github.respawnedguy.familyapp.ui.KitchenScreen
@@ -88,7 +88,6 @@ import io.github.respawnedguy.familyapp.ui.LocalSync
 import io.github.respawnedguy.familyapp.ui.PairingOverlay
 import io.github.respawnedguy.familyapp.ui.LocalFamilyColors
 import io.github.respawnedguy.familyapp.ui.Motion
-import io.github.respawnedguy.familyapp.ui.PersonDot
 import io.github.respawnedguy.familyapp.ui.PeopleScreen
 import io.github.respawnedguy.familyapp.ui.mainTitle
 import io.github.respawnedguy.familyapp.ui.PhotoLoader
@@ -103,7 +102,6 @@ import kotlinx.coroutines.delay
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.app_tagline
 import io.github.respawnedguy.familyapp.resources.common_cancel
-import io.github.respawnedguy.familyapp.resources.common_settings
 import io.github.respawnedguy.familyapp.resources.feedback_undo
 import io.github.respawnedguy.familyapp.resources.nav_capture
 import io.github.respawnedguy.familyapp.resources.onboarding_invited
@@ -236,11 +234,7 @@ private fun Main(
         Column(Modifier.fillMaxSize()) {
             val kitchenRoute = kitchen
             val peopleRoute = people
-            TopBar(
-                title = mainTitle(settingsOpen, peopleRoute, kitchenRoute, stringResource(tab.label), data),
-                data = data,
-                onAvatar = { model.openSettings() },
-            )
+            MainTopBar(settingsOpen, peopleRoute, kitchenRoute, data, model)
             saveProblem?.let { SaveProblemBanner(it) { model.retrySave() } }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (settingsOpen) {
@@ -317,33 +311,11 @@ private fun RestoreCodeDialog(request: RestoreCodeRequest, model: AppModel) {
 }
 
 @Composable
-private fun TopBar(title: String, data: FamilyData, onAvatar: () -> Unit) {
-    val c = LocalFamilyColors.current
-    val settings = stringResource(Res.string.common_settings)
-    Row(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        FitLabel(
-            title,
-            TextStyle(color = c.text, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start),
-            Modifier.weight(1f),
-            minPhysical = 18f,
-        )
-        Box(
-            Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = settings, onClick = onAvatar)
-                .semantics { contentDescription = settings },
-            contentAlignment = Alignment.Center,
-        ) { PersonDot(data.self, 36.dp) }
-    }
-}
-
-@Composable
 private fun BottomBar(selected: Tab?, inboxCount: Int, first: CaptureAction, model: AppModel) {
     val c = LocalFamilyColors.current
     Row(
         // Minimum instead of fixed height: labels must not be cut off at 200 % font size (P1-6).
-        Modifier.fillMaxWidth().background(c.card).navigationBarsPadding().heightIn(min = 80.dp),
+        Modifier.fillMaxWidth().background(c.background).navigationBarsPadding().heightIn(min = 80.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         NavItem(Tab.TODAY, FamilyIcons.Today, selected == Tab.TODAY, badge = inboxCount) { model.select(Tab.TODAY) }
@@ -356,7 +328,9 @@ private fun BottomBar(selected: Tab?, inboxCount: Int, first: CaptureAction, mod
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
-                Modifier.offset(y = (-10).dp).size(60.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(c.accent),
+                // Rounded square in ink, no shadow ("A organisch"): the one loud shape in the bar.
+                Modifier.offset(y = (-10).dp).size(width = 60.dp, height = 54.dp)
+                    .clip(RoundedCornerShape(Radius.Sheet)).background(c.accent),
                 contentAlignment = Alignment.Center,
             ) {
                 val icon = when (first) {
@@ -377,7 +351,7 @@ private fun BottomBar(selected: Tab?, inboxCount: Int, first: CaptureAction, mod
     }
 }
 
-private val Tab.label: StringResource
+internal val Tab.label: StringResource
     get() = when (this) {
         Tab.TODAY -> Res.string.tab_today
         Tab.FAMILY -> Res.string.tab_family
@@ -395,9 +369,12 @@ private fun RowScope.NavItem(tab: Tab, icon: ImageVector, selected: Boolean, bad
     ) {
         Box {
             Box(
-                Modifier.clip(RoundedCornerShape(16.dp)).background(if (selected) c.background else c.card)
+                Modifier.clip(RoundedCornerShape(Radius.Chip)).background(if (selected) c.chip else c.background)
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-            ) { Icon(icon, contentDescription = null, tint = if (selected) c.accent else c.textSecondary, modifier = Modifier.size(24.dp)) }
+            ) {
+                val tint = if (selected) c.text else c.textSecondary
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+            }
             if (badge > 0) {
                 Text(
                     badge.toString(),

@@ -1,42 +1,55 @@
 {
   "Basis": {
     "radius": {
+      "chip": {
+        "$value": "12",
+        "$type": "borderRadius",
+        "$description": "Chips, Tabs, kleine Knöpfe (Shapes.small)"
+      },
       "card": {
         "$value": "16",
         "$type": "borderRadius",
-        "$description": "Karten, Chips, kleine und mittlere Flächen (Shapes.small/medium)"
+        "$description": "Karten und Zeilen (Shapes.medium)"
       },
       "sheet": {
-        "$value": "28",
+        "$value": "20",
         "$type": "borderRadius",
-        "$description": "Blätter und Dialoge (Shapes.large)"
+        "$description": "Blätter, Dialoge, Erfassen-Knopf (Shapes.large)"
       }
     }
   },
   "Hell": {
     "color": {
       "background": {
-        "$value": "#F6F5F2",
+        "$value": "#FBFAF8",
         "$type": "color"
       },
       "card": {
+        "$value": "#F0F1F5",
+        "$type": "color"
+      },
+      "surface": {
         "$value": "#FFFFFF",
         "$type": "color"
       },
+      "chip": {
+        "$value": "#E6E8EE",
+        "$type": "color"
+      },
       "text": {
-        "$value": "#1D1C1A",
+        "$value": "#1E2333",
         "$type": "color"
       },
       "textSecondary": {
-        "$value": "#5C5A55",
+        "$value": "#545A6B",
         "$type": "color"
       },
       "textTertiary": {
-        "$value": "#6E6B65",
+        "$value": "#5C6274",
         "$type": "color"
       },
       "accent": {
-        "$value": "#0E6B66",
+        "$value": "#1E2333",
         "$type": "color"
       },
       "onAccent": {
@@ -44,7 +57,11 @@
         "$type": "color"
       },
       "overdue": {
-        "$value": "#B3261E",
+        "$value": "#A3241C",
+        "$type": "color"
+      },
+      "overdueSoft": {
+        "$value": "#FBE4E1",
         "$type": "color"
       },
       "dueSoon": {
@@ -52,7 +69,7 @@
         "$type": "color"
       },
       "outline": {
-        "$value": "#D9D6CF",
+        "$value": "#D9DCE4",
         "$type": "color"
       },
       "person": {
@@ -72,41 +89,71 @@
           "$value": "#2C7A4B",
           "$type": "color"
         }
+      },
+      "lane": {
+        "1": {
+          "$value": "#E3EAF6",
+          "$type": "color"
+        },
+        "2": {
+          "$value": "#F5E6DB",
+          "$type": "color"
+        },
+        "3": {
+          "$value": "#EEE3F4",
+          "$type": "color"
+        },
+        "4": {
+          "$value": "#E0EFE5",
+          "$type": "color"
+        }
       }
     }
   },
   "Dunkel": {
     "color": {
       "background": {
-        "$value": "#151513",
+        "$value": "#14161D",
         "$type": "color"
       },
       "card": {
-        "$value": "#201F1C",
+        "$value": "#1F222C",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#191C25",
+        "$type": "color"
+      },
+      "chip": {
+        "$value": "#2C303C",
         "$type": "color"
       },
       "text": {
-        "$value": "#ECEAE4",
+        "$value": "#ECEDF2",
         "$type": "color"
       },
       "textSecondary": {
-        "$value": "#B0ADA6",
+        "$value": "#AEB3C2",
         "$type": "color"
       },
       "textTertiary": {
-        "$value": "#B0ADA6",
+        "$value": "#AEB3C2",
         "$type": "color"
       },
       "accent": {
-        "$value": "#5FC4BC",
+        "$value": "#ECEDF2",
         "$type": "color"
       },
       "onAccent": {
-        "$value": "#0B2E2C",
+        "$value": "#1E2333",
         "$type": "color"
       },
       "overdue": {
         "$value": "#FF8A80",
+        "$type": "color"
+      },
+      "overdueSoft": {
+        "$value": "#44201E",
         "$type": "color"
       },
       "dueSoon": {
@@ -114,7 +161,7 @@
         "$type": "color"
       },
       "outline": {
-        "$value": "#3A3934",
+        "$value": "#3A3F4D",
         "$type": "color"
       },
       "person": {
@@ -132,6 +179,24 @@
         },
         "4": {
           "$value": "#7FCB9B",
+          "$type": "color"
+        }
+      },
+      "lane": {
+        "1": {
+          "$value": "#1E2A40",
+          "$type": "color"
+        },
+        "2": {
+          "$value": "#3A2A20",
+          "$type": "color"
+        },
+        "3": {
+          "$value": "#32263E",
+          "$type": "color"
+        },
+        "4": {
+          "$value": "#1E3328",
           "$type": "color"
         }
       }

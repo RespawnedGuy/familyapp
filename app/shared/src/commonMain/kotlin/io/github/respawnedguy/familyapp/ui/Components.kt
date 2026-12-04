@@ -3,7 +3,6 @@ package io.github.respawnedguy.familyapp.ui
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,7 +74,7 @@ fun PersonDot(member: Member?, size: Dp = 28.dp, modifier: Modifier = Modifier) 
         val initialSize = with(LocalDensity.current) { (size * DOT_INITIAL_SCALE).toSp() }
         Text(
             member.initial,
-            color = if (c.dark) Color(0xFF151513) else Color.White,
+            color = if (c.dark) c.background else Color.White,
             // The dot has a fixed size, so its initial must not grow with the system font size
             // (it would be cut off at 200 %, P1-4). The name is read out via contentDescription.
             fontSize = initialSize,
@@ -90,23 +89,21 @@ fun Modifier.dashedBorder(color: Color, radius: Dp, width: Dp = 1.5.dp): Modifie
     drawRoundRect(color = color, style = stroke, cornerRadius = CornerRadius(radius.toPx()))
 }
 
+/**
+ * Quiet section label with its count at the end ("Gehört noch niemandem   3"): hierarchy comes from
+ * the screen title and the entries, not from a loud badge (direction "A, organisch").
+ */
 @Composable
 fun SectionHeader(title: String, count: Int? = null, modifier: Modifier = Modifier) {
     val c = LocalFamilyColors.current
-    Row(modifier.fillMaxWidth().padding(top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            // weight without fill: a title that wraps at 200 % font still leaves room for the count.
-            title, Modifier.weight(1f, fill = false).semantics { heading() },
-            fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = c.text,
-        )
+    Row(
+        modifier.fillMaxWidth().padding(top = 22.dp, bottom = 8.dp, start = 4.dp, end = 4.dp)
+            .semantics(mergeDescendants = true) { heading() },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.textSecondary)
         if (count != null && count > 0) {
-            Text(
-                count.toString(),
-                modifier = Modifier.padding(start = 8.dp).clip(CircleShape).background(c.accent).padding(horizontal = 8.dp, vertical = 1.dp),
-                color = c.onAccent,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-            )
+            Text(count.toString(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.textSecondary)
         }
     }
 }
@@ -136,11 +133,11 @@ fun DecisionChip(
     leading: (@Composable () -> Unit)? = null,
 ) {
     val c = LocalFamilyColors.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(Radius.Chip)
     // 48 dp: minimum touch target (Material, WCAG 2.5.8 with margin; quality plan P1-6).
     val base = Modifier.heightIn(min = 48.dp).clip(shape)
-    val bordered = if (missing || suggested) base.dashedBorder(if (missing) c.textSecondary else c.accent, 16.dp)
-    else base.border(1.dp, c.outline, shape).background(c.background)
+    val bordered = if (missing || suggested) base.dashedBorder(if (missing) c.textSecondary else c.accent, Radius.Chip)
+    else base.background(c.chip)
     Row(
         bordered.clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -174,7 +171,8 @@ fun ago(thenMs: Long, nowMs: Long): String {
 fun SettingsGroup(title: String, content: @Composable () -> Unit) {
     val c = LocalFamilyColors.current
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
+        Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(Radius.Card))
+            .background(c.card).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
