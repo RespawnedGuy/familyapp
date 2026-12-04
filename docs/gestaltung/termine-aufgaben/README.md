@@ -19,6 +19,20 @@ Brücke: Eine Handlung mit Frist lebt im Stapel und steht im Kalender am Fristta
 Heute kennt ein Eintrag nur `due: LocalDate` (`domain/Model.kt`). Neu nötig: Art, Uhrzeit (optional Ende), Startdatum, Wiederholung, grober Aufwand. Bestehende Einträge mit Datum werden Handlungen mit Frist.
 
 
+## Erkennung beim Erfassen (04.12.2026)
+
+Anlass: Nils: „Fristen wie morgen werden erkannt, aber ‚Weihnachtsmarkt am 12.12.‘ wird nicht erkannt.“ Das Datum wurde gefunden, ohne Uhrzeit aber immer als Frist angelegt: rote „Frist“, Stapel statt Kalender, Erinnerung und Eskalation am Tag danach. Seitdem gilt (`domain/KindRule.kt`, `CaptureRules.kt`):
+
+| Text | Vorschlag |
+| --- | --- |
+| Uhrzeit („um 17 Uhr“, „14–16 Uhr“, „um 15.30“) | Termin mit Startzeit |
+| „am 12.12.“, „Sonntag, den 20.12.“, „am Fr.“ ohne Tu-Wort | Termin, ganztags |
+| „bis“, „spätestens“, „Abgabe“, „fällig“ … unter den drei Wörtern vor dem Datum | Aufgabe mit Frist, auch mit Uhrzeit („bis Mittwoch 12 Uhr“) |
+| „am Montag Zahnarzt anrufen“, „am 18.12., Geschenk besorgen“ (Tu-Wort aus fester Liste) | Aufgabe mit Frist |
+| Datum ohne Vorwort („Geburtstag Oma 8. Januar“) | Aufgabe mit Frist, wie bisher |
+
+Datum ohne Jahr ist das nächste Vorkommen. Die Karte nennt den Grund („„am“ vor dem Datum → Termin, ganztags“), der Chip „Uhrzeit“ stellt mit einem Tipp um (HITL). Auf der Lastkarte zählt ein Termin bis zu seinem Tag, eine Frist bis zur Erledigung. Gemessen wird mit `tools/quality-check/corpus/dates.csv` (Datum, Art und Uhrzeit je Zeile, null Fehler erlaubt).
+
 ## Heute: eine Ansicht, keine Linse (Nils, 30.11.2026)
 
 Nils: „So wenig Entscheidungen wie möglich und wir missachten hier die verschiedenen Familienkonstellationen. Jemand der von einer Nachtschicht kommt, schläft nachmittags.“ Die Linse Überblick · Erledigen · Planen und ihre Vorwahl nach Uhrzeit entfallen. Heute zeigt zu jeder Uhrzeit dasselbe:

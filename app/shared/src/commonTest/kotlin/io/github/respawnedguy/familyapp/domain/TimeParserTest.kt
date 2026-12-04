@@ -35,6 +35,25 @@ class TimeParserTest {
     }
 
     @Test
+    fun rangeGivesItsStart() {
+        assertEquals(listOf(LocalTime(14, 0)), times("Elternsprechtag von 14 bis 18 Uhr"))
+        assertEquals(listOf(LocalTime(14, 0)), times("Basar 14-16 Uhr"))
+        assertEquals(listOf(LocalTime(16, 30)), times("Chor 16:30–17:30"))
+        assertEquals(listOf(LocalTime(7, 30)), times("Kita 7.30 bis 16 Uhr"))
+        assertEquals("14 bis 18 Uhr", p.find("von 14 bis 18 Uhr").single().phrase)
+    }
+
+    @Test
+    fun umWithADotAndEveningWords() {
+        assertEquals(listOf(LocalTime(15, 30)), times("Basteln am Donnerstag um 15.30"))
+        assertEquals(listOf(LocalTime(20, 0)), times("Kino 8 Uhr abends"))
+        assertEquals(listOf(LocalTime(15, 0)), times("3 Uhr nachmittags Kaffee"))
+        assertTrue(times("um 12.50 € erhöht").isEmpty())
+        assertTrue(times("Kita vom 23.12. bis 2.1.").isEmpty())
+        assertTrue(times("halb 8").isEmpty(), "morning or evening is a guess")
+    }
+
+    @Test
     fun severalTimesInTextOrderWithoutDuplicates() {
         assertEquals(listOf(LocalTime(8, 0), LocalTime(16, 0)), times("Bringen 8 Uhr, abholen 16:00, wirklich 8:00"))
     }
