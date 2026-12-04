@@ -13,6 +13,7 @@ import io.github.respawnedguy.familyapp.domain.offers.Suggestions
 import io.github.respawnedguy.familyapp.domain.recipe.MealPlan
 import io.github.respawnedguy.familyapp.domain.recipe.NewEntry
 import io.github.respawnedguy.familyapp.domain.recipe.PlannedMeal
+import io.github.respawnedguy.familyapp.domain.recipe.Recipe
 import io.github.respawnedguy.familyapp.domain.recipe.RecipeViews
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -82,14 +83,25 @@ class SuggestionActions internal constructor(
 class PlanActions internal constructor(
     private val repo: FamilyRepository,
     private val kitchen: KitchenModel,
+    private val suggestions: SuggestionActions,
     private val show: (String, Undo?) -> Unit,
 ) {
     private val _sheet = MutableStateFlow<PlanSheet?>(null)
     val sheet: StateFlow<PlanSheet?> = _sheet.asStateFlow()
 
     /** Day: the next one without a dish; people: the number last used on this phone. */
-    fun open(suggestion: RecipeSuggestion) {
-        val recipe = suggestion.recipe
+    fun open(suggestion: RecipeSuggestion) = openWith(suggestion.recipe, WeekActions.notes(suggestion))
+
+    /**
+     * "Planen" on a recipe page (K4): the same sheet; when the recipe is a suggestion right now, its
+     * offers go to the list entries as from the card.
+     */
+    fun openFor(recipe: Recipe) {
+        val card = suggestions.recipes().firstOrNull { it.recipe.id == recipe.id }
+        openWith(recipe, card?.let(WeekActions::notes).orEmpty())
+    }
+
+    private fun openWith(recipe: Recipe, notes: Map<String, String>) {
         val today = repo.day()
         _sheet.value = PlanSheet(
             recipeId = recipe.id,
@@ -98,7 +110,7 @@ class PlanActions internal constructor(
             servings = RecipeViews.startServings(recipe, repo.current.settings.lastServings),
             hasServings = RecipeViews.remembers(recipe),
             days = MealPlan.choosableDays(today),
-            offerNotes = suggestion.offers.associate { it.ingredient.key to OffersModel.offerNote(it.offer) },
+            offerNotes = notes,
         )
     }
 

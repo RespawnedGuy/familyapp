@@ -62,6 +62,7 @@ import io.github.respawnedguy.familyapp.resources.kitchen_source_text
 import io.github.respawnedguy.familyapp.resources.kitchen_steps
 import io.github.respawnedguy.familyapp.resources.kitchen_suggestion_banner
 import io.github.respawnedguy.familyapp.resources.kitchen_to_shopping
+import io.github.respawnedguy.familyapp.resources.offers_plan
 import org.jetbrains.compose.resources.stringResource
 
 /** One recipe: servings to scale, ingredients, steps, and the ways on (cook, shop, edit). */
@@ -221,6 +222,12 @@ private fun RecipeActionsColumn(recipe: Recipe, model: AppModel) {
             enabled = recipe.steps.isNotEmpty() || recipe.ingredients.isNotEmpty(),
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) { Text(stringResource(Res.string.kitchen_cook), fontSize = 16.sp) }
+        // "Planen" (Klickwege Küche K4): day and servings, then plan and list in one step.
+        OutlinedButton(
+            onClick = { model.offers.plan.openFor(recipe) },
+            enabled = recipe.ingredients.isNotEmpty(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) { Text(stringResource(Res.string.offers_plan)) }
         OutlinedButton(
             onClick = { model.kitchen.shopping.addRecipe(recipe) },
             enabled = recipe.ingredients.isNotEmpty(),

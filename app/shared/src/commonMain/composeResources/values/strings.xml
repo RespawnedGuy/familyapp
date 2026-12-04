@@ -266,6 +266,20 @@
     <string name="offers_plan_remove">Aus dem Plan nehmen</string>
     <string name="offers_plan_open_recipe">Rezept ansehen</string>
     <string name="offers_upcoming_title">Essensplan</string>
+    <!-- Week strip and guided planning (docs/gestaltung/klickwege K4) -->
+    <string name="week_planned">%1$d von %2$d Tagen geplant</string>
+    <string name="week_free">frei</string>
+    <string name="week_day_free_label">%1$s, frei, Essen planen</string>
+    <string name="week_day_planned_label">%1$s, %2$s, verschieben oder entfernen</string>
+    <string name="week_sheet_title">%1$s: Was gibt's?</string>
+    <string name="week_sheet_suggested">Vorschläge nach Angebot und Saison</string>
+    <string name="week_sheet_recent">Zuletzt gekocht</string>
+    <string name="week_sheet_search">Anderes Rezept suchen</string>
+    <string name="week_sheet_no_hits">Kein Rezept gefunden.</string>
+    <string name="week_sheet_empty">Noch nichts vorzuschlagen. Such ein Rezept oder leg eins unter Familie › Rezepte an.</string>
+    <string name="week_sheet_planned">%1$s: %2$s</string>
+    <string name="week_sheet_skip">Überspringen</string>
+    <string name="week_sheet_done">Fertig</string>
     <string name="offers_settings_title">Einkauf</string>
     <string name="offers_address_label">Adresse oder PLZ</string>
     <string name="offers_address_save">Ort speichern</string>

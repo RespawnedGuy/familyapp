@@ -58,7 +58,10 @@ class OffersModel internal constructor(
 
     val place = PlaceActions(repo, this, platform.marketHttp, background, show)
     val suggestions = SuggestionActions(repo, show) { _cache.value }
-    val plan = PlanActions(repo, kitchen, show)
+    val plan = PlanActions(repo, kitchen, suggestions, show)
+
+    /** Week strip and the guided sheet "Was gibt's?" (docs/gestaltung/klickwege K4). */
+    val week = WeekActions(repo, kitchen, suggestions, plan)
 
     /** On app start: reads every chosen market whose offers are due, only on WLAN. */
     fun refreshIfDue() = refresh(manual = false)
