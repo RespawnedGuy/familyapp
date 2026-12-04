@@ -151,6 +151,7 @@ class AppModel(
     fun handleBack(): Boolean = when {
         _capture.value != CaptureState.Closed -> { dismissCapture(); true }
         offers.plan.sheet.value != null -> { offers.plan.close(); true }
+        offers.week.sheet.value != null -> { offers.week.close(); true }
         _settingsOpen.value -> { _settingsOpen.value = false; true }
         people.back() -> true
         kitchen.back() -> true

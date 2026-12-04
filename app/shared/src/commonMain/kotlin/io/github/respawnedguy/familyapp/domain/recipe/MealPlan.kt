@@ -25,6 +25,11 @@ data class PlannedMeal(
     val stamp: Stamp,
 )
 
+/** One day of the week strip (docs/gestaltung/klickwege K4): free when no open dish is planned. */
+data class WeekDay(val day: LocalDate, val meals: List<PlannedMeal>) {
+    val free: Boolean get() = meals.isEmpty()
+}
+
 /** Read-only views of the meal plan for "Heute" and "Demnächst"; pure functions. */
 object MealPlan {
 
@@ -54,4 +59,42 @@ object MealPlan {
 
     /** The days "Wann?" offers as chips: today and the next [DAYS_AHEAD] days. */
     fun choosableDays(today: LocalDate): List<LocalDate> = (0..DAYS_AHEAD).map { today.plus(DatePeriod(days = it)) }
+
+    /** Today and the next [DAYS_AHEAD] days with their open dishes, for the week strip. */
+    fun week(meals: List<PlannedMeal>, today: LocalDate): List<WeekDay> {
+        val open = live(meals)
+        return choosableDays(today).map { d -> WeekDay(d, open.filter { it.day == d }.sortedBy { it.createdMs }) }
+    }
+
+    /**
+     * Where the guided sheet goes after a dish or "Überspringen": the first free day after [after]
+     * in the week from [today], or null when the week is full. Days skipped before stay free.
+     */
+    fun nextFreeDayAfter(meals: List<PlannedMeal>, after: LocalDate, today: LocalDate): LocalDate? =
+        week(meals, today).firstOrNull { it.free && it.day > after }?.day
+
+    /**
+     * Recipes cooked before [today], the latest first: the cooking mode's "gekocht am" or a planned day
+     * that has passed (many families plan but never open the cooking mode). "Zuletzt gekocht" in the
+     * guided sheet, because suggestions leave these out for three weeks. Deleted recipes never.
+     */
+    fun recentRecipes(
+        meals: List<PlannedMeal>,
+        recipes: List<Recipe>,
+        today: LocalDate,
+        limit: Int = RECENT,
+    ): List<Recipe> {
+        val planned = meals.filter { !it.deleted && it.day != null && it.day < today }
+            .groupBy { it.recipeId }.mapValues { (_, list) -> list.mapNotNull { it.day }.max() }
+        val last = recipes.filterNot { it.deleted }.mapNotNull { r ->
+            listOfNotNull(r.cookedOn?.takeIf { it <= today }, planned[r.id]).maxOrNull()?.let { r to it }
+        }
+        val latestFirst = compareByDescending<Pair<Recipe, LocalDate>> { it.second }
+            .thenBy { it.first.title.lowercase() }
+        return last.sortedWith(latestFirst)
+            .map { it.first }.take(limit)
+    }
+
+    /** Most recently cooked recipes the sheet lists. */
+    const val RECENT = 5
 }

@@ -1,6 +1,6 @@
 # Klickwege Küche: Essen planen, Einkaufsliste, Erfassen, Markt
 
-- Status: K1–K4 von Nils angenommen („Go“, 04.12.2026). Stufe 1 umgesetzt am 04.12.2026 (siehe „Stand Stufe 1“ unten)
+- Status: K1–K4 von Nils angenommen („Go“, 04.12.2026). Stufe 1 und 2 umgesetzt am 04.12.2026 (siehe „Stand Stufe 1“ und „Stand Stufe 2“ unten)
 - Datum: 2026-11-28
 - Ansicht mit Mockups: [klickwege-kueche.html](klickwege-kueche.html), Bild: [mockups.png](mockups.png) (Stil: Richtung A organisch)
 - Anlass, Nils 28.11.2026: „möglichst wenige Klicks zum Ziel und geführte Bewegungen. Ein Essen planen muss schnell gehen, es einem Einkauf hinzufügen ebenfalls. Dinge auf die Einkaufsliste setzen mit Erfassen. Gleichzeitig müssen wir angeben, wo etwas gekauft werden muss, nach Angeboten.“
@@ -53,3 +53,11 @@ Neues Eingabeformat (gesprochene Einkaufsliste) wird im Bedrohungsmodell nachget
 - **K3** Tab Einkauf: Liste nach Markt oben (mit ≈ Summe der Angebote), „Ich bin bei …“, „Woanders kaufen“ je Zeile, darunter Essensvorschläge und alle Angebote.
 - Nachgezogen (zweiter PR, 04.12.2026): Zeile „8 Dinge auf der Liste · 3 bei Lidl“ auf Heute (ein Tap zur Liste), Knopf „Auf die Einkaufsliste“ auf Eingangskarten, die einen Einkauf erwähnen (Datum und Uhrzeit fallen dabei weg), Stammmarkt-Wahl in Einstellungen › Einkauf.
 - Tests: `ShoppingCaptureRuleTest`, `MarketAssignmentTest`, `ShoppingModelTest`, Emulator-Smoke „Milch, Eier und Backpapier“. Bedrohungsmodell EK-1, AN-11.
+
+## Stand Stufe 2 (04.12.2026)
+
+- **Wochenleiste** auf Heute (in der Karte „Essen diese Woche“, sobald es Rezepte gibt) und im Tab Einkauf zwischen Liste und Vorschlägen: sieben Tage ab heute, freie Tage umrandet mit „frei“, geplante gefüllt mit dem Gericht. Sie bricht bei großer Schrift um, statt seitlich zu scrollen. Ein geplanter Tag öffnet das bekannte Blatt zum Verschieben oder Entfernen.
+- **Blatt „Heute: Was gibt's?“** (`WeekActions`, presentation): Portionen einmal für den ganzen Durchgang (zuletzt benutzte Zahl, sonst Familiengröße, mindestens 2), Vorschläge nach Angebot und Saison mit Grund, „Zuletzt gekocht“ (Kochmodus oder vergangener Plantag, weil Vorschläge diese drei Wochen auslassen), Suche über alle Rezepte. Ein Tap plant, setzt die Zutaten auf die Liste (Markt nach K2) und springt zum nächsten freien Tag; übersprungene Tage bleiben frei, nach dem letzten freien Tag schließt das Blatt. Rezepte ohne Portionsangabe werden als ein Rezept geplant, nie mal Personenzahl.
+- Abweichung: Die Rückmeldeleiste liegt hinter dem Blatt, darum zeigt das Blatt das zuletzt geplante Gericht mit „Rückgängig“. Statt „Wischen nach unten beendet“ (keine Wischgesten) gibt es „Fertig“.
+- **„Planen“** auf jeder Rezeptseite öffnet „Wann? / Für wie viele?“ mit dem nächsten freien Tag.
+- Gezählt: vorgeschlagenes Essen ab Heute 2 Taps (freier Tag, Gericht), fünf Abende 6 Taps (freier Tag, fünfmal Gericht; „Fertig“ beendet nur noch). Tests: `MealPlanTest` (Woche, nächster freier Tag danach, zuletzt gekocht), `WeekActionsTest` (Tap-Zählung 2 und 6, Überspringen, Suche, Rückgängig), `AccessibilityTest` (2 echte Klicks auf dem Desktop, Reihenfolge im Tab Einkauf).
