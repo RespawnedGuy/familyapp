@@ -133,7 +133,14 @@ adb exec-out screencap -p > "$OUT/screen-today-api$API.png" || true
 # Klickwege Küche K1 (acceptance criterion 1): three groceries spoken or typed go onto the shopping
 # list as three lines, without a further tap and without an inbox card. Words that are English too:
 # the Android 8 keyboard autocorrects German ones ("Milch, Eier und" became "Mulch, Wire understand").
-tap_text "Erfassen" 10 && tap_text "Tippen" 15 || fail "Erfassen für die Einkaufsliste nicht geöffnet"
+tap_text "Erfassen" 10 || fail "Erfassen für die Einkaufsliste nicht geöffnet"
+# Speech starts at once; on API 36 Google may now offer its offline speech model in a system dialog.
+sleep 2
+if dump && grep -q 'text="Download.*update' "$OUT/ui.xml"; then
+  xy="$(python3 "$HERE/ui-tap.py" "$OUT/ui.xml" "Cancel|Abbrechen")" && adb shell input tap $xy
+  sleep 1; echo "Hinweis: Download-Dialog der Spracherkennung geschlossen"
+fi
+tap_text "Tippen" 15 || fail "\"Tippen\" für die Einkaufsliste fehlt"
 sleep 2; adb shell input text "Butter,%sPizza,%sSalami"; sleep 1
 adb shell input keyevent 66; sleep 1
 if dump && python3 "$HERE/ui-tap.py" "$OUT/ui.xml" "Speichern" "$PKG" >/dev/null; then tap_text "Speichern" 5; fi
