@@ -10,7 +10,11 @@
   <a href="https://github.com/RespawnedGuy/familyapp/actions/workflows/android-apk.yml"><img alt="Android-Build mit Emulator-Tests" src="https://github.com/RespawnedGuy/familyapp/actions/workflows/android-apk.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/RespawnedGuy/familyapp/actions/workflows/quality.yml"><img alt="Qualitätstor" src="https://github.com/RespawnedGuy/familyapp/actions/workflows/quality.yml/badge.svg?branch=main"></a>
   <img alt="Ohne Server, ohne Konto" src="https://img.shields.io/badge/ohne%20Server-ohne%20Konto-555">
+  <img alt="Status: in Entwicklung" src="https://img.shields.io/badge/Status-in%20Entwicklung-d97706">
 </p>
+
+> [!IMPORTANT]
+> **FamilyApp ist in der Entwicklungsphase.** Die App wird in kleinem Rahmen getestet, Funktionen und Optik ändern sich laufend. Was hier steht und zu sehen ist, zeigt den aktuellen Zwischenstand.
 
 <table align="center">
   <tr>
