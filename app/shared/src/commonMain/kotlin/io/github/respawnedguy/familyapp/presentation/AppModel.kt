@@ -433,7 +433,7 @@ class AppModel(
      * task in the inbox, as before. False: the rule is unsure, the capture stays a task.
      */
     private fun saveAsShopping(text: String, source: Source): Boolean {
-        val added = kitchen.shopping.fromCapture(text, repo.looksLikeTask(text)) ?: return false
+        val added = kitchen.shopping.captures.fromCapture(text, repo.looksLikeTask(text)) ?: return false
         _capture.value = CaptureState.Closed
         _tab.value = Tab.TODAY
         val asTask = FeedbackAction(IS_A_TASK) {

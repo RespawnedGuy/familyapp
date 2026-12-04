@@ -4,6 +4,10 @@ import io.github.respawnedguy.familyapp.data.FamilyRepository
 import io.github.respawnedguy.familyapp.data.Undo
 import io.github.respawnedguy.familyapp.data.plus
 import io.github.respawnedguy.familyapp.domain.FamilyData
+import io.github.respawnedguy.familyapp.domain.GermanDateParser
+import io.github.respawnedguy.familyapp.domain.Item
+import io.github.respawnedguy.familyapp.domain.ItemStatus
+import io.github.respawnedguy.familyapp.domain.TimeParser
 import io.github.respawnedguy.familyapp.domain.offers.Chain
 import io.github.respawnedguy.familyapp.domain.offers.MarketAssignment
 import io.github.respawnedguy.familyapp.domain.offers.MarketChoice
@@ -54,6 +58,9 @@ class ShoppingActions internal constructor(
 ) {
     private val store get() = repo.shoppingStore
 
+    /** Erfassen → list (K1), and "Auf die Einkaufsliste" on unsure inbox cards. */
+    val captures = CaptureToList(repo, show, markets)
+
     /** All ingredients at the chosen servings; basics (salt, oil) come as "Hast du noch …?". */
     fun addRecipe(recipe: Recipe) {
         repo.rememberServings(recipe, nav.servings.value)
@@ -88,20 +95,6 @@ class ShoppingActions internal constructor(
     fun addTyped(text: String) {
         val entries = ShoppingList.splitTyped(text)
         if (entries.isNotEmpty()) store.addEntries(entries)
-    }
-
-    /**
-     * Erfassen understands shopping (K1): "Milch, Eier und Backpapier" becomes three lines, each with
-     * its market, without a further tap. Null: the rule is unsure ([looksLikeTask]: a name, date or
-     * time was found), the capture goes to the inbox as before.
-     */
-    fun fromCapture(text: String, looksLikeTask: Boolean): CapturedShopping? {
-        val data = repo.current
-        val capture = ShoppingCaptureRule.read(text, ShoppingCaptureRule.knownKeys(data.recipes), looksLikeTask)
-            ?: return null
-        val undo = store.addEntries(capture.entries)
-        val where = capture.entries.map { e -> e.name to markets.pickFor(e.name, data) }
-        return CapturedShopping(capturedMessage(where), undo)
     }
 
     /**
@@ -171,6 +164,50 @@ class ShoppingActions internal constructor(
             val more = where.size - NAMED_IN_FEEDBACK
             return "Auf der Einkaufsliste: $named" + (if (more > 0) " und $more weitere." else ".")
         }
+    }
+}
+
+/**
+ * Erfassen understands shopping (docs/gestaltung/klickwege K1): a capture the rule reads as shopping
+ * goes onto the list; an unsure one stays in the inbox and its card offers "Auf die Einkaufsliste".
+ */
+class CaptureToList internal constructor(
+    private val repo: FamilyRepository,
+    private val show: (String, Undo?) -> Unit,
+    private val markets: MarketActions,
+) {
+    private val dates = GermanDateParser()
+    private val times = TimeParser()
+
+    /**
+     * Erfassen understands shopping (K1): "Milch, Eier und Backpapier" becomes three lines, each with
+     * its market, without a further tap. Null: the rule is unsure ([looksLikeTask]: a name, date or
+     * time was found), the capture goes to the inbox as before.
+     */
+    fun fromCapture(text: String, looksLikeTask: Boolean): CapturedShopping? {
+        val data = repo.current
+        val capture = ShoppingCaptureRule.read(text, ShoppingCaptureRule.knownKeys(data.recipes), looksLikeTask)
+            ?: return null
+        val undo = repo.shoppingStore.addEntries(capture.entries)
+        val where = capture.entries.map { e -> e.name to markets.pickFor(e.name, data) }
+        return CapturedShopping(ShoppingActions.capturedMessage(where), undo)
+    }
+
+    /** The inbox card may offer "Auf die Einkaufsliste": a task without photo that mentions shopping. */
+    fun canMove(item: Item): Boolean {
+        val plainTask = item.status == ItemStatus.INBOX && item.photoPath == null && !item.isEvent
+        val known = ShoppingCaptureRule.knownKeys(repo.current.recipes)
+        return plainTask && ShoppingCaptureRule.mentionsShopping(item.title, known)
+    }
+
+    /** "Auf die Einkaufsliste" on an inbox card: the card goes, its parts go on the list; one undo for both. */
+    fun move(item: Item) {
+        val drop = dates.find(item.title, repo.day()).map { it.phrase } + times.find(item.title).map { it.phrase }
+        val entries = ShoppingCaptureRule.fromTask(item.title, drop)
+        if (entries.isEmpty()) return
+        val undo = repo.delete(item.id) + repo.shoppingStore.addEntries(entries)
+        val data = repo.current
+        show(ShoppingActions.capturedMessage(entries.map { it.name to markets.pickFor(it.name, data) }), undo)
     }
 }
 

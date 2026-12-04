@@ -166,6 +166,7 @@
     <string name="kitchen_shopping_checked">Im Wagen</string>
     <string name="kitchen_shopping_clear">Abgehakte entfernen</string>
     <string name="kitchen_shopping_for">für %1$s</string>
+    <string name="inbox_to_shopping">Auf die Einkaufsliste</string>
     <string name="kitchen_shopping_all_markets">Alle Märkte</string>
     <string name="kitchen_shopping_at_market">Ich bin bei %1$s</string>
     <string name="kitchen_shopping_no_market">Ohne Markt (Einstellungen › Einkauf)</string>

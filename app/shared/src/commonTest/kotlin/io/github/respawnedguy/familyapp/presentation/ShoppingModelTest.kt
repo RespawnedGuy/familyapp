@@ -183,4 +183,37 @@ class ShoppingModelTest {
         assertNull(memory["ding0"])
         assertEquals(Chain.LIDL.name, memory["ding${ShoppingPlace.MAX_REMEMBERED + 4}"])
     }
+
+    @Test
+    fun anUnsureInboxCardGoesOnTheListWithOneTapAndOneUndo() = runTest {
+        val m = model()
+        m.saveText("Milch und Eier kaufen bis Freitag")
+        val card = m.repo.current.items.single()
+        val toList = m.kitchen.shopping.captures
+        assertTrue(toList.canMove(card))
+        toList.move(card)
+        assertTrue(m.repo.current.items.none { it.id == card.id && it.status == ItemStatus.INBOX } ||
+            m.repo.current.items.isEmpty())
+        assertEquals(listOf("Milch", "Eier"), m.repo.current.shopping.filterNot { it.deleted }.map { it.name })
+        assertEquals("Auf der Einkaufsliste: Milch, Eier.", m.feedback.value?.message)
+        m.undo(m.feedback.value!!)
+        assertEquals(card.title, m.repo.current.items.single().title)
+        assertTrue(m.repo.current.shopping.all { it.deleted })
+    }
+
+    @Test
+    fun ordinaryTasksDoNotOfferTheShoppingList() = runTest {
+        val m = model()
+        m.saveText("Zahnarzt anrufen")
+        assertEquals(false, m.kitchen.shopping.captures.canMove(m.repo.current.items.single()))
+    }
+
+    @Test
+    fun todayLineSummarisesTheListByMarket() = runTest {
+        val m = model()
+        assertNull(MarketActions.summary(m.kitchen.shopping.markets.board()))
+        m.withOffers()
+        m.saveText("Milch")
+        assertEquals("1 Ding auf der Liste · 1 bei Lidl", MarketActions.summary(m.kitchen.shopping.markets.board()))
+    }
 }

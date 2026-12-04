@@ -166,7 +166,7 @@ Neues Eingabeformat: gesprochener oder getippter Text, den die feste Regel als E
 
 | ID | STRIDE | Bedrohung | Maßnahme | Beleg | Status |
 | --- | --- | --- | --- | --- | --- |
-| EK-1 | D, T | Ein langes Diktat oder eine eingefügte Liste wird ungefragt auf viele Einträge verteilt und überschwemmt die Liste aller Geräte; eine Aufgabe („Kinder abholen“) landet versehentlich auf der Liste | Nur Text bis 300 Zeichen, höchstens 20 Teile, je Teil höchstens 4 Wörter; ohne Signalwort nur bekannte Lebensmittel; Name, Datum oder Uhrzeit im Text oder ein Wort wie „abholen“, „anrufen“ lassen es eine Aufgabe; „Rückgängig“ und „Ist eine Aufgabe“ auf der Rückmeldung; geteilte Texte und Fotos gehen nie diesen Weg | `ShoppingCaptureRuleTest.ek1_lengthAndNumberOfPartsAreBounded`, `errandsAndSentencesStayTasks`, `ShoppingModelTest.isATaskTakesTheLinesBackAndFilesTheTextInTheInbox` | ✓ |
+| EK-1 | D, T | Ein langes Diktat oder eine eingefügte Liste wird ungefragt auf viele Einträge verteilt und überschwemmt die Liste aller Geräte; eine Aufgabe („Kinder abholen“) landet versehentlich auf der Liste | Nur Text bis 300 Zeichen, höchstens 20 Teile, je Teil höchstens 4 Wörter; ohne Signalwort nur bekannte Lebensmittel; Name, Datum oder Uhrzeit im Text oder ein Wort wie „abholen“, „anrufen“ lassen es eine Aufgabe; „Rückgängig“ und „Ist eine Aufgabe“ auf der Rückmeldung; geteilte Texte und Fotos gehen nie diesen Weg | `ShoppingCaptureRuleTest.ek1_lengthAndNumberOfPartsAreBounded`, `errandsAndSentencesStayTasks`, `ShoppingModelTest.isATaskTakesTheLinesBackAndFilesTheTextInTheInbox`; Knopf auf der Eingangskarte ebenso begrenzt: `ek1_theInboxButtonIsBoundedToo` | ✓ |
 
 ### Zusätze an Aufgaben (TB1, TB2, TB3; umgesetzt 03.12.2026)
 
