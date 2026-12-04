@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -44,16 +45,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.respawnedguy.familyapp.domain.Calendar
 import io.github.respawnedguy.familyapp.domain.CalendarDay
 import io.github.respawnedguy.familyapp.domain.CalendarFormat
 import io.github.respawnedguy.familyapp.domain.DateFormat
 import io.github.respawnedguy.familyapp.domain.FamilyData
-import io.github.respawnedguy.familyapp.domain.PersonTiles
+import io.github.respawnedguy.familyapp.domain.Item
 import io.github.respawnedguy.familyapp.domain.Reminder
 import io.github.respawnedguy.familyapp.domain.ReminderKind
 import io.github.respawnedguy.familyapp.domain.ReminderPlanner
-import io.github.respawnedguy.familyapp.domain.Views
+import io.github.respawnedguy.familyapp.domain.TodayContent
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.Tab
 import io.github.respawnedguy.familyapp.resources.Res
@@ -61,14 +61,11 @@ import io.github.respawnedguy.familyapp.resources.cal_apply
 import io.github.respawnedguy.familyapp.resources.cal_open
 import io.github.respawnedguy.familyapp.resources.today_done_week
 import io.github.respawnedguy.familyapp.resources.today_everyone
-import io.github.respawnedguy.familyapp.resources.today_everyone_empty
 import io.github.respawnedguy.familyapp.resources.today_inbox
-import io.github.respawnedguy.familyapp.resources.today_inbox_empty
 import io.github.respawnedguy.familyapp.resources.today_next
-import io.github.respawnedguy.familyapp.resources.today_next_empty
 import io.github.respawnedguy.familyapp.resources.today_to_upcoming
 import io.github.respawnedguy.familyapp.resources.today_todo
-import io.github.respawnedguy.familyapp.resources.today_todo_empty
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlinx.datetime.LocalDate
 
@@ -76,77 +73,122 @@ import kotlinx.datetime.LocalDate
  * "Heute" as one view (Nils, 30.11.2026, docs/gestaltung/termine-aufgaben): the same at any hour,
  * because someone back from a night shift sleeps in the afternoon. In this order:
  * 1. Heute bei allen: every appointment of the family today, so anyone can step in,
- * 2. Zu tun für dich: what the reminder rules call urgent (with "Übernehmen" where someone else's
+ * 2. Eingang: what still needs a decision (HITL, "komplett später"),
+ * 3. Zu tun für dich: what the reminder rules call urgent (with "Übernehmen" where someone else's
  *    deadline passed), then the person's other tasks,
- * 3. Eingang: what still needs a decision (HITL, "komplett später"),
  * 4. Nächste 7 Tage: the appointments of the following days.
- * Every line opens the entry (Nils, 03.12.2026: no list just to look at).
+ * Every line opens the entry (Nils, 03.12.2026: no list just to look at). A section without
+ * content is not shown at all, and an empty day is one calm line (Nils, 04.12.2026, [TodayContent]).
  */
 @Composable
 fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reducedMotion: Boolean) {
     val today = model.today()
-    val overview = Calendar.today(data, today)
     val planner = remember { ReminderPlanner() }
-    val urgent = planner.urgent(data, today)
-    val urgentIds = urgent.map { it.itemId }.toSet()
-    val mine = Calendar.myTasks(data).filter { it.id !in urgentIds }
-    val inbox = Views.inbox(data)
     val paired = LocalSync.current?.controller?.status?.collectAsState()?.value?.paired ?: false
+    val content = TodayContent.of(data, today, planner, paired)
+    val meals = rememberTodayMeals(data, model)
     // Held here, not in a row: the dialog stays open when a new date takes the entry off the list.
     var opened by remember { mutableStateOf<String?>(null) }
+    val open: (String) -> Unit = { opened = it }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
-        // Weekday, date and week stand in the top bar; here the family at one glance (A organisch).
-        val tiles = PersonTiles.of(data, today)
-        if (tiles.isNotEmpty()) item(key = 1) { PersonTilesRow(tiles) { model.people.openPortfolio(it) } }
-        item(key = 2) { SectionHeader(stringResource(Res.string.today_everyone), overview.everyone.size) }
-        if (overview.everyone.isEmpty()) item(key = 3) { EmptyNote(stringResource(Res.string.today_everyone_empty)) }
-        items(overview.everyone, key = { "t-${it.id}" }) { item ->
-            CalendarRow(item, data, own = data.selfId in item.people) { opened = item.id }
+        if (content.isEmpty && !meals.shown) {
+            item(key = 0) { EmptyToday(content.doneThisWeek) }
+            return@LazyColumn
         }
+        // Weekday, date and week stand in the top bar; here the family at one glance (A organisch).
+        if (content.tiles.isNotEmpty()) {
+            item(key = 1) { PersonTilesRow(content.tiles) { model.people.openPortfolio(it) } }
+        }
+        calendarSection(Res.string.today_everyone, content.everyone, data, key = 2, open)
         // New captures right below today's appointments: deciding them is the one step a fresh
         // entry needs, so it must not hide under the meals and the to-do list.
-        item(key = 8) { SectionHeader(stringResource(Res.string.today_inbox), inbox.size) }
-        if (inbox.isEmpty()) {
-            item(key = 9) { EmptyNote(stringResource(Res.string.today_inbox_empty)) }
-        }
-        items(inbox, key = { it.id }) { item ->
+        inboxSection(Res.string.today_inbox, content.inbox) { item ->
             Box(if (reducedMotion) Modifier else Modifier.animateItem()) { InboxCard(item, data, model, photos) }
         }
-        if (Views.showLocalOnlyHint(data, paired)) item(key = 4) { LocalOnlyCard(model) }
+        if (content.localOnlyHint) item(key = 4) { LocalOnlyCard(model) }
         // Today's dish waits here at app start, never as a notification (Nils, 26.11.2026).
-        item(key = 5) { TodayMealsCard(data, model) }
-        item(key = 6) { SectionHeader(stringResource(Res.string.today_todo), urgent.size + mine.size) }
-        if (urgent.isEmpty() && mine.isEmpty()) item(key = 7) { EmptyNote(stringResource(Res.string.today_todo_empty)) }
-        items(urgent, key = { "u-${it.itemId}" }) { r -> UrgentRow(r, data, planner, model) { opened = r.itemId } }
-        items(mine, key = { it.id }) { item ->
+        if (meals.shown) item(key = 5) { TodayMealsCard(meals, data, model) }
+        todoSection(Res.string.today_todo, content, data, planner, model, open) { item ->
             Box(if (reducedMotion) Modifier else Modifier.animateItem()) {
                 TaskRow(item, data, model, photos, showAssignee = false, takeOver = false)
             }
         }
-        item(key = 10) { SectionHeader(stringResource(Res.string.today_next)) }
-        if (overview.nextDays.isEmpty()) item(key = 11) { EmptyNote(stringResource(Res.string.today_next_empty)) }
-        overview.nextDays.forEach { day ->
-            item(key = "d${day.date}") { DayHeading(day.date, today) }
-            items(day.entries, key = { "n-${it.id}" }) { item ->
-                CalendarRow(item, data, own = data.selfId in item.people) { opened = item.id }
-            }
-        }
-        item(key = 12) {
-            OutlinedButton(
-                onClick = { model.select(Tab.UPCOMING) },
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
-            ) { Text(stringResource(Res.string.today_to_upcoming)) }
-        }
-        item(key = 13) { DoneThisWeek(data, model) }
+        nextDaysSection(Res.string.today_next, content.nextDays, data, today, model, open)
+        if (content.doneThisWeek > 0) item(key = 13) { DoneThisWeek(content.doneThisWeek) }
     }
     OpenedDialog(opened, data, model, photos) { opened = null }
 }
 
+private fun LazyListScope.calendarSection(
+    title: StringResource,
+    entries: List<Item>,
+    data: FamilyData,
+    key: Int,
+    open: (String) -> Unit,
+) {
+    if (entries.isEmpty()) return
+    item(key = key) { SectionHeader(stringResource(title), entries.size) }
+    items(entries, key = { "t-${it.id}" }) { item ->
+        CalendarRow(item, data, own = data.selfId in item.people) { open(item.id) }
+    }
+}
+
+private fun LazyListScope.inboxSection(
+    title: StringResource,
+    inbox: List<Item>,
+    card: @Composable LazyItemScope.(Item) -> Unit,
+) {
+    if (inbox.isEmpty()) return
+    item(key = 8) { SectionHeader(stringResource(title), inbox.size) }
+    items(inbox, key = { it.id }) { card(it) }
+}
+
+@Suppress("LongParameterList") // one section of the list, its callbacks come from the screen
+private fun LazyListScope.todoSection(
+    title: StringResource,
+    content: TodayContent,
+    data: FamilyData,
+    planner: ReminderPlanner,
+    model: AppModel,
+    open: (String) -> Unit,
+    row: @Composable LazyItemScope.(Item) -> Unit,
+) {
+    if (content.urgent.isEmpty() && content.mine.isEmpty()) return
+    item(key = 6) { SectionHeader(stringResource(title), content.urgent.size + content.mine.size) }
+    items(content.urgent, key = { "u-${it.itemId}" }) { r -> UrgentRow(r, data, planner, model) { open(r.itemId) } }
+    items(content.mine, key = { it.id }) { row(it) }
+}
+
+@Suppress("LongParameterList") // one section of the list, its callbacks come from the screen
+private fun LazyListScope.nextDaysSection(
+    title: StringResource,
+    days: List<CalendarDay>,
+    data: FamilyData,
+    today: LocalDate,
+    model: AppModel,
+    open: (String) -> Unit,
+) {
+    if (days.isEmpty()) return
+    item(key = 10) { SectionHeader(stringResource(title)) }
+    days.forEach { day ->
+        item(key = "d${day.date}") { DayHeading(day.date, today) }
+        items(day.entries, key = { "n-${it.id}" }) { item ->
+            CalendarRow(item, data, own = data.selfId in item.people) { open(item.id) }
+        }
+    }
+    item(key = 12) {
+        OutlinedButton(
+            onClick = { model.select(Tab.UPCOMING) },
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
+        ) { Text(stringResource(Res.string.today_to_upcoming)) }
+    }
+}
+
 @Composable
-private fun DoneThisWeek(data: FamilyData, model: AppModel) {
+private fun DoneThisWeek(count: Int) {
     val c = LocalFamilyColors.current
     Text(
-        stringResource(Res.string.today_done_week, Views.doneThisWeek(data, model.today())),
+        stringResource(Res.string.today_done_week, count),
         Modifier.fillMaxWidth().padding(top = 16.dp),
         color = c.textSecondary, fontSize = 14.sp,
     )

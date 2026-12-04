@@ -352,14 +352,12 @@
     <string name="cal_who_set">dabei</string>
     <string name="cal_done">Fertig</string>
     <string name="today_everyone">Heute bei allen</string>
-    <string name="today_everyone_empty">Heute hat niemand einen Termin.</string>
     <string name="today_todo">Zu tun für dich</string>
-    <string name="today_todo_empty">Nichts offen für dich.</string>
     <string name="today_inbox">Eingang</string>
-    <string name="today_inbox_empty">Alles sortiert. Darüber musst du gerade nicht nachdenken.</string>
     <string name="today_next">Nächste 7 Tage</string>
-    <string name="today_next_empty">Keine Termine in den nächsten 7 Tagen.</string>
     <string name="today_to_upcoming">Ganzer Kalender in Demnächst</string>
+    <string name="today_empty_title">Alles sortiert. Heute ist nichts offen.</string>
+    <string name="today_plan_meal">Essen planen</string>
     <string name="today_done_week">Diese Woche erledigt: %1$d</string>
     <string name="today_tile_overdue">%1$d überfällig</string>
     <string name="today_tile_open">offen</string>

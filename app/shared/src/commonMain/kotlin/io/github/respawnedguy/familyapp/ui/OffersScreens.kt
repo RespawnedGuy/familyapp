@@ -38,8 +38,6 @@ import io.github.respawnedguy.familyapp.domain.recipe.MealPlan
 import io.github.respawnedguy.familyapp.domain.recipe.PlannedMeal
 import io.github.respawnedguy.familyapp.domain.recipe.RecipeViews
 import io.github.respawnedguy.familyapp.presentation.AppModel
-import io.github.respawnedguy.familyapp.presentation.MarketActions
-import io.github.respawnedguy.familyapp.presentation.FamilySection
 import io.github.respawnedguy.familyapp.presentation.PlanSheet
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.common_cancel
@@ -49,7 +47,6 @@ import io.github.respawnedguy.familyapp.resources.kitchen_servings_more
 import io.github.respawnedguy.familyapp.resources.kitchen_servings_value
 import io.github.respawnedguy.familyapp.resources.offers_add_to_list
 import io.github.respawnedguy.familyapp.resources.offers_ingredients_title
-import io.github.respawnedguy.familyapp.resources.offers_meals_title
 import io.github.respawnedguy.familyapp.resources.offers_no_place
 import io.github.respawnedguy.familyapp.resources.offers_not_matching
 import io.github.respawnedguy.familyapp.resources.offers_not_matching_label
@@ -65,7 +62,6 @@ import io.github.respawnedguy.familyapp.resources.offers_plan_when
 import io.github.respawnedguy.familyapp.resources.offers_set_place
 import io.github.respawnedguy.familyapp.resources.offers_suggested_empty
 import io.github.respawnedguy.familyapp.resources.offers_suggested_title
-import io.github.respawnedguy.familyapp.resources.today_meals_more
 import io.github.respawnedguy.familyapp.resources.offers_today_meal
 import io.github.respawnedguy.familyapp.resources.offers_upcoming_title
 import org.jetbrains.compose.resources.stringResource
@@ -76,49 +72,6 @@ import org.jetbrains.compose.resources.stringResource
  * "Wann? / Für wie viele?" and Einstellungen › Einkauf. Texts come from the model (reasons, market
  * lines) or from strings.xml; nothing here decides anything.
  */
-
-/**
- * Under Heute: today's planned dishes and one line to the suggestions above the shopping list.
- * Shown only when there is something to show; it never notifies (premise of 26.11.2026).
- */
-@Composable
-internal fun TodayMealsCard(data: FamilyData, model: AppModel) {
-    val c = LocalFamilyColors.current
-    // Offers change the count, so they are read here and the card recomposes when they arrive.
-    val cache by model.offers.cache.collectAsState()
-    val planned = MealPlan.today(data.meals, model.today())
-    val suggestions = model.offers.suggestions.recipes(data, cache).size
-    // "8 Dinge auf der Liste · 3 bei Lidl": one tap to the list in the shop (Klickwege Küche).
-    val offers = cache.offers(data.place?.markets.orEmpty())
-    val list = MarketActions.summary(model.kitchen.shopping.markets.board(data, offers, at = null))
-    // The week strip needs recipes to plan from (Klickwege Küche K4).
-    val week = data.recipes.any { !it.deleted }
-    val nothing = planned.isEmpty() && suggestions == 0
-    if (nothing && list == null && !week) return
-    Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            stringResource(Res.string.offers_meals_title), Modifier.semantics { heading() },
-            fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.text,
-        )
-        planned.forEach { meal -> TodayMealRow(meal, data, model) }
-        if (week) WeekStrip(data, model)
-        list?.let {
-            TextButton(
-                onClick = { model.openSection(FamilySection.SHOPPING) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text(it) }
-        }
-        if (suggestions > 0) {
-            TextButton(
-                onClick = { model.openSection(FamilySection.SHOPPING) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text(stringResource(Res.string.today_meals_more, suggestions)) }
-        }
-    }
-}
 
 /**
  * "Vorgeschlagene Rezepte" on top of Familie › Einkauf: up to five recipe cards with their reasons,
@@ -161,7 +114,7 @@ internal fun MealsCard(data: FamilyData, model: AppModel) {
 }
 
 @Composable
-private fun TodayMealRow(meal: PlannedMeal, data: FamilyData, model: AppModel) {
+internal fun TodayMealRow(meal: PlannedMeal, data: FamilyData, model: AppModel) {
     val c = LocalFamilyColors.current
     val title = data.recipes.firstOrNull { it.id == meal.recipeId }?.title ?: return
     Text(

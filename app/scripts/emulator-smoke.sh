@@ -101,7 +101,8 @@ else
   fail "Onboarding-Feld fehlt"
 fi
 hide_update_banner
-wait_text "Alles sortiert.*" 15 && pass "leerer Eingang zeigt \"Alles sortiert\"" || fail "leerer Eingang nicht sichtbar"
+# Nils, 04.12.2026: empty sections are hidden; a day with nothing open is one calm line.
+wait_text "Alles sortiert.*" 15 && pass "leeres Heute zeigt \"Alles sortiert\"" || fail "Leerzustand von Heute nicht sichtbar"
 tap_text "Erfassen" 10 && pass "Erfassen geöffnet" || fail "Erfassen-Knopf fehlt"
 tap_text "Tippen" 15 && pass "Wechsel zu Tippen im Erfassen-Blatt" || fail "\"Tippen\" im Erfassen-Blatt fehlt"
 # The Android 8 keyboard autocorrects "bis" to "bus" after the space; the title check allows that.
@@ -121,7 +122,15 @@ wait_text "Hausschuhe b.s Donnerstag.*" 10 && pass "Eintrag liegt im Eingang" ||
 seek_text ".*bis (Morgen|Do [0-9]{2}\.[0-9]{2}\.).*" 5 && pass "Regel hat das Datum vorgeschlagen" || fail "Datumsvorschlag fehlt"
 adb exec-out screencap -p > "$OUT/screen-inbox-api$API.png" || true
 seek_text "Mach ich" 10 && tap_text "Mach ich" 5 && pass "Karte mit einem Tap bestätigt" || fail "\"Mach ich\" fehlt"
-seek_text "Alles sortiert.*" 10 && pass "Eingang danach leer" || fail "Eingang nicht leer"
+# The empty inbox is not shown at all, heading included; the entry now stands under "Zu tun für dich".
+inbox_gone() {
+  for _ in 1 2 3 4 5; do
+    if dump && ! python3 "$HERE/ui-tap.py" "$OUT/ui.xml" "Eingang|Mach ich" "$PKG" >/dev/null; then return 0; fi
+    sleep 2
+  done
+  return 1
+}
+inbox_gone && pass "leerer Eingang ausgeblendet" || fail "Eingang nach dem Bestätigen noch sichtbar"
 # Quality plan P1-1: a confirmed deadline plans a reminder alarm (after a 2 s debounce).
 sleep 4
 adb shell dumpsys alarm | grep -q "$PKG" && pass "Erinnerung für die Frist geplant" || fail "kein Erinnerungs-Wecker geplant"
