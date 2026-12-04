@@ -1,6 +1,6 @@
 # Optik-Richtungen: weg vom generischen Look
 
-- Status: **Gewählt: A, organisch** (Nils, 28.11.2026: „A ist besser, aber sehr kantig, mach es organischer“). Dazu entschieden: keine Wischgesten, nur Knöpfe; „Irrelevant“ heißt „Löschen“.
+- Status: **Gewählt: A, organisch** (Nils, 28.11.2026: „A ist besser, aber sehr kantig, mach es organischer“). Im Code umgesetzt am 04.12.2026 (Theme.kt, Rubik, Personen-Kacheln auf Heute). Dazu entschieden: keine Wischgesten, nur Knöpfe; „Irrelevant“ heißt „Löschen“.
 - Datum: 2026-11-28
 - Ansicht mit Mockups: [optik-richtungen.html](optik-richtungen.html) (im Browser öffnen), Bilder: [ist.png](ist.png), [dir-a.png](dir-a.png), [dir-b.png](dir-b.png), [dir-c.png](dir-c.png), gewählt: [dir-a-organisch.png](dir-a-organisch.png)
 - Grundlage: [optik-haptik-klickwege.md](../optik-haptik-klickwege.md), `app/shared/.../ui/Theme.kt`, [Penpot-Tokens](../penpot/familyapp-tokens.json)

@@ -49,6 +49,7 @@ import io.github.respawnedguy.familyapp.domain.CalendarDay
 import io.github.respawnedguy.familyapp.domain.CalendarFormat
 import io.github.respawnedguy.familyapp.domain.DateFormat
 import io.github.respawnedguy.familyapp.domain.FamilyData
+import io.github.respawnedguy.familyapp.domain.PersonTiles
 import io.github.respawnedguy.familyapp.domain.Reminder
 import io.github.respawnedguy.familyapp.domain.ReminderKind
 import io.github.respawnedguy.familyapp.domain.ReminderPlanner
@@ -94,7 +95,9 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
     // Held here, not in a row: the dialog stays open when a new date takes the entry off the list.
     var opened by remember { mutableStateOf<String?>(null) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
-        item(key = 1) { TodayLine(today) }
+        // Weekday, date and week stand in the top bar; here the family at one glance (A organisch).
+        val tiles = PersonTiles.of(data, today)
+        if (tiles.isNotEmpty()) item(key = 1) { PersonTilesRow(tiles) { model.people.openPortfolio(it) } }
         item(key = 2) { SectionHeader(stringResource(Res.string.today_everyone), overview.everyone.size) }
         if (overview.everyone.isEmpty()) item(key = 3) { EmptyNote(stringResource(Res.string.today_everyone_empty)) }
         items(overview.everyone, key = { "t-${it.id}" }) { item ->
@@ -139,17 +142,6 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
     OpenedDialog(opened, data, model, photos) { opened = null }
 }
 
-/** Weekday, date and calendar week always on top (design principle 5, recognition over recall). */
-@Composable
-private fun TodayLine(today: LocalDate) {
-    val c = LocalFamilyColors.current
-    Text(
-        CalendarFormat.todayLine(today),
-        Modifier.fillMaxWidth().padding(top = 16.dp).semantics { heading() },
-        color = c.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.Medium,
-    )
-}
-
 @Composable
 private fun DoneThisWeek(data: FamilyData, model: AppModel) {
     val c = LocalFamilyColors.current
@@ -172,7 +164,7 @@ private fun UrgentRow(r: Reminder, data: FamilyData, planner: ReminderPlanner, m
     Row(
         Modifier.fillMaxWidth().padding(vertical = 3.dp).heightIn(min = 48.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(if (r.kind == ReminderKind.DUE_TODAY) c.card else c.overdue.copy(alpha = OVERDUE_TINT))
+            .background(if (r.kind == ReminderKind.DUE_TODAY) c.card else c.overdueSoft)
             .clickable(onClickLabel = stringResource(Res.string.cal_open), role = Role.Button, onClick = onOpen)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -202,4 +194,3 @@ internal fun DayHeading(date: LocalDate, today: LocalDate) {
     }
 }
 
-private const val OVERDUE_TINT = 0.12f

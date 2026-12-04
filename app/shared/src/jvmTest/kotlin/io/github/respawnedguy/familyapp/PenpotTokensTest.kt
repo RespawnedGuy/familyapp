@@ -33,12 +33,13 @@ class PenpotTokensTest {
 
     private fun assertSetMatches(set: String, c: FamilyColors) {
         val expected = linkedMapOf(
-            "background" to c.background, "card" to c.card, "text" to c.text,
-            "textSecondary" to c.textSecondary, "textTertiary" to c.textTertiary,
+            "background" to c.background, "card" to c.card, "surface" to c.surface, "chip" to c.chip,
+            "text" to c.text, "textSecondary" to c.textSecondary, "textTertiary" to c.textTertiary,
             "accent" to c.accent, "onAccent" to c.onAccent, "overdue" to c.overdue,
-            "dueSoon" to c.dueSoon, "outline" to c.outline,
+            "overdueSoft" to c.overdueSoft, "dueSoon" to c.dueSoon, "outline" to c.outline,
         ).mapValues { hex(it.value) } +
-            c.persons.mapIndexed { i, color -> "person.${i + 1}" to hex(color) }
+            c.persons.mapIndexed { i, color -> "person.${i + 1}" to hex(color) } +
+            c.lanes.mapIndexed { i, color -> "lane.${i + 1}" to hex(color) }
 
         val colors = tokens.getValue(set).jsonObject.getValue("color").jsonObject
         val actual = buildMap {

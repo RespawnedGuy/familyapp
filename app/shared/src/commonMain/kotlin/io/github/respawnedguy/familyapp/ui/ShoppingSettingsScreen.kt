@@ -1,6 +1,7 @@
 package io.github.respawnedguy.familyapp.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -117,17 +118,28 @@ private fun KauflandStore(storeName: String?, model: AppModel) {
     val c = LocalFamilyColors.current
     var other by remember { mutableStateOf("") }
     storeName?.let { Text(stringResource(Res.string.offers_kaufland_store, it), fontSize = 14.sp, color = c.text) }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val field: @Composable (Modifier) -> Unit = { m ->
         OutlinedTextField(
             value = other, onValueChange = { v -> other = v.filter(Char::isDigit).take(POSTCODE_LENGTH) },
             label = { Text(stringResource(Res.string.offers_kaufland_other)) },
-            singleLine = true, modifier = Modifier.weight(1f),
+            singleLine = true, modifier = m,
         )
+    }
+    val find: @Composable () -> Unit = {
         TextButton(
             onClick = { model.offers.place.findKauflandStore(other); other = "" },
             enabled = other.length == POSTCODE_LENGTH,
         ) {
             Text(stringResource(Res.string.offers_kaufland_find))
+        }
+    }
+    // At large font sizes the button would squeeze the field to a sliver: stack them (P1-4).
+    if (largeFont()) {
+        Column { field(Modifier.fillMaxWidth()); find() }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            field(Modifier.weight(1f))
+            find()
         }
     }
 }
