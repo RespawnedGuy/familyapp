@@ -1,47 +1,86 @@
 # Public date corpus (quality plan P1-5). Made-up but typical family texts, no real data.
-# Columns: today;text;expected  expected = ISO date, empty = no date, ? = must not suggest one date (ambiguous)
-# Real transcripts belong in corpus/dates-private.csv (same format, never committed).
-2026-11-26;Elternabend am Dienstag um 19 Uhr;2026-12-01
-2026-11-26;Zahnarzt Mia am 3.12. um 15.30 Uhr;2026-12-03
-2026-11-26;Ausflug Freitag Brotdose und Regenjacke mitgeben;2026-11-27
-2026-11-26;Bis morgen Geld für den Fotografen mitgeben;2026-11-27
-2026-11-26;Laternenumzug am 11. November;2027-11-11
-2026-11-26;Rechnung Stadtwerke bezahlen bis 15.12.2026;2026-12-15
-2026-11-26;Müll rausstellen;
-2026-11-26;Kita geschlossen vom 23.12. bis 2.1.;?
-2026-11-26;Arzttermin nächste Woche ausmachen;
-2026-11-26;Geburtstag Oma 8. Januar Geschenk besorgen;2027-01-08
-2026-11-26;in zwei Wochen Reifen wechseln;2026-12-10
-2026-11-26;Turnbeutel übermorgen;2026-11-28
-2026-11-26;Elternbrief: Wandertag am Mittwoch, den 2.12.;2026-12-02
-2026-11-26;Kapitel 4.1. lesen;
-2026-11-26;Aufgabe 2.3. bis Freitag;2026-11-27
-2026-11-26;Seite 12. bis 14. üben;
-2026-11-26;Schwimmkurs ab 12. Jan. jeden Montag;?
-2026-11-26;Impfung Leo heute Nachmittag;2026-11-26
-2026-11-26;Steuererklärung bis 31.07.2027;2027-07-31
-2026-11-26;Fahrradschloss kaufen;
-2026-11-26;Hort Anmeldung bis Ende Januar;
-2026-11-26;Elterngespräch am 4. Dezember um 16 Uhr;2026-12-04
-2026-11-26;Kinderarzt U9 in 3 Wochen;2026-12-17
-2026-11-26;Termin beim Friseur Samstag 10 Uhr;2026-11-28
-2026-11-26;Musikschule Gebühr 45.50 € überweisen;
-2026-11-26;Klassenfahrt 15.-19.6.;?
-2026-11-26;Zeugnisse am 29.1.;2027-01-29
-2026-11-26;Sportfest am Do;
-2026-11-26;Mia hat am Montag frei, Leo am Dienstag;?
-2026-11-26;Bescheinigung für die Krankenkasse bis 10.12. einreichen;2026-12-10
-2026-11-26;Weihnachtsfeier im Kindergarten am 18.12. ab 15 Uhr;2026-12-18
-2026-11-26;um 7.45 Uhr Bus;
-2026-11-26;Brille abholen in einer Woche;2026-12-03
-2026-11-26;Elternabend war gestern;
-2026-11-26;Nr. 3.4. im Arbeitsheft;
-2026-12-28;Schule fängt am 7.1. wieder an;2027-01-07
-2026-12-28;Silvester Raclette vorbereiten bis Donnerstag;2026-12-31
-2027-02-27;Fasching am 1. März Kostüm;2027-03-01
-2027-07-09;Fotos vom 29.2. sortieren;
-2026-11-26;Rechnung vom 12.11., zahlbar bis 10.12.;2026-12-10
-2026-11-26;Brief vom 20.11.2026 beantworten;
-2026-11-26;Ferien von 23.12. bis 2.1.;?
-2026-11-26;Lesen bis Seite 4.;
-2026-11-26;Elternbrief vom 24. November: Bastelnachmittag am Freitag;2026-11-27
+# Columns: today;text;expected;kind;time
+#   expected = ISO date, empty = no date, ? = must not suggest one date (ambiguous)
+#   kind     = Termin or Aufgabe (a task, with the date as deadline); empty = not checked
+#   time     = HH:MM the entry starts at, empty = no time (all-day appointment or task)
+# Real transcripts belong in corpus/dates-private.csv (same format, never committed;
+# the last two columns may be left out there).
+2026-11-26;Elternabend am Dienstag um 19 Uhr;2026-12-01;Termin;19:00
+2026-11-26;Zahnarzt Mia am 3.12. um 15.30 Uhr;2026-12-03;Termin;15:30
+2026-11-26;Ausflug Freitag Brotdose und Regenjacke mitgeben;2026-11-27;Aufgabe;
+2026-11-26;Bis morgen Geld für den Fotografen mitgeben;2026-11-27;Aufgabe;
+2026-11-26;Laternenumzug am 11. November;2027-11-11;Termin;
+2026-11-26;Rechnung Stadtwerke bezahlen bis 15.12.2026;2026-12-15;Aufgabe;
+2026-11-26;Müll rausstellen;;Aufgabe;
+2026-11-26;Kita geschlossen vom 23.12. bis 2.1.;?;Aufgabe;
+2026-11-26;Arzttermin nächste Woche ausmachen;;Aufgabe;
+2026-11-26;Geburtstag Oma 8. Januar Geschenk besorgen;2027-01-08;Aufgabe;
+2026-11-26;in zwei Wochen Reifen wechseln;2026-12-10;Aufgabe;
+2026-11-26;Turnbeutel übermorgen;2026-11-28;Aufgabe;
+2026-11-26;Elternbrief: Wandertag am Mittwoch, den 2.12.;2026-12-02;Termin;
+2026-11-26;Kapitel 4.1. lesen;;Aufgabe;
+2026-11-26;Aufgabe 2.3. bis Freitag;2026-11-27;Aufgabe;
+2026-11-26;Seite 12. bis 14. üben;;Aufgabe;
+2026-11-26;Schwimmkurs ab 12. Jan. jeden Montag;?;Aufgabe;
+2026-11-26;Impfung Leo heute Nachmittag;2026-11-26;Aufgabe;
+2026-11-26;Steuererklärung bis 31.07.2027;2027-07-31;Aufgabe;
+2026-11-26;Fahrradschloss kaufen;;Aufgabe;
+2026-11-26;Hort Anmeldung bis Ende Januar;;Aufgabe;
+2026-11-26;Elterngespräch am 4. Dezember um 16 Uhr;2026-12-04;Termin;16:00
+2026-11-26;Kinderarzt U9 in 3 Wochen;2026-12-17;Aufgabe;
+2026-11-26;Termin beim Friseur Samstag 10 Uhr;2026-11-28;Termin;10:00
+2026-11-26;Musikschule Gebühr 45.50 € überweisen;;Aufgabe;
+2026-11-26;Klassenfahrt 15.-19.6.;?;Aufgabe;
+2026-11-26;Zeugnisse am 29.1.;2027-01-29;Termin;
+2026-11-26;Sportfest am Do;2026-12-03;Termin;
+2026-11-26;Mia hat am Montag frei, Leo am Dienstag;?;Termin;
+2026-11-26;Bescheinigung für die Krankenkasse bis 10.12. einreichen;2026-12-10;Aufgabe;
+2026-11-26;Weihnachtsfeier im Kindergarten am 18.12. ab 15 Uhr;2026-12-18;Termin;15:00
+2026-11-26;um 7.45 Uhr Bus;;Termin;07:45
+2026-11-26;Brille abholen in einer Woche;2026-12-03;Aufgabe;
+2026-11-26;Elternabend war gestern;;Aufgabe;
+2026-11-26;Nr. 3.4. im Arbeitsheft;;Aufgabe;
+2026-12-28;Schule fängt am 7.1. wieder an;2027-01-07;Termin;
+2026-12-28;Silvester Raclette vorbereiten bis Donnerstag;2026-12-31;Aufgabe;
+2027-02-27;Fasching am 1. März Kostüm;2027-03-01;Termin;
+2027-07-09;Fotos vom 29.2. sortieren;;Aufgabe;
+2026-11-26;Rechnung vom 12.11., zahlbar bis 10.12.;2026-12-10;Aufgabe;
+2026-11-26;Brief vom 20.11.2026 beantworten;;Aufgabe;
+2026-11-26;Ferien von 23.12. bis 2.1.;?;Aufgabe;
+2026-11-26;Lesen bis Seite 4.;;Aufgabe;
+2026-11-26;Elternbrief vom 24. November: Bastelnachmittag am Freitag;2026-11-27;Termin;
+# 04.12.2026: appointments without a time ("Weihnachtsmarkt am 12.12."), more spoken forms
+2026-12-04;Weihnachtsmarkt am 12.12.;2026-12-12;Termin;
+2026-12-04;Weihnachtsmarkt am 12.12;2026-12-12;Termin;
+2026-12-04;Weihnachtsmarkt am 12.12.2026;2026-12-12;Termin;
+2026-12-04;Weihnachtsmarkt am 12. Dezember;2026-12-12;Termin;
+2026-12-04;Weihnachtsmarkt am 12.12. um 17 Uhr mit Lisa und Ben;2026-12-12;Termin;17:00
+2026-12-04;Weihnachtsmarkt am Samstag;2026-12-05;Termin;
+2026-12-04;Krippenspiel am Sonntag, den 20.12.;2026-12-20;Termin;
+2026-12-04;Krippenspiel Sonntag 20.12. 16 Uhr;2026-12-20;Termin;16:00
+2026-12-04;Krippenspiel am Sonntag, den 21.12.;?;Termin;
+2026-12-04;Adventsbasar Schule am Sa. 12.12.;2026-12-12;Termin;
+2026-12-04;Theater-AG Aufführung am Mi;2026-12-09;Termin;
+2026-12-04;Zahnarzt anrufen am Montag;2026-12-07;Aufgabe;
+2026-12-04;Wichteln am 18.12., Geschenk besorgen;2026-12-18;Aufgabe;
+2026-12-04;Anmeldung Ferienbetreuung bis 15.1.;2027-01-15;Aufgabe;
+2026-12-04;Rückmeldezettel bis Freitag, den 11.12. abgeben;2026-12-11;Aufgabe;
+2026-12-04;Formular bis Mittwoch 12 Uhr zurückgeben;2026-12-09;Aufgabe;
+2026-12-04;Abgabe Referat am 14.12.;2026-12-14;Aufgabe;
+2026-12-04;Elternsprechtag am 10.12. von 14 bis 18 Uhr;2026-12-10;Termin;14:00
+2026-12-04;Chorprobe am Dienstag 16:30–17:30;2026-12-08;Termin;16:30
+2026-12-04;Laternenbasteln am Donnerstag um 15.30;2026-12-10;Termin;15:30
+2026-12-04;Kinoabend Freitag 8 Uhr abends;2026-12-11;Termin;20:00
+2026-12-04;Ballettaufführung am übernächsten Freitag;2026-12-18;Termin;
+2026-12-04;Ballettschuhe kaufen übernächsten Freitag;2026-12-18;Aufgabe;
+2026-12-04;Elternabend am Freitag nächste Woche;2026-12-11;Termin;
+2026-12-07;Elternabend am Freitag nächster Woche;2026-12-18;Termin;
+2026-12-07;Elternabend nächste Woche Mittwoch um 19 Uhr;2026-12-16;Termin;19:00
+2026-12-04;Am Montag morgen Turnbeutel mitgeben;2026-12-07;Aufgabe;
+2026-12-04;Kita am 24.12. geschlossen;2026-12-24;Termin;
+2026-12-04;Kita schließt am 8.10 um 12 Uhr;2027-10-08;Termin;12:00
+2026-12-04;Abholung bis 8.10;;Aufgabe;
+2026-12-04;Schlittschuhlaufen am 9.1.2027;2027-01-09;Termin;
+2026-12-04;Neujahrsempfang am 31.12. ab 18 Uhr;2026-12-31;Termin;18:00
+2026-12-04;Kosten 12.12 Euro überweisen;;Aufgabe;
+2026-12-04;Weihnachtsmarkt Aufbau Schulhof 13 bis 15 Uhr am 11.12.;2026-12-11;Termin;13:00

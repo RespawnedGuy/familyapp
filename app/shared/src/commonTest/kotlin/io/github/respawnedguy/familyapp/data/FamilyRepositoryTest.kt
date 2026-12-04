@@ -83,6 +83,17 @@ class FamilyRepositoryTest {
     }
 
     @Test
+    fun captureWithAmAndADateSuggestsAnAllDayAppointment() = runTest {
+        val r = family()
+        val item = r.capture("Weihnachtsmarkt am 12.12.", Source.VOICE)
+        assertEquals(ItemKind.EVENT, item.kind)
+        assertNull(item.time, "all-day")
+        assertNotNull(item.due)
+        assertEquals(ItemStatus.INBOX, item.status)
+        assertEquals(ItemKind.TASK, r.capture("Hausschuhe kaufen bis 12.12.", Source.TEXT).kind)
+    }
+
+    @Test
     fun timeChipSwitchesBetweenAppointmentAndTask() = runTest {
         val r = family()
         val id = r.capture("Elternabend", Source.TEXT).id
