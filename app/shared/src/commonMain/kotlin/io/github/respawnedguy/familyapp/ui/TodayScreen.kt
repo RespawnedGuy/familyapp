@@ -100,6 +100,15 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
         items(overview.everyone, key = { "t-${it.id}" }) { item ->
             CalendarRow(item, data, own = data.selfId in item.people) { opened = item.id }
         }
+        // New captures right below today's appointments: deciding them is the one step a fresh
+        // entry needs, so it must not hide under the meals and the to-do list.
+        item(key = 8) { SectionHeader(stringResource(Res.string.today_inbox), inbox.size) }
+        if (inbox.isEmpty()) {
+            item(key = 9) { EmptyNote(stringResource(Res.string.today_inbox_empty)) }
+        }
+        items(inbox, key = { it.id }) { item ->
+            Box(if (reducedMotion) Modifier else Modifier.animateItem()) { InboxCard(item, data, model, photos) }
+        }
         if (Views.showLocalOnlyHint(data, paired)) item(key = 4) { LocalOnlyCard(model) }
         // Today's dish waits here at app start, never as a notification (Nils, 26.11.2026).
         item(key = 5) { TodayMealsCard(data, model) }
@@ -110,13 +119,6 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
             Box(if (reducedMotion) Modifier else Modifier.animateItem()) {
                 TaskRow(item, data, model, photos, showAssignee = false, takeOver = false)
             }
-        }
-        item(key = 8) { SectionHeader(stringResource(Res.string.today_inbox), inbox.size) }
-        if (inbox.isEmpty()) {
-            item(key = 9) { EmptyNote(stringResource(Res.string.today_inbox_empty)) }
-        }
-        items(inbox, key = { it.id }) { item ->
-            Box(if (reducedMotion) Modifier else Modifier.animateItem()) { InboxCard(item, data, model, photos) }
         }
         item(key = 10) { SectionHeader(stringResource(Res.string.today_next)) }
         if (overview.nextDays.isEmpty()) item(key = 11) { EmptyNote(stringResource(Res.string.today_next_empty)) }

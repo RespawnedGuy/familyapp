@@ -36,6 +36,18 @@ tap_text() { # <regex> <seconds>
   adb shell input tap $xy
 }
 
+# Heute is a scrolling list: on small screens part of a card can sit below the fold.
+# Looks for the text and scrolls the list up a little at a time until it appears.
+seek_text() { # <regex> <seconds>
+  local size w h
+  size="$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1)"; w="${size%x*}"; h="${size#*x}"
+  for _ in 1 2 3; do
+    dump && python3 "$HERE/ui-tap.py" "$OUT/ui.xml" "$1" "$PKG" >/dev/null && return 0
+    adb shell input swipe $((w / 2)) $((h * 3 / 5)) $((w / 2)) $((h * 2 / 5)) 400; sleep 1
+  done
+  wait_text "$1" "$2"
+}
+
 # A pull-request build can have a lower versionCode than the newest public release; the app then
 # shows its update banner over the top of the screen. Hide it so the checks see the app itself.
 hide_update_banner() {
@@ -106,10 +118,10 @@ done
 adb shell input keyevent 66; sleep 2
 if dump && python3 "$HERE/ui-tap.py" "$OUT/ui.xml" "Speichern" "$PKG" >/dev/null; then tap_text "Speichern" 5; fi
 wait_text "Hausschuhe b.s Donnerstag.*" 10 && pass "Eintrag liegt im Eingang" || fail "Eintrag nicht im Eingang"
-wait_text ".*bis (Morgen|Do [0-9]{2}\.[0-9]{2}\.).*" 5 && pass "Regel hat das Datum vorgeschlagen" || fail "Datumsvorschlag fehlt"
+seek_text ".*bis (Morgen|Do [0-9]{2}\.[0-9]{2}\.).*" 5 && pass "Regel hat das Datum vorgeschlagen" || fail "Datumsvorschlag fehlt"
 adb exec-out screencap -p > "$OUT/screen-inbox-api$API.png" || true
-tap_text "Mach ich" 10 && pass "Karte mit einem Tap bestätigt" || fail "\"Mach ich\" fehlt"
-wait_text "Alles sortiert.*" 10 && pass "Eingang danach leer" || fail "Eingang nicht leer"
+seek_text "Mach ich" 10 && tap_text "Mach ich" 5 && pass "Karte mit einem Tap bestätigt" || fail "\"Mach ich\" fehlt"
+seek_text "Alles sortiert.*" 10 && pass "Eingang danach leer" || fail "Eingang nicht leer"
 # Quality plan P1-1: a confirmed deadline plans a reminder alarm (after a 2 s debounce).
 sleep 4
 adb shell dumpsys alarm | grep -q "$PKG" && pass "Erinnerung für die Frist geplant" || fail "kein Erinnerungs-Wecker geplant"
