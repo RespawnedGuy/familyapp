@@ -10,7 +10,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -21,10 +20,12 @@ import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.test.onNodeWithText
+import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.ItemStatus
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.FamilySection
 import io.github.respawnedguy.familyapp.presentation.Tab
+import io.github.respawnedguy.familyapp.preview.PreviewData
 import io.github.respawnedguy.familyapp.preview.rememberPreviewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,10 +39,10 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class AccessibilityTest {
 
-    private fun ComposeUiTest.showApp(): AppModel {
+    private fun ComposeUiTest.showApp(data: FamilyData = PreviewData.family()): AppModel {
         lateinit var model: AppModel
         setContent {
-            model = rememberPreviewModel()
+            model = rememberPreviewModel(data)
             App(versionName = "test", model = model, photos = null, reducedMotion = true)
         }
         waitForIdle()
@@ -187,12 +188,32 @@ class AccessibilityTest {
         assertTrue(smallTouchTargets().isEmpty(), "dialog buttons are large enough: ${smallTouchTargets()}")
     }
 
+    /** Nils, 04.12.2026: an empty section is not shown at all, heading included. */
+    @Test
+    fun todayShowsOnlySectionsWithContent() = tallPhone {
+        showApp()
+        onAllNodes(hasText("Eingang")).assertCountEquals(1)
+        onAllNodes(hasText("Heute bei allen")).assertCountEquals(1)
+        onAllNodes(hasText("Alles sortiert", substring = true)).assertCountEquals(0)
+    }
+
+    /** A family with nothing open sees one calm line instead of empty headings. */
+    @Test
+    fun emptyTodayIsOneCalmLine() = tallPhone {
+        showApp(PreviewData.justCreated())
+        onNodeWithText("Alles sortiert. Heute ist nichts offen.").assertExists()
+        listOf("Eingang", "Heute bei allen", "Zu tun für dich", "Nächste 7 Tage", "Essen diese Woche").forEach {
+            onAllNodes(hasText(it)).assertCountEquals(0)
+        }
+    }
+
     /** Klickwege Küche K4, acceptance criterion 2: a suggested dish is planned with two taps from Heute. */
     @Test
     fun suggestedDishIsPlannedWithTwoTapsFromToday() = tallPhone {
         val model = showApp()
         val before = runOnIdle { model.repo.current.meals.count { !it.deleted } }
-        onAllNodes(hasContentDescription("frei, Essen planen", substring = true)).onFirst().performClick()
+        // The sample week has nothing planned, so Heute offers one "Essen planen" instead of seven empty cells.
+        onNode(hasText("Essen planen") and hasClickAction()).performClick()
         waitForIdle()
         val day = runOnIdle { model.offers.week.sheet.value?.day }
         val dish = runOnIdle { model.offers.week.options().suggested.first().recipe.title }

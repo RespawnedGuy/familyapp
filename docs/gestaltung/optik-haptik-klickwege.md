@@ -98,7 +98,7 @@ Verhalten:
 
 - **Rückgängig statt Nachfrage.** Kein Bestätigungsdialog, jede Aktion zeigt 6 s lang eine Rückmeldung mit „Rückgängig“ (Raskin 2000, „The Humane Interface“: Rückgängig schlägt Warndialoge, weil Warnungen weggeklickt werden; aus dem Gedächtnis, vor Zitat prüfen).
 - **„Künftig immer so?“ ist nie ein Dialog**, sondern ein Angebot in der Rückmeldung. Wer es ignoriert, hat nichts falsch gemacht. Das hält Regelpflege aus dem Pflichtteil (Konzept: „kein Pflicht-Editor“).
-- **Abschluss erlebbar:** Ist der Eingang leer, steht dort „Alles sortiert. Darüber musst du gerade nicht nachdenken.“ Das zielt auf offene Schleifen, die sonst im Kopf bleiben (Masicampo & Baumeister 2011, im Konzept schon genannt).
+- **Abschluss erlebbar:** Ist auf Heute gar nichts offen, steht dort nur „Alles sortiert. Heute ist nichts offen.“ Das zielt auf offene Schleifen, die sonst im Kopf bleiben (Masicampo & Baumeister 2011, im Konzept schon genannt). Einzelne leere Abschnitte (Eingang, Termine, Zu tun, Essen, Personen-Kacheln ohne Offenes) verschwinden ganz, samt Überschrift (Nils, 04.12.2026).
 - **Drei Chips als Obergrenze:** Das Arbeitsgedächtnis hält etwa vier Einheiten gleichzeitig (Cowan 2001, Behavioral and Brain Sciences 24; aus dem Gedächtnis, vor Zitat prüfen). Titel plus drei Angaben passen hinein.
 
 ## Heute, Familie, Demnächst, Suchen
