@@ -68,6 +68,7 @@ import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.plus
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.inbox_to_shopping
+import io.github.respawnedguy.familyapp.resources.item_is_recipe
 import io.github.respawnedguy.familyapp.resources.task_mark_done
 import org.jetbrains.compose.resources.stringResource
 
@@ -138,6 +139,12 @@ fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader
             if (toList.canMove(item)) {
                 TextButton(onClick = { toList.move(item) }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(Res.string.inbox_to_shopping))
+                }
+            }
+            // A recipe page that came in as a task (e.g. shared before pages were recognised): one tap.
+            if (model.taskLinks.looksLikeRecipe(item)) {
+                TextButton(onClick = { model.taskLinks.toRecipe(item) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(Res.string.item_is_recipe))
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {

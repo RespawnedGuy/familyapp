@@ -113,6 +113,12 @@ class AppModel(
         people.close()
     }
 
+    /** A task becomes a recipe, or gets linked to contacts ("Ist ein Rezept", "Kontakt verknüpfen"). */
+    val taskLinks = TaskLinks(repo, kitchen.recipes, { message, undo -> show(message, undo) }) { id ->
+        openSection(FamilySection.RECIPES)
+        kitchen.openRecipe(id)
+    }
+
     /** Note, place, photos, voice recordings and links of tasks, added later in the details. */
     val extras = ItemExtrasModel(repo, platform, platform, platform::elapsedMs) { message, undo -> show(message, undo) }
 
@@ -424,7 +430,7 @@ class AppModel(
             text.isNullOrBlank() && photoPath == null -> rejected?.let { show("Bild nicht übernommen. ${it.reason}") }
             // A recipe (caption with ingredients and steps, or an Instagram post link) goes to the
             // kitchen library as a suggestion instead of the inbox; undo is on the feedback bar.
-            text != null && isSharedRecipe(text, photoPath, rejected) -> kitchen.recipes.importShared(text)
+            text != null && isSharedRecipe(text, photoPath, rejected) -> importSharedRecipe(text)
             else -> {
                 val message = rejected?.let { "Gespeichert ohne Bild. ${it.reason}" } ?: SAVED
                 save(text.orEmpty(), Source.SHARE, photoPath, message)
@@ -441,6 +447,22 @@ class AppModel(
         openSection(FamilySection.CONTACTS)
         if (vcard == null) show("Kontakt nicht übernommen: Die Datei ließ sich nicht lesen oder ist größer als 1 MB.")
         else people.contacts.importVCard(vcard)
+    }
+
+    /**
+     * The rules took the share for a recipe; the feedback bar offers "Ist eine Aufgabe" for when they
+     * were wrong (HITL), which takes the recipe back and files the text in the inbox instead.
+     */
+    private fun importSharedRecipe(text: String) {
+        val shared = kitchen.recipes.importShared(text)
+        val shown = _feedback.value ?: return
+        if (shown.undo !== shared.undo) return
+        _feedback.value = shown.copy(
+            action = FeedbackAction(IS_A_TASK) {
+                repo.undo(shared.undo)
+                save(text, Source.SHARE)
+            },
+        )
     }
 
     /** Only plain text can be a recipe; a shared image always stays a capture with its photo. */

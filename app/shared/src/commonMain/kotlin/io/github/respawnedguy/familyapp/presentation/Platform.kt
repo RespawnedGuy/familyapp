@@ -110,6 +110,12 @@ interface RecipeSources {
     /** Shrinks and stores recipe pictures (cover, video frame, TE-13). Null: recipes stay without picture. */
     val recipePhotos: RecipePhotos? get() = null
 
+    /**
+     * Plain requests to shared recipe pages and their robots.txt (schema.org/Recipe, TE-14); same honest
+     * client as the offers. Null: recipe pages keep link and title, the person pastes the text.
+     */
+    val recipePages: MarketHttp? get() = null
+
     /** Cloud AI for recipe texts with this API key (provider from the key). Null where the platform has none. */
     fun recipeAi(apiKey: String): RecipeAi? = null
 }

@@ -36,6 +36,7 @@ import io.github.respawnedguy.familyapp.domain.contacts.Contact
 import io.github.respawnedguy.familyapp.domain.contacts.ContactLink
 import io.github.respawnedguy.familyapp.domain.contacts.ContactRules
 import io.github.respawnedguy.familyapp.domain.contacts.ContactViews
+import io.github.respawnedguy.familyapp.domain.contacts.TaskContacts
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.common_cancel
@@ -159,15 +160,24 @@ private fun LinkChips(members: List<Member>, links: List<ContactLink>, onPick: (
     }
 }
 
-/** Open items that name the contact, then phone book, edit, delete and who changed it last. */
+/** Open items linked to or naming the contact, then phone book, edit, delete and who changed it last. */
 @Composable
 private fun ContactFooter(contact: Contact, data: FamilyData, model: AppModel) {
     val c = LocalFamilyColors.current
-    val tasks = ContactViews.mentioningItems(data, contact)
+    val tasks = TaskContacts.openItems(data, contact)
+    var opened by remember { mutableStateOf<String?>(null) }
     if (tasks.isNotEmpty()) {
         SectionHeader(stringResource(Res.string.contact_tasks), tasks.size)
-        tasks.forEach { Text(it.title, color = c.text, fontSize = 15.sp, modifier = Modifier.padding(vertical = 4.dp)) }
+        tasks.forEach { item ->
+            // A tap opens the task's details, where it can be done, handed over or unlinked.
+            Text(
+                item.title, color = c.text, fontSize = 15.sp,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { opened = item.id }
+                    .padding(vertical = 12.dp),
+            )
+        }
     }
+    data.items.firstOrNull { it.id == opened }?.let { item -> ItemDialog(item, data, model, null) { opened = null } }
     Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         OutlinedButton(onClick = { model.people.apps.addToPhoneBook(contact) }) {
             Text(stringResource(Res.string.contact_to_phone_book))

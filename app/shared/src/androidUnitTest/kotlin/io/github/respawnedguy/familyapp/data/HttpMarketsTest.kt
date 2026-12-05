@@ -103,4 +103,12 @@ class HttpMarketsTest {
         assertEquals(listOf(700L), slept) // waits the rest of the second, then asks
         assertEquals(2, requests.size)
     }
+
+    @Test
+    fun te14_recipePageClientRefusesLocalAndPlainAddressesWithoutARequest() {
+        val pages = HttpMarkets.forRecipePages()
+        listOf(base + "/rezept/x", "https://127.0.0.1/rezept/x", "https://localhost/rezept/x", "http://example.org/rezept/x")
+            .forEach { assertIs<HttpAnswer.Failed>(pages.get(it, MarketHttp.Kind.HTML), it) }
+        assertTrue(requests.isEmpty())
+    }
 }

@@ -36,6 +36,10 @@ data class Contact(
  * practice is "Kinderarztpraxis" for Mia and Ben and nothing for the adults. A record of its own,
  * because sync decides per record: a link added on one phone must survive a phone number changed
  * on another at the same time.
+ *
+ * Since 05.12.2026 also contact ↔ task ([itemId] set, [memberId] empty): "Kinderarzt anrufen"
+ * linked to the practice. Older app versions skip such links, because they only show links to
+ * existing people; no new record kind, so their sync keeps working (ignoreUnknownKeys).
  */
 @Serializable
 data class ContactLink(
@@ -46,7 +50,13 @@ data class ContactLink(
     val changedBy: String? = null,
     val deleted: Boolean = false,
     val stamp: Stamp,
-)
+    val itemId: String? = null,
+) {
+    companion object {
+        /** One id per task and contact, so two phones linking the same pair end with one link. */
+        fun taskLinkId(itemId: String, contactId: String) = "task-$itemId-$contactId"
+    }
+}
 
 /**
  * Kinds of portfolio facts. Codes (PINs, locker codes) come only with the vault of stage 2 (E11),

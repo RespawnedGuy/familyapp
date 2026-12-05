@@ -26,6 +26,9 @@ object RecipeImport {
     /** Text left beside a link that still counts as "only a link" (e.g. the share subject). */
     private const val LINK_ONLY_REST = 40
 
+    /** Text beside a recipe page link that still counts as its share title and a short note. */
+    private const val PAGE_TITLE_REST = 300
+
     /** The title a link-only recipe gets until somebody adds the text. */
     const val INSTAGRAM_TITLE = "Rezept von Instagram"
     const val UNTITLED = "Rezept"
@@ -36,8 +39,11 @@ object RecipeImport {
         val parsed = RecipeTextParser.parse(withoutUrls)
         val instagram = url != null && INSTAGRAM.containsMatchIn(url)
         val needsText = parsed.status == ParsedRecipe.Status.NO_INGREDIENTS
+        val pageTitle = url?.takeIf { !instagram && needsText && RecipeSites.isRecipePage(it) }
+            ?.let { RecipeSites.titleFor(it, withoutUrls) ?: UNTITLED }
         val title = when {
             instagram && needsText -> INSTAGRAM_TITLE
+            pageTitle != null -> pageTitle
             else -> parsed.title?.trim(' ', '–', '-', ':')?.takeIf { it.length >= 2 } ?: UNTITLED
         }
         return RecipeDraft(
@@ -54,13 +60,16 @@ object RecipeImport {
 
     /**
      * Should shared text become a recipe suggestion instead of an inbox card? Only when the rules
-     * are sure: a list of ingredients and steps, or an Instagram post link with hardly any text
-     * (Instagram hands over nothing but the link). Everything else stays a normal capture.
+     * are sure: a list of ingredients and steps, an Instagram post link with hardly any text
+     * (Instagram hands over nothing but the link), or a recipe page ([RecipeSites], e.g. Chefkoch)
+     * with at most its title and a short note. Everything else stays a normal capture.
      */
     fun isRecipe(text: String): Boolean {
         val url = firstUrl(text)
         val rest = text.replace(URL, " ").replace("–", " ").trim()
-        if (url != null && INSTAGRAM.containsMatchIn(url) && rest.length <= LINK_ONLY_REST) return true
+        val linkOnly = url != null && INSTAGRAM.containsMatchIn(url) && rest.length <= LINK_ONLY_REST
+        val page = url != null && RecipeSites.isRecipePage(url) && rest.length <= PAGE_TITLE_REST
+        if (linkOnly || page) return true
         val parsed = RecipeTextParser.parse(rest)
         return parsed.status == ParsedRecipe.Status.COMPLETE && parsed.ingredients.size >= 2
     }

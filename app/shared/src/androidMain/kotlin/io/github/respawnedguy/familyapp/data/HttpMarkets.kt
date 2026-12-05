@@ -3,6 +3,7 @@ package io.github.respawnedguy.familyapp.data
 import io.github.respawnedguy.familyapp.data.offers.HttpAnswer
 import io.github.respawnedguy.familyapp.data.offers.MarketHttp
 import io.github.respawnedguy.familyapp.data.offers.MarketUrls
+import io.github.respawnedguy.familyapp.domain.recipe.RecipeSites
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -21,6 +22,7 @@ class HttpMarkets internal constructor(
     private val pauseMs: Long = PAUSE_MS,
     private val clock: () -> Long = System::currentTimeMillis,
     private val sleep: (Long) -> Unit = Thread::sleep,
+    private val userAgent: String = USER_AGENT,
 ) : MarketHttp {
 
     private val lastRequest = mutableMapOf<String, Long>()
@@ -53,7 +55,7 @@ class HttpMarkets internal constructor(
                 useCaches = false
                 connectTimeout = timeoutMs
                 readTimeout = timeoutMs
-                setRequestProperty("User-Agent", USER_AGENT)
+                setRequestProperty("User-Agent", userAgent)
                 setRequestProperty("Accept", kind.accept)
                 setRequestProperty("Accept-Language", "de-DE,de;q=0.9")
             }
@@ -99,6 +101,21 @@ class HttpMarkets internal constructor(
         private val CHALLENGE_MARKERS = listOf(
             "cf-chl", "challenge-platform", "px-captcha", "_incapsula_resource", "captcha-delivery", "bm-verify",
             "sec-if-cpt",
+        )
+
+        /** Same honest label for a shared recipe page and its robots.txt ("User-agent: FamilyApp" applies). */
+        const val RECIPE_USER_AGENT = "FamilyApp (Android; private family app reading one shared recipe page; " +
+            "+https://github.com/RespawnedGuy/familyapp)"
+
+        /**
+         * The client for shared recipe pages (TE-14): only addresses [RecipeSites.mayRead] allows,
+         * which is checked again here on the parsed URL, so a crafted string cannot reach a local host.
+         */
+        fun forRecipePages(): MarketHttp = HttpMarkets(
+            allowed = { url ->
+                url.protocol == "https" && url.port == -1 && url.userInfo == null && RecipeSites.mayRead(url.toString())
+            },
+            userAgent = RECIPE_USER_AGENT,
         )
 
         fun isChallenge(text: String): Boolean {
