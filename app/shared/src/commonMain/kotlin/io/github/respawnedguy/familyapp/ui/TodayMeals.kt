@@ -12,6 +12,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
@@ -54,14 +55,19 @@ internal class TodayMeals(
 internal fun rememberTodayMeals(data: FamilyData, model: AppModel): TodayMeals {
     // Offers change the list and the suggestions, so they are read here and Heute recomposes when they arrive.
     val cache by model.offers.cache.collectAsState()
-    val offers = cache.offers(data.place?.markets.orEmpty())
-    return TodayMeals(
-        planned = MealPlan.today(data.meals, model.today()),
-        list = MarketActions.summary(model.kitchen.shopping.markets.board(data, offers, at = null)),
-        weekPlanned = model.offers.week.week(data).any { !it.free },
-        canPlan = data.recipes.any { !it.deleted },
-        suggestions = model.offers.suggestions.recipes(data, cache).size,
-    )
+    val today = model.today()
+    // Matching the list and the recipes against every offer is the costly part of Heute: only again
+    // when the family data, the offers or the day changed, not on every redraw.
+    return remember(data, cache, today) {
+        val offers = cache.offers(data.place?.markets.orEmpty())
+        TodayMeals(
+            planned = MealPlan.today(data.meals, today),
+            list = MarketActions.summary(model.kitchen.shopping.markets.board(data, offers, at = null)),
+            weekPlanned = model.offers.week.week(data).any { !it.free },
+            canPlan = data.recipes.any { !it.deleted },
+            suggestions = model.offers.suggestions.recipes(data, cache).size,
+        )
+    }
 }
 
 /**

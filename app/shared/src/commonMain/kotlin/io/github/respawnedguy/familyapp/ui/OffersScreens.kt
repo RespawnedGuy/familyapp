@@ -20,6 +20,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -83,8 +84,9 @@ internal fun MealsCard(data: FamilyData, model: AppModel) {
     val c = LocalFamilyColors.current
     // Offers change the cards, so they are read here and the card recomposes when they arrive.
     val cache by model.offers.cache.collectAsState()
-    val recipes = model.offers.suggestions.recipes(data, cache)
-    val produce = model.offers.suggestions.ingredients(data, cache)
+    val today = model.today()
+    val recipes = remember(data, cache, today) { model.offers.suggestions.recipes(data, cache) }
+    val produce = remember(data, cache, recipes) { model.offers.suggestions.ingredients(data, cache, recipes) }
     Column(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),

@@ -60,7 +60,7 @@ object OfferList {
     }.joinToString(" · ")
 
     /** True if this offer already stands, not ticked, on the shopping list ([openNames] lower case). */
-    fun onList(offer: Offer, openNames: Set<String>): Boolean = offer.title.trim().lowercase() in openNames
+    fun onList(offer: Offer, openNames: Set<String>): Boolean = offer.parsed.plain in openNames
 
     private val SPACE = Regex("""\s+""")
     private const val CENTS = 100

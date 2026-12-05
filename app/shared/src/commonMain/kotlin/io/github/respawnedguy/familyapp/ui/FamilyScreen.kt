@@ -263,13 +263,16 @@ private fun ShoppingTab(data: FamilyData, model: AppModel) {
     val cache by model.offers.cache.collectAsState()
     var query by remember { mutableStateOf("") }
     val today = model.today()
-    val all = data.place?.let { cache.offers(it.markets) }.orEmpty()
-    val markets = OfferList.byMarket(all, today, query)
-    val onList = model.kitchen.shopping.openNames(data.shopping)
+    // Each result is worked out again only when its inputs change: typing a search word must not
+    // match the whole list against every offer again (thread "App-Start und Einkaufsliste beschleunigen").
+    val all = remember(data.place, cache) { data.place?.let { cache.offers(it.markets) }.orEmpty() }
+    val markets = remember(all, today, query) { OfferList.byMarket(all, today, query) }
+    val onList = remember(data.shopping) { model.kitchen.shopping.openNames(data.shopping) }
+    val board = remember(data, all, today) { model.kitchen.shopping.markets.board(data, all, at = null) }
     val at by model.kitchen.shopping.markets.atMarket.collectAsState()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = KitchenPadding) {
         // The list by market comes first (docs/gestaltung/klickwege K3), the week strip (K4) and suggestions below.
-        shoppingListItems(data, model, all, at)
+        shoppingListItems(data, model, board, at)
         item { WeekCard(data, model) }
         item { MealsCard(data, model) }
         item {
