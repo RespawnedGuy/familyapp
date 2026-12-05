@@ -84,7 +84,7 @@ object MarketAssignment {
     internal fun matching(line: ShoppingLine, offers: List<Offer>, place: ShoppingPlace): List<Offer> {
         val rejected = place.rejected.toSet()
         val name = line.name.trim().lowercase()
-        return offers.filter { it.title.trim().lowercase() == name || OfferMatch.matches(it, line.key, rejected) }
+        return offers.filter { it.parsed.plain == name || OfferMatch.matches(it, line.key, rejected) }
             .sortedWith(
                 compareBy<Offer> { it.priceCents ?: Int.MAX_VALUE }
                     .thenByDescending { it.savingPercent ?: -1 }

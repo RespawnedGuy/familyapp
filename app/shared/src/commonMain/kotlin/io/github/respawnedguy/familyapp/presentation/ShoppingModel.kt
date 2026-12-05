@@ -46,6 +46,10 @@ data class ShoppingBoard(
 ) {
     val open: Int get() = groups.sumOf { it.lines.size }
     val isEmpty: Boolean get() = groups.isEmpty() && ask.isEmpty() && checked.isEmpty()
+
+    /** "Ich bin bei …": only [at]'s lines; null keeps all. Cheap, so the whole board is matched only once. */
+    fun only(at: Chain?): ShoppingBoard =
+        if (at == null) copy(atMarket = null) else copy(groups = groups.filter { it.chain == at }, atMarket = at)
 }
 
 /** The shared shopping list: from recipes, typed, spoken, ticked, cleared after shopping. */
@@ -235,8 +239,7 @@ class MarketActions internal constructor(
     ): ShoppingBoard {
         val view = ShoppingList.view(data.shopping)
         val groups = MarketAssignment.group(view.open, data.place, today(all))
-        val shown = if (at == null) groups else groups.filter { it.chain == at }
-        return ShoppingBoard(shown, view.ask, view.checked, at)
+        return ShoppingBoard(groups, view.ask, view.checked).only(at)
     }
 
     /** Market for a thing about to go on the list (the capture's feedback names it). */
