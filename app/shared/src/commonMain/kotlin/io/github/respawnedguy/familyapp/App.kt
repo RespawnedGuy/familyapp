@@ -94,7 +94,8 @@ import io.github.respawnedguy.familyapp.ui.PlanSheetDialog
 import io.github.respawnedguy.familyapp.ui.Radius
 import io.github.respawnedguy.familyapp.ui.SearchScreen
 import io.github.respawnedguy.familyapp.ui.SettingsScreen
-import io.github.respawnedguy.familyapp.ui.SetupScreen
+import io.github.respawnedguy.familyapp.ui.SetupOverlay
+import io.github.respawnedguy.familyapp.ui.hiddenUnderSetup
 import io.github.respawnedguy.familyapp.ui.TodayScreen
 import io.github.respawnedguy.familyapp.ui.UpcomingScreen
 import io.github.respawnedguy.familyapp.ui.mainTitle
@@ -237,7 +238,7 @@ private fun Main(
     val daySheet by model.offers.week.sheet.collectAsState()
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().hiddenUnderSetup(data.settings.setupOpen)) {
             val kitchenRoute = kitchen
             val peopleRoute = people
             MainTopBar(settingsOpen, peopleRoute, kitchenRoute, data, model)
@@ -262,7 +263,7 @@ private fun Main(
         // Cooking mode covers everything, bars included (concept "Kochmodus").
         (kitchen as? KitchenRoute.Cook)?.let { CookOverlay(it, data, model) }
         // First-start setup covers everything; pairing and the update banner still lie above it.
-        if (data.settings.setupOpen) SetupScreen(data, model)
+        SetupOverlay(data, model)
         CaptureSheet(capture, model, reducedMotion)
         restoreCode?.let { RestoreCodeDialog(it, model) }
         planSheet?.let { PlanSheetDialog(it, model) }

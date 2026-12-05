@@ -1,6 +1,8 @@
 package io.github.respawnedguy.familyapp.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -80,13 +83,17 @@ import org.jetbrains.compose.resources.stringResource
  * Buttons only, no swiping (design D5), no vibration.
  */
 @Composable
-fun SetupScreen(data: FamilyData, model: AppModel) {
+fun SetupOverlay(data: FamilyData, model: AppModel) {
+    if (!data.settings.setupOpen) return
     val c = LocalFamilyColors.current
     val step by model.setup.step.collectAsState()
     val steps = model.setup.steps
     val index = steps.indexOf(step).coerceAtLeast(0)
     Column(
-        Modifier.fillMaxSize().background(c.background).statusBarsPadding().navigationBarsPadding().imePadding()
+        Modifier.fillMaxSize().background(c.background)
+            // Catches every touch, so nothing reaches the app underneath (a plain background lets taps through).
+            .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false) } }
+            .statusBarsPadding().navigationBarsPadding().imePadding()
             .padding(horizontal = 20.dp, vertical = 8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -112,6 +119,9 @@ fun SetupScreen(data: FamilyData, model: AppModel) {
         SetupButtons(first = index == 0, last = index == steps.lastIndex, model)
     }
 }
+
+/** Under the setup the app is hidden from screen readers; the setup itself catches every touch. */
+fun Modifier.hiddenUnderSetup(setupOpen: Boolean): Modifier = if (setupOpen) clearAndSetSemantics {} else this
 
 @Composable
 private fun SetupButtons(first: Boolean, last: Boolean, model: AppModel) {
