@@ -387,6 +387,10 @@
     <string name="item_take_over">Übernehme ich</string>
     <string name="item_back_to_inbox">Zurück in den Eingang</string>
     <string name="item_delete">Löschen</string>
+    <string name="item_is_recipe">Ist ein Rezept</string>
+    <string name="item_link_contact">Kontakt verknüpfen</string>
+    <string name="item_open_contact">Kontakt öffnen</string>
+    <string name="item_unlink_contact">Verknüpfung lösen</string>
     <string name="item_open">Öffnen</string>
 
     <!-- Settings start page (Android settings guidelines: frequent first, current value below the title) -->

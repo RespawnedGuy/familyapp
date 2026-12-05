@@ -81,6 +81,9 @@ class AndroidPlatform(private val app: FamilyApplication) : PlatformServices {
     /** Weekly offers: plain, honest requests to the markets (docs/angebote-und-vorschlaege.md). */
     override val marketHttp = HttpMarkets()
 
+    /** Shared recipe pages (Chefkoch, blogs): robots.txt, then one plain request (TE-14). */
+    override val recipePages = HttpMarkets.forRecipePages()
+
     /** Offers read on this phone; a file of its own, not part of the family data or the backup. */
     override val offerStore = AndroidTextStore(File(app.filesDir, "angebote.json"))
 

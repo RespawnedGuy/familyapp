@@ -7,6 +7,7 @@ import io.github.respawnedguy.familyapp.data.InstagramImport
 import io.github.respawnedguy.familyapp.data.RecipeAi
 import io.github.respawnedguy.familyapp.data.RecipeEdit
 import io.github.respawnedguy.familyapp.data.Undo
+import io.github.respawnedguy.familyapp.data.WebRecipeImport
 import io.github.respawnedguy.familyapp.data.plus
 import io.github.respawnedguy.familyapp.domain.offers.Offer
 import io.github.respawnedguy.familyapp.domain.recipe.InstagramLink
@@ -51,7 +52,7 @@ class KitchenModel internal constructor(
         InstagramImport(it, platform.instagramVideos, platform.instagramBrowser, platform.recipePhotos)
     }
     val recipes = RecipeActions(
-        repo, this, show, background, instagram,
+        repo, this, show, background, RecipeImports(instagram, platform.recipePages?.let(::WebRecipeImport)),
         ai = { repo.current.settings.recipeAiKey?.let(platform::recipeAi) },
     )
 
@@ -123,18 +124,25 @@ internal fun FamilyRepository.rememberServings(recipe: Recipe, servings: Int) {
 /** Where slow work runs: [scope] lives as long as the app model, [io] for network and files. */
 internal class Background(val scope: CoroutineScope, val io: CoroutineDispatcher)
 
+/** Where shared links get their text from; null where the platform cannot fetch (the person pastes). */
+internal class RecipeImports(val instagram: InstagramImport?, val web: WebRecipeImport?)
+
+/** A shared text that became a recipe suggestion, and the undo that takes it back. */
+data class SharedRecipe(val recipe: Recipe, val undo: Undo)
+
 /** Creating, editing, confirming and cooking recipes. */
 class RecipeActions internal constructor(
     private val repo: FamilyRepository,
     private val nav: KitchenModel,
     private val show: (String, Undo?) -> Unit,
     private val background: Background,
-    /** Null where the platform cannot fetch pages: link-only recipes then wait for pasted text. */
-    private val instagram: InstagramImport?,
+    imports: RecipeImports,
     /** Cloud AI if switched on in the settings (API key entered), else null. Asked each time. */
     private val ai: () -> RecipeAi?,
 ) {
     private val store get() = repo.recipeStore
+    private val instagram = imports.instagram
+    private val pages = RecipePageFill(repo, show, background, imports.web)
 
     /** Text typed or pasted in "Neues Rezept": the rules build it, the person sees the result at once. */
     fun createFromText(text: String) {
@@ -148,22 +156,29 @@ class RecipeActions internal constructor(
     /**
      * Shared from another app (Instagram, browser, WhatsApp): saved at once as a suggestion, without
      * a dialog ("schnell rein, komplett später"). Somebody confirms it later in the library.
+     * [before] is undone together with it (a task that became this recipe).
      */
-    fun importShared(text: String) {
+    fun importShared(text: String, before: Undo? = null): SharedRecipe {
         val draft = RecipeImport.fromText(text)
-        val (recipe, undo) = store.add(draft, RecipeStatus.SUGGESTED)
-        val shortcode = draft.sourceUrl?.let(InstagramLink::shortcode)
+        val (recipe, added) = store.add(draft, RecipeStatus.SUGGESTED)
+        val undo = before?.let { it + added } ?: added
+        val url = draft.sourceUrl
+        val shortcode = url?.let(InstagramLink::shortcode)
         val fetcher = instagram
-        if (!draft.needsText || shortcode == null || fetcher == null) {
-            show(if (draft.needsText) SHARED_LINK_ONLY else SHARED_RECIPE, undo)
-            return
+        when {
+            !draft.needsText || url == null -> show(if (draft.needsText) SHARED_LINK_ONLY else SHARED_RECIPE, undo)
+            shortcode == null -> pages.start(recipe, url, undo)
+            fetcher == null -> show(SHARED_LINK_ONLY, undo)
+            else -> {
+                // Instagram hands over only the link: fetch the caption on the phone (ADR 0007).
+                show(FETCHING_CAPTION, undo)
+                background.scope.launch {
+                    val (post, photo) = withContext(background.io) { fetcher.fetchWithPhoto(shortcode) }
+                    fillFromInstagram(recipe, post, photo)
+                }
+            }
         }
-        // Instagram hands over only the link: fetch the caption on the phone (ADR 0007).
-        show(FETCHING_CAPTION, undo)
-        background.scope.launch {
-            val (post, photo) = withContext(background.io) { fetcher.fetchWithPhoto(shortcode) }
-            fillFromInstagram(recipe, post, photo)
-        }
+        return SharedRecipe(recipe, undo)
     }
 
     /**

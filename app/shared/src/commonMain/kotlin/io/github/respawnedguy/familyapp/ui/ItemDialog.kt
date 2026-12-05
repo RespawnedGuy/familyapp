@@ -74,6 +74,7 @@ fun ItemDialog(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoade
                 item.photoPath?.let { PhotoThumb(it, photos, height = 200) }
                 if (active) ItemChips(item, data, model) else StatusLabel(item, data)
                 ItemExtrasSection(item.id, model, photos, drafts)
+                ItemLinks(item, data, model, ::act)
                 if (item.reasons.isNotEmpty()) {
                     Text(
                         stringResource(Res.string.item_rule, item.reasons.joinToString(" · ")),

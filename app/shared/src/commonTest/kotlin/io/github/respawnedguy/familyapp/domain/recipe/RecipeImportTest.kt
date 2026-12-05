@@ -78,4 +78,22 @@ class RecipeImportTest {
     @Test fun untitledTextGetsAPlainTitle() {
         assertEquals(RecipeImport.UNTITLED, RecipeImport.fromText("200 g Reis\n1 Zwiebel\n400 ml Brühe").title)
     }
+
+    @Test fun sharedRecipePageBecomesASuggestionWithItsTitle() {
+        val shared = "Spaghetti Carbonara von koch123 | Chefkoch – https://www.chefkoch.de/rezepte/1234567/Spaghetti-Carbonara.html"
+        assertTrue(RecipeImport.isRecipe(shared))
+        val draft = RecipeImport.fromText(shared)
+        assertEquals("Spaghetti Carbonara", draft.title)
+        assertTrue(draft.needsText)
+        assertEquals("https://www.chefkoch.de/rezepte/1234567/Spaghetti-Carbonara.html", draft.sourceUrl)
+    }
+
+    @Test fun recipePageWithALongMessageStaysACapture() {
+        val long = "x ".repeat(200) + "https://www.chefkoch.de/rezepte/1234567/Spaghetti-Carbonara.html"
+        assertFalse(RecipeImport.isRecipe(long))
+    }
+
+    @Test fun otherLinksStayCaptures() {
+        assertFalse(RecipeImport.isRecipe("Elternabend https://schule.example.de/termine/elternabend"))
+    }
 }
