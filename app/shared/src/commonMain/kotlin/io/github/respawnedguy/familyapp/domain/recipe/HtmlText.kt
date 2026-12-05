@@ -57,5 +57,10 @@ internal object HtmlText {
     private const val LOW_MASK = 0x3FF
     private val META = Regex("""<meta\b[^>]*>""", RegexOption.IGNORE_CASE)
     private val ENTITY = Regex("""&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z]{2,6});""")
-    private val NAMED = mapOf("amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "nbsp" to " ")
+    private val NAMED = mapOf(
+        "amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "nbsp" to " ",
+        // German recipe pages (schema.org blocks) still write umlauts as entities now and then.
+        "auml" to "ä", "ouml" to "ö", "uuml" to "ü", "Auml" to "Ä", "Ouml" to "Ö", "Uuml" to "Ü", "szlig" to "ß",
+        "eacute" to "é", "egrave" to "è", "ndash" to "–", "hellip" to "…", "frac12" to "½", "deg" to "°",
+    )
 }

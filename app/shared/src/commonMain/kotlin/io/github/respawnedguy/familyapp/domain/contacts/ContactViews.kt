@@ -62,7 +62,7 @@ object ContactViews {
         }
     }
 
-    /** Open items whose title names the contact (a search, not a stored link; that comes in stage 3). */
+    /** Open items whose title names the contact (a search; stored task links are in [TaskContacts]). */
     fun mentioningItems(data: FamilyData, contact: Contact): List<Item> =
         data.items.filter {
             (it.status == ItemStatus.OPEN || it.status == ItemStatus.INBOX) && ContactRules.mentions(it.title, contact)

@@ -78,8 +78,8 @@ class InstagramPostTest {
         assertTrue(post.caption.startsWith("Linsensuppe 🍲\n\nZutaten:"), post.caption)
         assertFalse(post.caption.contains("Kommentare"), "comment link is not part of the caption")
         assertFalse(post.caption.contains("koch.beispiel"), "user name link is not part of the caption")
-        // Unknown named entity stays as it was; &amp; is decoded.
-        assertTrue(post.caption.endsWith("2 EL &Ouml;l & Salz"), post.caption)
+        // German named entities and &amp; are decoded (since 05.12.2026, for schema.org recipe pages too).
+        assertTrue(post.caption.endsWith("2 EL Öl & Salz"), post.caption)
     }
 
     @Test
