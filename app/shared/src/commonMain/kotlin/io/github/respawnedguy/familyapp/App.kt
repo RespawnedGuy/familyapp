@@ -43,6 +43,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -93,6 +94,8 @@ import io.github.respawnedguy.familyapp.ui.PlanSheetDialog
 import io.github.respawnedguy.familyapp.ui.Radius
 import io.github.respawnedguy.familyapp.ui.SearchScreen
 import io.github.respawnedguy.familyapp.ui.SettingsScreen
+import io.github.respawnedguy.familyapp.ui.SetupOverlay
+import io.github.respawnedguy.familyapp.ui.hiddenUnderSetup
 import io.github.respawnedguy.familyapp.ui.TodayScreen
 import io.github.respawnedguy.familyapp.ui.UpcomingScreen
 import io.github.respawnedguy.familyapp.ui.mainTitle
@@ -142,6 +145,8 @@ fun App(
     FamilyTheme {
         val c = LocalFamilyColors.current
         val data by model.repo.data.collectAsState()
+        // Phones without pairing (iOS for now) skip that step of the first-start setup.
+        SideEffect { model.setup.canPair = sync != null }
         CompositionLocalProvider(LocalSync provides sync) {
             Box(Modifier.fillMaxSize().background(c.background)) {
                 if (data.selfId == null) {
@@ -191,10 +196,10 @@ private fun Onboarding(model: AppModel) {
                 placeholder = { Text(stringResource(Res.string.onboarding_name_placeholder)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { model.createFamily(name) }),
+                keyboardActions = KeyboardActions(onDone = { model.beginFamily(name) }),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Button(onClick = { model.createFamily(name) }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Button(onClick = { model.beginFamily(name) }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(stringResource(Res.string.onboarding_start), fontSize = 16.sp)
             }
             Text(
@@ -233,7 +238,7 @@ private fun Main(
     val daySheet by model.offers.week.sheet.collectAsState()
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().hiddenUnderSetup(data.settings.setupOpen)) {
             val kitchenRoute = kitchen
             val peopleRoute = people
             MainTopBar(settingsOpen, peopleRoute, kitchenRoute, data, model)
@@ -257,6 +262,8 @@ private fun Main(
         }
         // Cooking mode covers everything, bars included (concept "Kochmodus").
         (kitchen as? KitchenRoute.Cook)?.let { CookOverlay(it, data, model) }
+        // First-start setup covers everything; pairing and the update banner still lie above it.
+        SetupOverlay(data, model)
         CaptureSheet(capture, model, reducedMotion)
         restoreCode?.let { RestoreCodeDialog(it, model) }
         planSheet?.let { PlanSheetDialog(it, model) }

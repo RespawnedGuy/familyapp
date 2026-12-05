@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.presentation.AppModel
+import io.github.respawnedguy.familyapp.presentation.SettingsPage
 import io.github.respawnedguy.familyapp.sync.KnownDevice
 import io.github.respawnedguy.familyapp.sync.PairingState
 import io.github.respawnedguy.familyapp.sync.QrMatrix
@@ -240,7 +241,7 @@ private fun Done(s: PairingState.Done, data: FamilyData, sync: SyncUi, model: Ap
         OutlinedButton(
             onClick = {
                 sync.controller.cancelPairing()
-                model.openSettings()
+                model.openSettings(SettingsPage.BACKUP)
                 model.chooseBackupFolder()
             },
             modifier = Modifier.fillMaxWidth(),
@@ -303,7 +304,7 @@ fun SyncSettings(sync: SyncUi, data: FamilyData, now: Long) {
     val c = LocalFamilyColors.current
     val status by sync.controller.status.collectAsState()
     var joining by remember { mutableStateOf(false) }
-    SettingsGroup("Geräte und Abgleich") {
+    SettingsGroup(null) {
         if (joining) {
             JoinFamilyForm(sync, data.self?.name.orEmpty(), hasOwnData = data.items.isNotEmpty()) { joining = false }
         } else {

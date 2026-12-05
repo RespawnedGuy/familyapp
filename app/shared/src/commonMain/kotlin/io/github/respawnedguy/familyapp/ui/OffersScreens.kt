@@ -39,6 +39,7 @@ import io.github.respawnedguy.familyapp.domain.recipe.MealPlan
 import io.github.respawnedguy.familyapp.domain.recipe.PlannedMeal
 import io.github.respawnedguy.familyapp.domain.recipe.RecipeViews
 import io.github.respawnedguy.familyapp.presentation.AppModel
+import io.github.respawnedguy.familyapp.presentation.SettingsPage
 import io.github.respawnedguy.familyapp.presentation.PlanSheet
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.common_cancel
@@ -109,7 +110,9 @@ internal fun MealsCard(data: FamilyData, model: AppModel) {
                     stringResource(Res.string.offers_no_place), Modifier.weight(1f),
                     fontSize = 12.sp, color = c.textTertiary,
                 )
-                TextButton(onClick = { model.openSettings() }) { Text(stringResource(Res.string.offers_set_place)) }
+                TextButton(onClick = { model.openSettings(SettingsPage.SHOPPING) }) {
+                    Text(stringResource(Res.string.offers_set_place))
+                }
             }
         }
     }

@@ -45,10 +45,15 @@ internal fun MainTopBar(
     model: AppModel,
 ) {
     val tab by model.tab.collectAsState()
+    val settingsPage by model.settingsPage.collectAsState()
     val todayOnTop = tab == Tab.TODAY && !settingsOpen && people == null && kitchen == null
+    val page = settingsPage?.takeIf { settingsOpen }
     TopBar(
-        title = if (todayOnTop) CalendarFormat.weekdayLong(model.today())
-        else mainTitle(settingsOpen, people, kitchen, stringResource(tab.label), data),
+        title = when {
+            todayOnTop -> CalendarFormat.weekdayLong(model.today())
+            page != null -> stringResource(page.title)
+            else -> mainTitle(settingsOpen, people, kitchen, stringResource(tab.label), data)
+        },
         meta = if (todayOnTop) CalendarFormat.dateAndWeek(model.today()) else null,
         data = data,
         onAvatar = { model.openSettings() },

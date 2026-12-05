@@ -79,6 +79,11 @@ class AppModel(
     private val _settingsOpen = MutableStateFlow(false)
     val settingsOpen: StateFlow<Boolean> = _settingsOpen.asStateFlow()
 
+    private val _settingsPage = MutableStateFlow<SettingsPage?>(null)
+
+    /** The settings sub-page that is open; null shows the settings start page. */
+    val settingsPage: StateFlow<SettingsPage?> = _settingsPage.asStateFlow()
+
     private val _feedback = MutableStateFlow<Feedback?>(null)
     val feedback: StateFlow<Feedback?> = _feedback.asStateFlow()
 
@@ -97,8 +102,15 @@ class AppModel(
 
     /** Shared contacts and the portfolio per person (docs/kontakte-und-portfolio.md). */
     val people = PeopleModel(repo, platform, { message, undo -> show(message, undo) }, { openSection(it) }) {
-        _settingsOpen.value = false
+        closeSettings()
         kitchen.close()
+    }
+
+    /** First-start setup (Ersteinrichtung), skippable at any step and restartable in settings. */
+    val setup = SetupModel(repo, platform) {
+        closeSettings()
+        kitchen.close()
+        people.close()
     }
 
     /** Note, place, photos, voice recordings and links of tasks, added later in the details. */
@@ -123,7 +135,7 @@ class AppModel(
         val again = tab == Tab.FAMILY && _tab.value == Tab.FAMILY && !_settingsOpen.value &&
             kitchen.route.value == null && people.route.value == null
         if (again) _section.value = FamilySection.TASKS
-        _settingsOpen.value = false
+        closeSettings()
         kitchen.close()
         people.close()
         _tab.value = tab
@@ -131,28 +143,37 @@ class AppModel(
 
     /** One of the tabs under "Familie", from anywhere (a card under Heute, a saved contact list …). */
     fun openSection(section: FamilySection) {
-        _settingsOpen.value = false
+        closeSettings()
         kitchen.close()
         people.close()
         _tab.value = Tab.FAMILY
         _section.value = section
     }
 
-    fun openSettings() {
+    /** Settings, on their start page or right on [page] (e.g. "Ort eintragen" opens Einkauf). */
+    fun openSettings(page: SettingsPage? = null) {
         kitchen.close()
         people.close()
         _settingsOpen.value = true
+        _settingsPage.value = page
+    }
+
+    private fun closeSettings() {
+        _settingsOpen.value = false
+        _settingsPage.value = null
     }
 
     /**
-     * System back: sheet, settings, contacts and portfolios, the kitchen, then the default tab of
-     * "Familie", then "Heute". False means: leave the app.
+     * System back: first-start setup, sheet, settings page, settings, contacts and portfolios, the
+     * kitchen, then the default tab of "Familie", then "Heute". False means: leave the app.
      */
     fun handleBack(): Boolean = when {
+        setup.back() -> true
         _capture.value != CaptureState.Closed -> { dismissCapture(); true }
         offers.plan.sheet.value != null -> { offers.plan.close(); true }
         offers.week.sheet.value != null -> { offers.week.close(); true }
-        _settingsOpen.value -> { _settingsOpen.value = false; true }
+        _settingsPage.value != null -> { _settingsPage.value = null; true }
+        _settingsOpen.value -> { closeSettings(); true }
         people.back() -> true
         kitchen.back() -> true
         _tab.value == Tab.FAMILY && _section.value != FamilySection.TASKS -> {
@@ -181,6 +202,13 @@ class AppModel(
     fun createFamily(name: String) {
         if (name.isBlank()) return
         repo.createFamily(name)
+    }
+
+    /** "Los geht's" on the first start: the family exists, then the first-start setup follows. */
+    fun beginFamily(name: String) {
+        if (name.isBlank()) return
+        createFamily(name)
+        setup.start()
     }
 
     fun addMember(name: String, kind: MemberKind) {
@@ -291,7 +319,7 @@ class AppModel(
      */
     fun startCapture(trigger: String, startedAtMs: Long, action: CaptureAction = repo.current.settings.firstCaptureAction) {
         if (repo.current.selfId == null) return
-        _settingsOpen.value = false
+        closeSettings()
         when (action) {
             CaptureAction.VOICE -> {
                 latencyStart = trigger to startedAtMs

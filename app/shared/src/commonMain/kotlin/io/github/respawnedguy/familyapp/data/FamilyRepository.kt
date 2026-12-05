@@ -561,6 +561,8 @@ class FamilyRepository(
 
     fun setUpcomingTiles(tiles: Boolean) = settings { it.copy(upcomingTiles = tiles) }
 
+    fun setSetupOpen(open: Boolean) = settings { it.copy(setupOpen = open) }
+
     fun recordRemindersChecked(ms: Long) = settings { it.copy(remindersCheckedMs = ms) }
 
     fun recordNotificationsAsked() = settings { it.copy(notificationsAsked = true) }
@@ -672,7 +674,10 @@ class FamilyRepository(
             recipes = records.recipes.map { r -> r.copy(photoPath = r.photoPath?.let { photoPath(photoName(it)) }) },
             extras = records.extras.map { e -> e.copy(filePath = e.filePath?.let { photoPath(photoName(it)) }) },
         )
+        // A fresh phone gets the first-start setup; one that already had its own family does not.
+        val fresh = current.selfId == null
         update { SyncMerge.adopt(it, family, selfMemberId, clock::tick) }
+        if (fresh) setSetupOpen(true)
     }
 
     /** A person got their own paired phone ("eigenes Handy" in the family list). */

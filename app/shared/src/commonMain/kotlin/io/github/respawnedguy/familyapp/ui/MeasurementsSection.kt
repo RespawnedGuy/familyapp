@@ -18,7 +18,6 @@ import io.github.respawnedguy.familyapp.resources.measure_one_tap
 import io.github.respawnedguy.familyapp.resources.measure_restart
 import io.github.respawnedguy.familyapp.resources.measure_share
 import io.github.respawnedguy.familyapp.resources.measure_share_note
-import io.github.respawnedguy.familyapp.resources.measure_title
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
@@ -39,7 +38,7 @@ fun MeasurementsGroup(data: FamilyData, model: AppModel) {
     val usage by produceState<ResourceUsage?>(null, samples.size) {
         value = withContext(Dispatchers.Default) { model.resourceUsage() }
     }
-    SettingsGroup(stringResource(Res.string.measure_title)) {
+    SettingsGroup(null) {
         val summaries = model.measurementSummary()
         if (summaries.isEmpty()) {
             Text(stringResource(Res.string.measure_none), fontSize = 14.sp, color = c.text)

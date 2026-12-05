@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.respawnedguy.familyapp.presentation.CaptureState
 import io.github.respawnedguy.familyapp.presentation.FamilySection
+import io.github.respawnedguy.familyapp.presentation.SettingsPage
 import io.github.respawnedguy.familyapp.presentation.Tab
 import io.github.respawnedguy.familyapp.preview.PreviewData
 import io.github.respawnedguy.familyapp.preview.rememberPreviewModel
@@ -79,6 +80,8 @@ class LargeFontScreensTest(private val case: Case) {
         UPCOMING("demnaechst"),
         SEARCH("suchen"),
         SETTINGS("einstellungen"),
+        SETTINGS_BACKUP("einstellungen-sicherung"),
+        SETUP("ersteinrichtung"),
         CAPTURE_VOICE("erfassen-sprechen"),
         CAPTURE_TEXT("erfassen-tippen"),
         ONBOARDING("start"),
@@ -335,6 +338,8 @@ private fun ScreenUnderTest(screen: LargeFontScreensTest.Screen) {
             LargeFontScreensTest.Screen.UPCOMING -> select(Tab.UPCOMING)
             LargeFontScreensTest.Screen.SEARCH -> select(Tab.SEARCH)
             LargeFontScreensTest.Screen.SETTINGS -> openSettings()
+            LargeFontScreensTest.Screen.SETTINGS_BACKUP -> openSettings(SettingsPage.BACKUP)
+            LargeFontScreensTest.Screen.SETUP -> setup.start()
             else -> Unit
         }
     }
