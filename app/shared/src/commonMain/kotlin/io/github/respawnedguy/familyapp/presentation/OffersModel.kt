@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 
@@ -46,8 +48,29 @@ class OffersModel internal constructor(
 ) {
     private val store = platform.offerStore ?: InMemoryTextStore()
 
-    private val _cache = MutableStateFlow(OfferCache.load(store))
+    /**
+     * Empty until the file is read in the background: it holds every offer of every market (a few
+     * hundred KB) and used to be read and written on the main thread while the app started.
+     */
+    private val _cache = MutableStateFlow(OfferCache())
     val cache: StateFlow<OfferCache> = _cache.asStateFlow()
+
+    /** Reads wait for the stored offers, or every market would look due and be read again. */
+    private var loaded = false
+    private val afterLoad = mutableListOf<() -> Unit>()
+    private val saving = Mutex()
+
+    init {
+        background.scope.launch {
+            val stored = withContext(background.io) { OfferCache.load(store) }
+            // A read that finished meanwhile is newer than the file; then the merged state is written.
+            val early = _cache.value.markets
+            _cache.value = early.fold(stored) { cache, snapshot -> cache.with(snapshot) }
+            if (early.isNotEmpty()) update { it }
+            loaded = true
+            afterLoad.toList().also { afterLoad.clear() }.forEach { it() }
+        }
+    }
 
     private val _busy = MutableStateFlow<Set<Chain>>(emptySet())
     val busy: StateFlow<Set<Chain>> = _busy.asStateFlow()
@@ -79,6 +102,10 @@ class OffersModel internal constructor(
     }
 
     private fun refresh(manual: Boolean, only: Chain? = null) {
+        if (!loaded) {
+            afterLoad += { refresh(manual, only) }
+            return
+        }
         val place = repo.current.place
         val http = platform.marketHttp
         val due = if (place == null || http == null) emptyList() else dueMarkets(place, manual, only)
@@ -131,9 +158,10 @@ class OffersModel internal constructor(
         }
     }
 
+    /** Written in the background; under the lock each write takes the newest state, so none overtakes another. */
     private fun update(block: (OfferCache) -> OfferCache) {
         _cache.value = block(_cache.value)
-        OfferCache.save(store, _cache.value)
+        background.scope.launch(background.io) { saving.withLock { OfferCache.save(store, _cache.value) } }
     }
 
     /** The diagnosis line of each chosen market (Prüfung 1 reads it). */

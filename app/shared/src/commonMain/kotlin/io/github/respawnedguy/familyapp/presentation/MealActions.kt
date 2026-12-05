@@ -55,8 +55,13 @@ class SuggestionActions internal constructor(
     }
 
     /** Produce in season and on offer, shown while the library gives fewer than three recipe cards. */
-    fun ingredients(data: FamilyData = repo.current, cache: OfferCache = offers()): List<IngredientSuggestion> =
-        if (recipes(data, cache).size >= FEW_RECIPES) emptyList()
+    fun ingredients(
+        data: FamilyData = repo.current,
+        cache: OfferCache = offers(),
+        /** The recipe cards already worked out for the same data, so they are not matched twice. */
+        recipes: List<RecipeSuggestion> = recipes(data, cache),
+    ): List<IngredientSuggestion> =
+        if (recipes.size >= FEW_RECIPES) emptyList()
         else Suggestions.ingredients(current(data, cache), repo.day(), rejected(data))
 
     /** "Passt nicht" on an offer reason: this product is not this ingredient, for the whole family. */

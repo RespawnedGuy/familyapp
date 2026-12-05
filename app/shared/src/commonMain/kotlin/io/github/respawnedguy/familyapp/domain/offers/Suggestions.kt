@@ -59,10 +59,15 @@ object Suggestions {
         rejected: Set<String> = emptySet(),
     ): List<RecipeSuggestion> {
         val current = currentOffers(offers, today)
+        // Onion, garlic, butter … recur in many recipes: each key is matched against the offers once.
+        val best = HashMap<String, Offer?>()
+        val bestFor = { key: String ->
+            best.getOrPut(key) { OfferMatch.offersFor(key, current, rejected).firstOrNull() }
+        }
         return recipes.asSequence()
             .filter { !it.deleted && it.status == RecipeStatus.CONFIRMED && it.id !in planned }
             .filter { r -> r.cookedOn?.let { it.daysUntil(today) >= RECENT_DAYS } ?: true }
-            .map { score(it, current, today, rejected) }
+            .map { score(it, today, bestFor) }
             .filter { it.score > 0.0 }
             .sortedWith(
                 compareByDescending<RecipeSuggestion> { it.score }
@@ -73,15 +78,16 @@ object Suggestions {
             .toList()
     }
 
-    internal fun score(recipe: Recipe, offers: List<Offer>, today: LocalDate, rejected: Set<String>): RecipeSuggestion {
-        val main = recipe.ingredients.filter { it.name.isNotBlank() && it.key !in ShoppingList.PANTRY }
-            .distinctBy { it.key }
-        val offerHits = main.mapNotNull { i ->
-            OfferMatch.offersFor(i.key, offers, rejected).firstOrNull()?.let { OfferHit(i, it) }
-        }
-        val produce = main.filter { SeasonCalendar.entryFor(it.key) != null }
+    /** [bestFor] gives the best current offer for an ingredient key, or null. */
+    private fun score(recipe: Recipe, today: LocalDate, bestFor: (String) -> Offer?): RecipeSuggestion {
+        // Ingredient.key stems the name on every read: work it out once per ingredient.
+        val main = recipe.ingredients.filter { it.name.isNotBlank() }.map { it to it.key }
+            .filter { (_, key) -> key !in ShoppingList.PANTRY }
+            .distinctBy { (_, key) -> key }
+        val offerHits = main.mapNotNull { (i, key) -> bestFor(key)?.let { OfferHit(i, it) } }
+        val produce = main.filter { (_, key) -> SeasonCalendar.entryFor(key) != null }
         val month = today.month.ordinal + 1
-        val seasonHits = produce.mapNotNull { i -> SeasonCalendar.level(i.key, month)?.let { SeasonHit(i, it) } }
+        val seasonHits = produce.mapNotNull { (i, key) -> SeasonCalendar.level(key, month)?.let { SeasonHit(i, it) } }
         val offerShare = if (main.isEmpty()) 0.0 else offerHits.size.toDouble() / main.size
         val seasonShare = if (produce.isEmpty()) 0.0 else seasonHits.sumOf { it.level.weight } / produce.size
         return RecipeSuggestion(recipe, offerShare + seasonShare, offerHits, seasonHits)

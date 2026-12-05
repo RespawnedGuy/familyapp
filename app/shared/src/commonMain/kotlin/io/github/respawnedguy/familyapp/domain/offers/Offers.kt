@@ -38,6 +38,27 @@ data class Offer(
     /** Valid on at least one day from [from] to [to]; offers without dates count as this week's. */
     fun validBetween(from: LocalDate, to: LocalDate): Boolean =
         (validFrom == null || validFrom <= to) && (validUntil == null || validUntil >= from)
+
+    /**
+     * The title taken apart once per offer. Matching runs for every list line and recipe ingredient
+     * against every offer on each draw of Heute and Einkauf; splitting and stemming the title there
+     * each time took seconds on a phone (thread "App-Start und Einkaufsliste beschleunigen").
+     * Delegated, so it is neither serialized nor part of equals.
+     */
+    internal val parsed: OfferTitle by lazy { OfferTitle.of(title) }
+}
+
+/** An offer title as [OfferMatch] compares it: its word keys, whether it is processed, its plain text. */
+internal class OfferTitle(val words: List<String>, val processed: Boolean, val plain: String) {
+    /** The words as [OfferMatch.rejectionKey] joins them. */
+    val joined: String = words.joinToString(" ")
+
+    companion object {
+        fun of(title: String): OfferTitle {
+            val words = OfferMatch.words(title)
+            return OfferTitle(words, OfferMatch.isProcessed(words), title.trim().lowercase())
+        }
+    }
 }
 
 /**
@@ -77,13 +98,17 @@ object OfferMatch {
             .map(IngredientKey::of)
             .filter { it.isNotBlank() }
 
-    fun isProcessed(title: String): Boolean =
-        words(title).any { w -> PROCESSED.any { w == it || (it.length >= MIN_SUFFIX && w.endsWith(it)) } }
+    fun isProcessed(title: String): Boolean = isProcessed(words(title))
+
+    internal fun isProcessed(words: List<String>): Boolean =
+        words.any { w -> PROCESSED.any { w == it || (it.length >= MIN_SUFFIX && w.endsWith(it)) } }
 
     /** True if the offer is the fresh ingredient [key] (and nothing a family marked as wrong). */
     fun matches(offer: Offer, key: String, rejected: Set<String> = emptySet()): Boolean {
-        val excluded = key.isBlank() || rejectionKey(offer.title, key) in rejected || isProcessed(offer.title)
-        return !excluded && words(offer.title).any { w -> w == key || (key.length >= MIN_SUFFIX && w.endsWith(key)) }
+        val title = offer.parsed
+        if (key.isBlank() || title.processed) return false
+        val hit = title.words.any { w -> w == key || (key.length >= MIN_SUFFIX && w.endsWith(key)) }
+        return hit && (rejected.isEmpty() || "$key|${title.joined}" !in rejected)
     }
 
     /** Offers for [key], biggest saving first, offers without a price last. */

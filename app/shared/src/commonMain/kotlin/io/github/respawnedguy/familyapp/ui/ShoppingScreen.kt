@@ -47,11 +47,11 @@ import io.github.respawnedguy.familyapp.domain.offers.Chain
 import io.github.respawnedguy.familyapp.domain.offers.MarketChoice
 import io.github.respawnedguy.familyapp.domain.offers.MarketGroup
 import io.github.respawnedguy.familyapp.domain.offers.MarketPick
-import io.github.respawnedguy.familyapp.domain.offers.Offer
 import io.github.respawnedguy.familyapp.domain.offers.OfferList
 import io.github.respawnedguy.familyapp.domain.recipe.ShoppingLine
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.MarketActions
+import io.github.respawnedguy.familyapp.presentation.ShoppingBoard
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.kitchen_shopping_add
 import io.github.respawnedguy.familyapp.resources.kitchen_shopping_add_placeholder
@@ -76,18 +76,18 @@ import org.jetbrains.compose.resources.stringResource
  * The family's shared shopping list (docs/kochbibliothek.md "Einkaufsliste"): typed, spoken or from
  * recipes, same ingredients added up, basics as "Hast du noch …?", ticked lines move down. Open lines
  * are grouped by market (docs/gestaltung/klickwege K2/K3): offer first, else the remembered market,
- * else the Stammmarkt; "Ich bin bei …" shows one market only. [all] are the cached offers of the tab.
+ * else the Stammmarkt; "Ich bin bei …" shows one market only. [full] is the whole board, matched once by the tab.
  */
-internal fun LazyListScope.shoppingListItems(data: FamilyData, model: AppModel, all: List<Offer>, at: Chain?) {
+internal fun LazyListScope.shoppingListItems(data: FamilyData, model: AppModel, full: ShoppingBoard, at: Chain?) {
     val markets = model.kitchen.shopping.markets
-    val board = markets.board(data, all, at)
+    val board = full.only(at)
     val titles = data.recipes.associate { it.id to it.title }
     val shopping = model.kitchen.shopping
     item {
         SectionHeader(stringResource(Res.string.kitchen_shopping_title), board.open)
     }
     item { AddEntryField { shopping.addTyped(it) } }
-    val present = markets.board(data, all, at = null).groups.mapNotNull { it.chain }
+    val present = full.groups.mapNotNull { it.chain }
     if (present.size > 1 || at != null) item { AtMarketRow(present, at, markets::setAtMarket) }
     if (board.isEmpty) item { EmptyNote(stringResource(Res.string.kitchen_shopping_empty)) }
     board.groups.forEach { group ->
