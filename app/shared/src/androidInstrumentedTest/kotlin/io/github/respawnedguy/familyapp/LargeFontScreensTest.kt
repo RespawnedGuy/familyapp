@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutInfo
@@ -40,6 +41,7 @@ import io.github.respawnedguy.familyapp.preview.rememberPreviewModel
 import io.github.respawnedguy.familyapp.ui.CaptureSheet
 import io.github.respawnedguy.familyapp.ui.FamilyTheme
 import io.github.respawnedguy.familyapp.ui.LocalFamilyColors
+import io.github.respawnedguy.familyapp.ui.SetupOverlay
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -350,7 +352,10 @@ private fun ScreenUnderTest(screen: LargeFontScreensTest.Screen) {
     }
     Box(Modifier.fillMaxSize()) {
         // With the sheet open only the sheet is checked; the screen behind it is covered.
-        if (sheet == null) {
+        // The same for the first-start setup: it covers the whole app.
+        if (screen == LargeFontScreensTest.Screen.SETUP) {
+            FamilyTheme { SetupOverlay(model.repo.data.collectAsState().value, model) }
+        } else if (sheet == null) {
             App(versionName = "0.0.0-test", model = model, photos = null, reducedMotion = true)
         } else {
             FamilyTheme {
