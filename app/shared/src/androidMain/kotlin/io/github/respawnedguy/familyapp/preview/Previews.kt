@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.respawnedguy.familyapp.App
 import io.github.respawnedguy.familyapp.domain.FamilyData
+import io.github.respawnedguy.familyapp.presentation.SettingsPage
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.CaptureState
 import io.github.respawnedguy.familyapp.presentation.FamilySection
@@ -100,6 +101,14 @@ private fun SuchenPreview() = AppPreview { select(Tab.SEARCH) }
 @PhonePreviews
 @Composable
 private fun EinstellungenPreview() = AppPreview { openSettings() }
+
+@PhonePreviews
+@Composable
+private fun EinstellungenSicherungPreview() = AppPreview { openSettings(SettingsPage.BACKUP) }
+
+@PhonePreviews
+@Composable
+private fun ErsteinrichtungPreview() = AppPreview { setup.start() }
 
 @PhonePreviews
 @Composable

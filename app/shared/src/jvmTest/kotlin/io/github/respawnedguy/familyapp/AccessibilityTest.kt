@@ -24,6 +24,7 @@ import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.ItemStatus
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.FamilySection
+import io.github.respawnedguy.familyapp.presentation.SettingsPage
 import io.github.respawnedguy.familyapp.presentation.Tab
 import io.github.respawnedguy.familyapp.preview.PreviewData
 import io.github.respawnedguy.familyapp.preview.rememberPreviewModel
@@ -88,6 +89,27 @@ class AccessibilityTest {
         runOnIdle { model.openSettings() }
         waitForIdle()
         assertEquals(emptyList(), smallTouchTargets())
+        SettingsPage.entries.forEach { page ->
+            runOnIdle { model.openSettings(page) }
+            waitForIdle()
+            assertEquals(emptyList(), smallTouchTargets(), "page $page")
+        }
+    }
+
+    /** Ersteinrichtung: every step, buttons only (design D5), "Später" always reachable. */
+    @Test
+    fun touchTargetsOnEverySetupStepAreLargeEnough() = tallPhone {
+        val model = showApp()
+        runOnIdle { model.setup.start() }
+        waitForIdle()
+        model.setup.steps.forEach { step ->
+            assertEquals(step, model.setup.step.value)
+            assertEquals(emptyList(), smallTouchTargets(), "step $step")
+            onAllNodes(hasText("Später") and hasClickAction()).assertCountEquals(1)
+            runOnIdle { model.setup.next() }
+            waitForIdle()
+        }
+        assertTrue(!model.repo.current.settings.setupOpen, "Fertig after the last step")
     }
 
     /** Every tab under Familie (Nils, 27.11.2026) with the sample family, offers and recipes. */

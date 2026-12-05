@@ -147,6 +147,11 @@ data class Settings(
     val lastServings: Int? = null,
     /** "Demnächst" shows tiles instead of the list (Nils, 28.11.2026: the app remembers the choice). Per phone. */
     val upcomingTiles: Boolean = false,
+    /**
+     * The first-start setup is showing (presentation/SetupModel). Off for phones that had the app
+     * before it existed; set when a family is started or joined, cleared by "Später" or "Fertig".
+     */
+    val setupOpen: Boolean = false,
 )
 
 @Serializable

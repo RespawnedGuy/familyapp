@@ -96,6 +96,11 @@ if tap_text "@EditText" 20; then
   # Enter = "Fertig" on the keyboard. On small screens the open keyboard can cover the button.
   adb shell input keyevent 66; sleep 2
   dump && python3 "$HERE/ui-tap.py" "$OUT/ui.xml" "Los geht.s" "$PKG" >/dev/null && tap_text "Los geht.s" 5
+  # First-start setup follows the name; it must move on with "Weiter" and end at once with "Später".
+  wait_text "Schritt 1 von [0-9]+" 10 && pass "Ersteinrichtung startet nach dem Namen" || fail "Ersteinrichtung fehlt nach dem Namen"
+  tap_text "Weiter" 5 && wait_text "Schritt 2 von [0-9]+" 5 && pass "Ersteinrichtung: Weiter führt zum nächsten Schritt" \
+    || fail "Ersteinrichtung: Weiter führt nicht weiter"
+  tap_text "Später" 5 && pass "Ersteinrichtung mit \"Später\" beendet" || fail "\"Später\" fehlt in der Ersteinrichtung"
   wait_text "Heute" 10 && pass "Familie angelegt (Onboarding)" || fail "Onboarding abgeschlossen, aber \"Heute\" fehlt"
 else
   fail "Onboarding-Feld fehlt"

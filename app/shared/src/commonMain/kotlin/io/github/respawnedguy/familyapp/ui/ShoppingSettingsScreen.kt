@@ -53,7 +53,6 @@ import io.github.respawnedguy.familyapp.resources.offers_rejected_remove
 import io.github.respawnedguy.familyapp.resources.offers_rejected_title
 import io.github.respawnedguy.familyapp.resources.offers_retry
 import io.github.respawnedguy.familyapp.resources.offers_rules
-import io.github.respawnedguy.familyapp.resources.offers_settings_title
 import io.github.respawnedguy.familyapp.resources.offers_store_choose
 import io.github.respawnedguy.familyapp.resources.offers_store_distance
 import io.github.respawnedguy.familyapp.resources.offers_waiting_wifi
@@ -63,38 +62,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ShoppingSettings(data: FamilyData, model: AppModel) {
     val c = LocalFamilyColors.current
-    val place = data.place
     val busy by model.offers.busy.collectAsState()
     val waiting by model.offers.waitingForWifi.collectAsState()
     val cache by model.offers.cache.collectAsState()
-    var address by remember(place?.label) { mutableStateOf(place?.label.orEmpty()) }
-    SettingsGroup(stringResource(Res.string.offers_settings_title)) {
-        OutlinedTextField(
-            value = address, onValueChange = { address = it.take(ADDRESS_MAX) },
-            label = { Text(stringResource(Res.string.offers_address_label)) },
-            singleLine = true, modifier = Modifier.fillMaxWidth(),
-        )
-        if (address.isNotBlank() && address.trim() != place?.label) {
-            Button(onClick = { model.offers.place.setAddress(address) }) {
-                Text(stringResource(Res.string.offers_address_save))
-            }
-        }
-        Text(stringResource(Res.string.offers_address_note), fontSize = 12.sp, color = c.textTertiary)
-        if (place == null) return@SettingsGroup
-
-        Text(stringResource(Res.string.offers_markets), fontSize = 14.sp, color = c.textSecondary)
-        Chain.entries.forEach { chain ->
-            val on = place.has(chain)
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .toggleable(value = on, role = Role.Checkbox) { model.offers.place.setChain(chain, it) },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(checked = on, onCheckedChange = null)
-                Text(chain.label, Modifier.padding(start = 12.dp), fontSize = 15.sp, color = c.text)
-            }
-        }
-        Text(stringResource(Res.string.offers_not_readable), fontSize = 12.sp, color = c.textTertiary)
+    SettingsGroup(null) {
+        PlaceAndMarkets(data.place, model)
+        val place = data.place ?: return@SettingsGroup
         if (place.markets.size > 1) HomeMarket(place, model)
         if (place.has(Chain.KAUFLAND)) KauflandStore(place.kauflandStoreName, model)
         if (place.has(Chain.PENNY)) {
@@ -119,6 +92,38 @@ internal fun ShoppingSettings(data: FamilyData, model: AppModel) {
         Text(stringResource(Res.string.offers_rules), fontSize = 12.sp, color = c.textTertiary)
         if (place.rejected.isNotEmpty()) RejectedList(place.rejected, model)
     }
+}
+
+/** Address and ticked markets: the part of Einkauf that the first-start setup asks for too. */
+@Composable
+internal fun PlaceAndMarkets(place: ShoppingPlace?, model: AppModel) {
+    val c = LocalFamilyColors.current
+    var address by remember(place?.label) { mutableStateOf(place?.label.orEmpty()) }
+    OutlinedTextField(
+        value = address, onValueChange = { address = it.take(ADDRESS_MAX) },
+        label = { Text(stringResource(Res.string.offers_address_label)) },
+        singleLine = true, modifier = Modifier.fillMaxWidth(),
+    )
+    if (address.isNotBlank() && address.trim() != place?.label) {
+        Button(onClick = { model.offers.place.setAddress(address) }) {
+            Text(stringResource(Res.string.offers_address_save))
+        }
+    }
+    Text(stringResource(Res.string.offers_address_note), fontSize = 12.sp, color = c.textTertiary)
+    if (place == null) return
+    Text(stringResource(Res.string.offers_markets), fontSize = 14.sp, color = c.textSecondary)
+    Chain.entries.forEach { chain ->
+        val on = place.has(chain)
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .toggleable(value = on, role = Role.Checkbox) { model.offers.place.setChain(chain, it) },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(checked = on, onCheckedChange = null)
+            Text(chain.label, Modifier.padding(start = 12.dp), fontSize = 15.sp, color = c.text)
+        }
+    }
+    Text(stringResource(Res.string.offers_not_readable), fontSize = 12.sp, color = c.textTertiary)
 }
 
 /** Stammmarkt (docs/gestaltung/klickwege K2): where things without an offer go. */

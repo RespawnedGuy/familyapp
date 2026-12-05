@@ -62,6 +62,8 @@ adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1
 sleep 2
 seen "Ausblenden" && tap_text "Ausblenden" 3
 tap_text "Einstellungen" 15 && pass "Einstellungen geöffnet" || { fail "Einstellungen nicht erreichbar"; finish; }
+# Settings start page (Android settings guidelines): pairing lives on the page "Geräte und Abgleich".
+scroll_to "Geräte und Abgleich" && tap_text "Geräte und Abgleich" 5 || fail "\"Geräte und Abgleich\" fehlt"
 scroll_to "Handy koppeln" && tap_text "Handy koppeln" 5 && pass "Kopplung gestartet" || { fail "\"Handy koppeln\" fehlt"; finish; }
 wait_text "QR-Code zum Koppeln" 10 && pass "QR-Code wird gezeigt" || fail "QR-Code fehlt"
 adb exec-out screencap -p > "$OUT/pairing-qr-api$API.png" || true

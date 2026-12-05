@@ -168,17 +168,20 @@ fun ago(thenMs: Long, nowMs: Long): String {
 }
 
 @Composable
-fun SettingsGroup(title: String, content: @Composable () -> Unit) {
+fun SettingsGroup(title: String?, content: @Composable () -> Unit) {
     val c = LocalFamilyColors.current
     Column(
         Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(Radius.Card))
             .background(c.card).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            title, Modifier.semantics { heading() },
-            fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.text,
-        )
+        // Without a title on settings pages: the top bar already names the page.
+        if (title != null) {
+            Text(
+                title, Modifier.semantics { heading() },
+                fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.text,
+            )
+        }
         content()
     }
 }

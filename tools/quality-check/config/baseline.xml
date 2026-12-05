@@ -4,12 +4,10 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:GermanDateParser.kt$GermanDateParser$fun find(text: String, today: LocalDate): List&lt;FoundDate&gt;</ID>
     <ID>CyclomaticComplexMethod:Screens.kt$@Composable fun FamilyScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reducedMotion: Boolean)</ID>
-    <ID>CyclomaticComplexMethod:SettingsScreen.kt$@Composable fun SettingsScreen(data: FamilyData, model: AppModel, updates: UpdateController?, versionName: String)</ID>
     <ID>ForEachOnRange:Screens.kt$0 until PERSON_COLOR_COUNT</ID>
     <ID>FunctionNaming:MainViewController.kt$fun MainViewController(): UIViewController</ID>
     <ID>LongMethod:Cards.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader?)</ID>
     <ID>LongMethod:Screens.kt$@Composable fun FamilyScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reducedMotion: Boolean)</ID>
-    <ID>LongMethod:SettingsScreen.kt$@Composable fun SettingsScreen(data: FamilyData, model: AppModel, updates: UpdateController?, versionName: String)</ID>
     <ID>LongParameterList:App.kt$( data: FamilyData, model: AppModel, photos: PhotoLoader?, reducedMotion: Boolean, updates: UpdateController?, versionName: String, )</ID>
     <ID>LongParameterList:Cards.kt$( data: FamilyData, selectedId: String?, origin: Origin?, question: String, prefix: String?, allowNone: Boolean, onPick: (String?) -&gt; Unit, )</ID>
     <ID>LongParameterList:Cards.kt$( item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader?, showAssignee: Boolean, takeOver: Boolean, )</ID>
@@ -77,10 +75,6 @@
     <ID>MagicNumber:PreviewData.kt$PreviewData$30</ID>
     <ID>MagicNumber:PreviewData.kt$PreviewData$410</ID>
     <ID>MagicNumber:PreviewData.kt$PreviewData$840</ID>
-    <ID>MagicNumber:SettingsScreen.kt$10</ID>
-    <ID>MagicNumber:SettingsScreen.kt$100</ID>
-    <ID>MagicNumber:SettingsScreen.kt$5</ID>
-    <ID>MagicNumber:SettingsScreen.kt$50</ID>
     <ID>MagicNumber:Theme.kt$0xFF2C7A4B</ID>
     <ID>MagicNumber:Theme.kt$Motion$0.05f</ID>
     <ID>MagicNumber:Theme.kt$Motion$0.1f</ID>
@@ -204,21 +198,6 @@
     <ID>MaxLineLength:Screens.kt$if (onRemove != null) TextButton(onClick = onRemove) { Text("Aus der Familie entfernen", color = c.overdue) }</ID>
     <ID>MaxLineLength:Screens.kt$if (unowned == 0) "Im Eingang ist alles verteilt." else "Im Eingang gehören $unowned Dinge noch niemandem."</ID>
     <ID>MaxLineLength:Screens.kt$val open = if (load.overdue &gt; 0) "${load.open} · ${load.overdue} überfällig" else "${load.open} offen"</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$"Aus: Sprache wird nur auf dem Handy erkannt. Ein: Fehlt das Offline-Sprachpaket, darf Google online erkennen."</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$"Die Daten liegen geschützt im App-Speicher. Zusätzlich schreibt die App nach jeder Änderung eine verschlüsselte Sicherung mit allen Fotos in einen Ordner deiner Wahl, z. B. einen Synology-Drive-Ordner."</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$"Prototyp. Alles bleibt auf diesem Gerät, keine Cloud, keine KI. Die App vibriert nicht. Kopplung mit anderen Handys folgt im nächsten Update."</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$"Schneller als die App: Schnellkachel „Erfassen“ in den Schnelleinstellungen, langes Drücken aufs App-Symbol, oder „Teilen“ aus Mail und Galerie."</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$"Schreib ihn auf Papier. Ohne diesen Code lässt sich die Sicherung auf einem neuen Handy nicht öffnen, auch nicht von uns."</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$"Wähle den Ordner, in dem die Sicherung liegt. Der jetzige Stand wird vorher aufbewahrt und lässt sich zurückholen."</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 96.dp)</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Dein Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$RadioButton(selected = s.firstCaptureAction == action, onClick = { model.setFirstCaptureAction(action) })</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$Text("${it.trigger}: ${formatMs(it.ms)} · ${ago(it.atMs, model.repo.now())}", fontSize = 12.sp, color = c.textTertiary)</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$Text("Karten mit einem Tap erledigt: $one von $all (${one * 100 / all} %, Ziel ≥ 70 %).", fontSize = 14.sp, color = c.text)</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$Text("Kein Konto, keine E-Mail. Alles liegt nur auf diesem Handy.", fontSize = 12.sp, color = c.textTertiary)</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$Text(code, fontSize = 20.sp, color = c.text, fontFamily = FontFamily.Monospace, modifier = Modifier.semantics { contentDescription = code.toList().joinToString(" ") })</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$TextButton(onClick = { model.restoreSnapshot() }) { Text("Stand vor der Wiederherstellung zurückholen") }</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$val last = s.lastBackupMs?.let { "Zuletzt gesichert: ${ago(it, model.repo.now())}" } ?: "Noch nicht gesichert."</ID>
     <ID>MaxLineLength:TextStore.kt$NewerSchemaException$IllegalStateException("Die Daten stammen aus einer neueren App-Version (Format $found, diese App kennt $CURRENT_SCHEMA).")</ID>
     <ID>MaxLineLength:UpdateController.kt$UpdateController$when</ID>
     <ID>MaxLineLength:UpdateManifest.kt$UpdateManifestParser$manifest.sizeBytes &lt;= 0 || manifest.sizeBytes &gt; MAX_APK_BYTES -&gt; ManifestResult.Invalid("ungültige Dateigröße")</ID>

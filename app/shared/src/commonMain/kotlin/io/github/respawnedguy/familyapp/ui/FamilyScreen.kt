@@ -54,6 +54,7 @@ import io.github.respawnedguy.familyapp.domain.offers.MarketOffers
 import io.github.respawnedguy.familyapp.domain.offers.Offer
 import io.github.respawnedguy.familyapp.domain.offers.OfferList
 import io.github.respawnedguy.familyapp.presentation.AppModel
+import io.github.respawnedguy.familyapp.presentation.SettingsPage
 import io.github.respawnedguy.familyapp.presentation.FamilySection
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.family_member_self
@@ -294,7 +295,10 @@ private fun LazyListScope.offersItems(
         data.place == null -> item {
             Column {
                 EmptyNote(stringResource(Res.string.offers_all_no_place))
-                TextButton(onClick = { model.openSettings() }, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(
+                    onClick = { model.openSettings(SettingsPage.SHOPPING) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
                     Text(stringResource(Res.string.offers_set_place))
                 }
             }

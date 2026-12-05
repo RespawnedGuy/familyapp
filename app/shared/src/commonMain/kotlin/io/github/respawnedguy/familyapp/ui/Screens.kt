@@ -57,6 +57,7 @@ import io.github.respawnedguy.familyapp.domain.PERSON_COLOR_COUNT
 import io.github.respawnedguy.familyapp.domain.Views
 import io.github.respawnedguy.familyapp.domain.Load
 import io.github.respawnedguy.familyapp.presentation.AppModel
+import io.github.respawnedguy.familyapp.presentation.SettingsPage
 
 internal val ListPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)
 
@@ -77,7 +78,7 @@ internal fun LocalOnlyCard(model: AppModel) {
             fontSize = 14.sp, color = c.textSecondary,
         )
         val setup: @Composable () -> Unit = {
-            OutlinedButton(onClick = { model.openSettings(); model.chooseBackupFolder() }) {
+            OutlinedButton(onClick = { model.openSettings(SettingsPage.BACKUP); model.chooseBackupFolder() }) {
                 Text(stringResource(Res.string.local_only_setup))
             }
         }
