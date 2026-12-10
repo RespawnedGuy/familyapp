@@ -6,7 +6,8 @@ struct iOSApp: App {
     var body: some Scene {
         WindowGroup {
             ComposeView()
-                .ignoresSafeArea(.keyboard) // Compose handles the keyboard itself
+                // Compose draws behind the bars and pads itself (statusBarsPadding, imePadding).
+                .ignoresSafeArea()
         }
     }
 }

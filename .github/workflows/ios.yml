@@ -55,14 +55,13 @@ jobs:
           xcodegen --version
 
       - name: commonTest in the iOS simulator
-        continue-on-error: true # TEMP while the first iOS failures are fixed
         run: |
           set -o pipefail
           mkdir -p ../logs
           ./gradlew --no-daemon :shared:iosSimulatorArm64Test 2>&1 | tee ../logs/ios-test.txt
 
       - name: Show test failures
-        if: always()
+        if: failure()
         run: |
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
