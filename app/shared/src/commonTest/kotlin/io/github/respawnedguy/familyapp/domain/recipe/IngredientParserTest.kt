@@ -49,4 +49,12 @@ class IngredientParserTest {
         assertFalse(IngredientParser.looksLikeMeasuredIngredient("In 20 Minuten fertig und super lecker für die ganze Familie"))
         assertNull(IngredientParser.parse("Folgt mir für mehr").amount)
     }
+
+    // Same result on JVM and iOS (Kotlin/Native regexes see UTF-16 units, not code points).
+    @Test fun emojiAndSymbolsGoBoldLettersStay() {
+        assertEquals("Ofengemüse", IngredientParser.clean("Ofengemüse 🥕"))
+        assertEquals("2 Tomaten", IngredientParser.clean("2 Tomaten 🍅❤️"))
+        assertEquals("Lecker gut", IngredientParser.clean("Lecker ★ gut"))
+        assertEquals("𝗭𝘂𝘁𝗮𝘁𝗲𝗻:", IngredientParser.clean("𝗭𝘂𝘁𝗮𝘁𝗲𝗻:"))
+    }
 }

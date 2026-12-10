@@ -8,7 +8,7 @@ name: iOS
 
 on:
   push:
-    branches: [main, "claude/project-thread-ii5tlg"] # TEMP branch trigger, removed before the PR
+    branches: [main, "claude/project-thread-ii5tlg"] # TEMP
     paths:
       - "app/**"
       - ".github/workflows/ios.yml"
