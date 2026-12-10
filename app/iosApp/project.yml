@@ -36,6 +36,8 @@ targets:
         PRODUCT_NAME: FamilyApp
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Kotlin builds iosSimulatorArm64 only (no iosX64), so the simulator build is arm64 only.
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
         GENERATE_INFOPLIST_FILE: NO
         # The Gradle build phase writes outside the sandbox (shared/build).
         ENABLE_USER_SCRIPT_SANDBOXING: NO

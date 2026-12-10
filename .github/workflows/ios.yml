@@ -77,7 +77,11 @@ jobs:
                           continue
                       seen.add(key)
                       print("=====", case.get("classname"), case.get("name"))
-                      print("\n".join(text.splitlines()[:40]))
+                      lines = text.splitlines()
+                      print("\n".join(lines[:6]))
+                      for i, line in enumerate(lines):
+                          if "Caused by" in line:
+                              print("\n".join(lines[i:i + 8]))
           PY
 
       - name: Generate Xcode project
@@ -91,8 +95,8 @@ jobs:
           xcodebuild -project iosApp.xcodeproj -scheme iosApp -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/sim MARKETING_VERSION=$VERSION_NAME CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ../../logs/xcode-sim.txt | grep -E "error|warning: .*Shared|BUILD" || true
-          test -d build/sim/Build/Products/Debug-iphonesimulator/FamilyApp.app
+            CODE_SIGNING_ALLOWED=NO build > ../../logs/xcode-sim.txt 2>&1 || { tail -150 ../../logs/xcode-sim.txt; exit 1; }
+          grep -E "warning: .*Shared|BUILD" ../../logs/xcode-sim.txt || true
 
       - name: Start in the simulator (smoke test)
         working-directory: app/iosApp
@@ -126,7 +130,7 @@ jobs:
           xcodebuild -project iosApp.xcodeproj -scheme iosApp -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath build/device MARKETING_VERSION=$VERSION_NAME CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ../../logs/xcode-device.txt | grep -E "error|BUILD" || true
+            CODE_SIGNING_ALLOWED=NO build > ../../logs/xcode-device.txt 2>&1 || { tail -150 ../../logs/xcode-device.txt; exit 1; }
           APP=build/device/Build/Products/Release-iphoneos/FamilyApp.app
           test -d "$APP"
           mkdir -p Payload && cp -R "$APP" Payload/
@@ -234,7 +238,7 @@ jobs:
             -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
             MARKETING_VERSION=$VERSION_NAME CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            archive 2>&1 | tee ../../logs/xcode-archive.txt | grep -E "error|BUILD|ARCHIVE" || true
+            archive > ../../logs/xcode-archive.txt 2>&1 || { tail -150 ../../logs/xcode-archive.txt; exit 1; }
           test -d build/FamilyApp.xcarchive
 
       - name: Upload to TestFlight
