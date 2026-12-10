@@ -121,4 +121,6 @@ jobs:
           path: |
             dist/
             logs/
+            app/shared/build/test-results/
+            app/shared/build/reports/tests/
           if-no-files-found: ignore
