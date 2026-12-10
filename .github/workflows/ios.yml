@@ -121,8 +121,11 @@ jobs:
             exit 1
           fi
           echo "App still running after 25 s."
+          # Small copy in the log for reviewers who cannot open artifacts.
+          sips -Z 480 ../../dist/ios-simulator-start.png --out "$RUNNER_TEMP/small.png" > /dev/null
+          echo "SCREENSHOT_BASE64_BEGIN"; base64 -i "$RUNNER_TEMP/small.png"; echo "SCREENSHOT_BASE64_END"
 
-      - name: Keep screenshot, IPA and logs
+      - name: Keep screenshot and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
