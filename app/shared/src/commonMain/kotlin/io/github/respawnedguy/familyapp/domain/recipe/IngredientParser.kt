@@ -67,7 +67,9 @@ object IngredientParser {
     private const val LOW_SURROGATE = 0xDC00
     private const val SURROGATE_BITS = 10
     private const val SUPPLEMENTARY = 0x10000
-    private val EMOJI_PLANE = 0x1F000..0x1FFFF
+    private const val EMOJI_FIRST = 0x1F000
+    private const val EMOJI_LAST = 0x1FFFF
+    private val EMOJI_PLANE = EMOJI_FIRST..EMOJI_LAST
     private const val VARIATION_SELECTOR = '\uFE0F'
     private const val GROUP_MAX = 3
     private const val GROUP_UNIT = 4
