@@ -53,7 +53,6 @@ object IngredientParser {
 
     /** Bullets, list markers and decorative symbols at the start of a line. */
     private val LEADING_DECORATION = Regex("""^[\s\-–—•*·▪►▶✓✔✅☑➡👉🔸🔹◾◽▫️]+""")
-    private val SYMBOLS = Regex("""\p{So}|\p{Cs}|️""")
     private val GLUED_UNIT = Regex("""(\d)([A-Za-zÄÖÜäöüß])""")
     private val SPACES = Regex("""\s+""")
     private val BRACKETS = Regex("""\(([^)]*)\)""")
@@ -64,6 +63,14 @@ object IngredientParser {
     private val TRAILING_AMOUNT =
         Regex("""^(.+?)[,:]?\s+($NUMBER)(?:\s*(?:-|–|bis)\s*($NUMBER))?\s*([A-Za-zÄÖÜäöüß.]*)$""")
 
+    private const val HIGH_SURROGATE = 0xD800
+    private const val LOW_SURROGATE = 0xDC00
+    private const val SURROGATE_BITS = 10
+    private const val SUPPLEMENTARY = 0x10000
+    private const val EMOJI_FIRST = 0x1F000
+    private const val EMOJI_LAST = 0x1FFFF
+    private val EMOJI_PLANE = EMOJI_FIRST..EMOJI_LAST
+    private const val VARIATION_SELECTOR = '\uFE0F'
     private const val GROUP_MAX = 3
     private const val GROUP_UNIT = 4
 
@@ -110,12 +117,35 @@ object IngredientParser {
 
     fun clean(line: String): String = line
         .replace(LEADING_DECORATION, "")
-        .replace(SYMBOLS, " ")
+        .let(::symbolsToSpaces)
         .replace(' ', ' ')
         // glued unit after number: "250g" -> "250 g", but keep "1/2"
         .replace(GLUED_UNIT, "$1 $2")
         .replace(SPACES, " ")
         .trim()
+
+    /**
+     * Emoji and other symbols become spaces. Not a regex: Kotlin/Native (iOS) matches UTF-16 units,
+     * so \p{So} misses emoji outside the BMP there. Supplementary letters (Instagram's bold
+     * "𝗭𝘂𝘁𝗮𝘁𝗲𝗻") stay, only the emoji planes U+1F000..U+1FFFF go.
+     */
+    private fun symbolsToSpaces(text: String): String = buildString(text.length) {
+        var i = 0
+        while (i < text.length) {
+            val c = text[i]
+            val pair = c.isHighSurrogate() && i + 1 < text.length && text[i + 1].isLowSurrogate()
+            if (pair) {
+                val high = (c.code - HIGH_SURROGATE) shl SURROGATE_BITS
+                val cp = high + (text[i + 1].code - LOW_SURROGATE) + SUPPLEMENTARY
+                if (cp in EMOJI_PLANE) append(' ') else append(c).append(text[i + 1])
+                i += 2
+            } else {
+                val symbol = c.isSurrogate() || c.category == CharCategory.OTHER_SYMBOL || c == VARIATION_SELECTOR
+                append(if (symbol) ' ' else c)
+                i++
+            }
+        }
+    }
 
     private fun takeUnit(rest: String): Pair<String?, String> {
         val trimmed = rest.trim()

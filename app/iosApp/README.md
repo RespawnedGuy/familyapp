@@ -1,5 +1,11 @@
-# iOS-App (vorbereitet)
+# iOS-App
 
-Das gemeinsame Modul `shared` hat schon die iOS-Ziele `iosArm64` und `iosSimulatorArm64` und liefert ein Framework `Shared` mit dem Einstieg `MainViewController()`.
+Das gemeinsame Modul `shared` liefert das Framework `Shared` mit dem Einstieg `MainViewController()`. Die iOS-App hier ist nur die Hülle darum (`iosApp/iOSApp.swift`).
 
-Das Xcode-Projekt wird erst auf einem Mac angelegt (Xcode nötig), z. B. über den KMP-Wizard, und ruft `MainViewController()` aus `Shared` auf. Auf Linux und Windows überspringt Gradle die iOS-Ziele.
+- **Kein Mac nötig.** Das Xcode-Projekt entsteht aus `project.yml` per [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`xcodegen generate`). `iosApp.xcodeproj` und `Info.plist` sind erzeugt, nie von Hand ändern und nie committen.
+- **CI** (`.github/workflows/ios.yml`, macOS-26-Runner, Xcode 26): alle `commonTest`-Tests im iOS-Simulator (`:shared:iosSimulatorArm64Test`), App bauen, im Simulator starten, nach 25 s muss sie noch laufen, Bildschirmfoto als Artefakt.
+- **TestFlight** (nur `main`): signiert und lädt hoch, sobald die Secrets `APPSTORE_API_KEY_ID`, `APPSTORE_API_ISSUER_ID` und `APPSTORE_API_KEY_P8` eingetragen sind. Nur interne Tester, keine Beta-Prüfung. Signatur legt Xcode über den API-Schlüssel selbst an, nichts davon liegt im Repo.
+- **App-Symbol**: `iosApp/Assets.xcassets/AppIcon.appiconset/icon-1024.png`, aus dem Android-Symbol (Haus mit Herz) abgeleitet.
+- Auf einem Mac geht es lokal genauso: `brew install xcodegen`, `cd app/iosApp && xcodegen generate`, dann `iosApp.xcodeproj` öffnen.
+
+Bekannte Kotlin/Native-Falle: Regex-Klassen wie `\p{N}` gibt es dort nicht, das ganze Objekt scheitert dann beim Start. Der iOS-Testlauf im CI fängt das ab.

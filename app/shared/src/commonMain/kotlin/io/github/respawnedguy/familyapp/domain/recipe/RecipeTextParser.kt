@@ -51,9 +51,10 @@ object RecipeTextParser {
             """rezept (unten|im video)""",
         RegexOption.IGNORE_CASE,
     )
-    private val HASHTAG_LINE = Regex("""^(?:[#@][\p{L}\p{N}_.]+\s*)+$""")
-    private val INLINE_HASHTAG = Regex("""(?<!\S)#[\p{L}\p{N}_]+""")
-    private val INLINE_MENTION = Regex("""(?<!\S)@[\p{L}\p{N}_.]+""")
+    // 0-9 instead of \p{N}: Kotlin/Native (iOS) has no \p{N} and fails the whole object at start.
+    private val HASHTAG_LINE = Regex("""^(?:[#@][\p{L}0-9_.]+\s*)+$""")
+    private val INLINE_HASHTAG = Regex("""(?<!\S)#[\p{L}0-9_]+""")
+    private val INLINE_MENTION = Regex("""(?<!\S)@[\p{L}0-9_.]+""")
 
     private const val MINUTES_PER_HOUR = 60
     private const val MAX_SUB_HEADING = 40
