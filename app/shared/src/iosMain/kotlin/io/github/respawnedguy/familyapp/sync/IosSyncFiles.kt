@@ -2,10 +2,16 @@ package io.github.respawnedguy.familyapp.sync
 
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCObjectVar
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.value
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSData
 import platform.Foundation.NSDataWritingAtomic
 import platform.Foundation.NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication
+import platform.Foundation.NSError
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSNumber
 import platform.Foundation.NSURL
@@ -13,6 +19,7 @@ import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.dataWithContentsOfFile
 import platform.Foundation.writeToFile
+import kotlin.concurrent.AtomicInt
 
 /**
  * The app's private folder on iOS: Application Support/FamilyApp, excluded from iCloud and Finder
@@ -21,14 +28,24 @@ import platform.Foundation.writeToFile
  */
 @OptIn(ExperimentalForeignApi::class)
 object IosAppFolder {
-    val path: String by lazy {
-        val fm = NSFileManager.defaultManager
-        val base = fm.URLsForDirectory(NSApplicationSupportDirectory, NSUserDomainMask).first() as NSURL
-        val dir = base.URLByAppendingPathComponent("FamilyApp")!!
-        fm.createDirectoryAtURL(dir, withIntermediateDirectories = true, attributes = null, error = null)
-        dir.setResourceValue(NSNumber(bool = true), forKey = NSURLIsExcludedFromBackupKey, error = null)
-        dir.path!!
+    private val rootPath: String by lazy {
+        val base = NSFileManager.defaultManager
+            .URLsForDirectory(NSApplicationSupportDirectory, NSUserDomainMask).first() as NSURL
+        base.URLByAppendingPathComponent("FamilyApp")!!.path!!
     }
+    private val excluded = AtomicInt(0)
+
+    /**
+     * Creates the folder and marks it as excluded from backups until both have worked once, and
+     * again whenever the folder is gone, so no later call can recreate it without the exclusion.
+     */
+    val path: String
+        get() {
+            if (excluded.value == 0 || !NSFileManager.defaultManager.fileExistsAtPath(rootPath)) {
+                excluded.value = if (createExcluded(rootPath)) 1 else 0
+            }
+            return rootPath
+        }
 
     fun file(name: String): String = "$path/$name"
 
@@ -43,11 +60,22 @@ object IosAppFolder {
 
     fun read(path: String): ByteArray? = NSData.dataWithContentsOfFile(path)?.toByteArray()
 
-    /** Atomic (temp file and rename) and protected until the first unlock. */
+    /** Atomic (temp file and rename) and protected until the first unlock; failures keep the OS reason. */
     @OptIn(BetaInteropApi::class)
-    fun write(path: String, bytes: ByteArray) {
+    fun write(path: String, bytes: ByteArray) = memScoped {
         val options = NSDataWritingAtomic or NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication
-        check(bytes.toNSData().writeToFile(path, options, null)) { "Schreiben fehlgeschlagen" }
+        val error = alloc<ObjCObjectVar<NSError?>>()
+        val written = bytes.toNSData().writeToFile(path, options, error.ptr)
+        check(written) { "Schreiben fehlgeschlagen: ${error.value?.localizedDescription ?: "unbekannt"}" }
+    }
+
+    private fun createExcluded(path: String): Boolean {
+        // A fresh URL: NSURL caches resource values, a recreated folder must get the flag anew.
+        val url = NSURL.fileURLWithPath(path, isDirectory = true)
+        val created = NSFileManager.defaultManager
+            .createDirectoryAtURL(url, withIntermediateDirectories = true, attributes = null, error = null)
+        return created &&
+            url.setResourceValue(NSNumber(bool = true), forKey = NSURLIsExcludedFromBackupKey, error = null)
     }
 }
 

@@ -90,6 +90,7 @@ class IosTcpTransport(
     private var serverPort = 0
     private var scope: CoroutineScope? = null
     private val open = AtomicInt(0)
+    private val active = mutableSetOf<PosixChannel>() // guarded by lock
 
     override fun startServer(port: Int, handler: suspend (FrameChannel) -> Unit): Int = locked {
         if (serverFd >= 0) return@locked serverPort
@@ -146,19 +147,27 @@ class IosTcpTransport(
         try {
             Sockets.prepare(client)
             channel = PosixChannel(client, maxFrameBytes, SERVER_READ_TIMEOUT_MS, preAuthTimeoutMs)
+            locked { active += channel }
             handler(channel)
         } catch (e: CancellationException) {
             throw e
         } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
             // The connection is dropped; the other side retries in its next round.
         } finally {
+            // Out of the set before closing, so stopServer never shuts down a reused descriptor.
+            if (channel != null) locked { active -= channel }
             if (channel != null) channel.close() else close(client)
             open.decrementAndGet()
         }
     }
 
+    /**
+     * Cancelling does not wake a blocking recv, so open connections are shut down as well: their
+     * reads end at once and free the slot instead of waiting for the read timeout.
+     */
     override fun stopServer() = locked {
         scope?.cancel() // the accept loop closes the listening socket when it ends
+        active.forEach { it.interrupt() }
         serverFd = -1
         serverPort = 0
         scope = null
@@ -215,6 +224,11 @@ class IosTcpTransport(
             SocketIo.readFully(fd, size).also {
                 if (++received == PRE_AUTH_FRAMES) Sockets.setReadTimeout(fd, readTimeoutMs)
             }
+        }
+
+        /** Wakes a blocked read or write; [close] still releases the descriptor. */
+        fun interrupt() {
+            if (!closed) platform.posix.shutdown(fd, platform.posix.SHUT_RDWR)
         }
 
         override fun close() {

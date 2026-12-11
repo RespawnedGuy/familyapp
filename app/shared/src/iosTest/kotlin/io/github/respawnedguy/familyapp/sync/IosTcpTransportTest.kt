@@ -1,6 +1,8 @@
 package io.github.respawnedguy.familyapp.sync
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlin.concurrent.AtomicInt
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -65,6 +67,34 @@ class IosTcpTransportTest {
         second.close()
     }
 
+    /** NE-9: stopping must not leave a silent peer holding its slot until the 10 s read timeout. */
+    @Test
+    fun stoppingTheServerEndsOpenConnectionsAtOnce(): Unit = runBlocking {
+        val entered = AtomicInt(0)
+        val ended = AtomicInt(0)
+        val port = transport.startServer(0) { channel ->
+            entered.value = 1
+            try {
+                channel.receive()
+            } finally {
+                ended.value = 1
+            }
+        }
+        val client = transport.connect("127.0.0.1:$port", 2_000, 5_000)
+        assertTrue(waitUntil { entered.value == 1 }, "server never took the connection")
+        transport.stopServer()
+        assertTrue(waitUntil { ended.value == 1 }, "the open connection kept reading after stop")
+        client.close()
+    }
+
+    private suspend fun waitUntil(condition: () -> Boolean): Boolean {
+        repeat(WAIT_STEPS) {
+            if (condition()) return true
+            delay(WAIT_STEP_MS)
+        }
+        return condition()
+    }
+
     @Test
     fun takenPortFallsBackToAFreeOne() {
         val first = echoServer()
@@ -87,5 +117,10 @@ class IosTcpTransportTest {
     fun tailscaleAddressesAreRecognised() {
         assertTrue(IosTcpTransport.isTailscale("100.101.1.2"))
         assertEquals(false, IosTcpTransport.isTailscale("192.168.1.2"))
+    }
+
+    private companion object {
+        const val WAIT_STEPS = 40
+        const val WAIT_STEP_MS = 50L
     }
 }
