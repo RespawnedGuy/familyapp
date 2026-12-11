@@ -103,6 +103,7 @@ Status: ✓ abgesichert und geprüft · ◐ abgesichert mit Restrisiko · ✗ of
 | KO-4 | I | QR-Code oder „Code als Text“ landet in einem Screenshot, einer Bildschirmaufnahme oder der Vorschau der letzten Apps | Wirkt wie KO-1 (Bestätigung nötig, 10 Minuten) | – | ✗ M2 |
 | KO-5 | E | Der Familienschlüssel geht an ein Gerät, bevor beide zugestimmt haben | `Welcome` erst nach beiden Zusagen | `SyncControllerTest.declinedPairingTransfersNothing` | ✓ |
 | KO-6 | S | Der QR-Code verweist auf ein anderes Gerät als das, mit dem man spricht | Neues Gerät prüft die Geräte-ID aus dem QR-Code | `SyncProtocolTest.joinerRefusesADeviceThatIsNotTheOneFromTheQrCode` | ✓ |
+| KO-7 | S, T, E | iPhone (11.12.2026): der Kamerascanner liest einen fremden oder präparierten QR-Code, oder die App behält Kamerazugriff | Der gescannte Text geht unverändert in dieselbe Prüfung wie auf Android (Format, Ablauf, Geheimnis, Geräte-ID, KO-1 bis KO-6). Kamera nur auf Tippen beim Koppeln, iOS fragt einmal (`NSCameraUsageDescription`), der Scanner schließt nach dem ersten Code; keine Foto- oder Bibliotheksrechte | Kopplungslogik wie oben (gemeinsamer Code); `PairingBridgeTests` (QR-Code zeigen) | ◐ Scannen nur auf einem echten iPhone prüfbar |
 
 ### Direkter Abgleich im WLAN oder Tailnet (TB2, A2)
 
@@ -116,6 +117,7 @@ Status: ✓ abgesichert und geprüft · ◐ abgesichert mit Restrisiko · ✗ of
 | NE-6 | S, R | Innerhalb der Familie kann jedes gekoppelte Gerät sich als jedes andere ausgeben und `changedBy`/`doneBy` frei setzen; „wer hat erledigt“ beruht auf Vertrauen | Keine Signatur pro Gerät (bewusste Abweichung, ADR 0006) | – | ✗ M4 |
 | NE-7 | T | Ein Familiengerät schickt bösartige Datensätze: Fotonamen mit `../`, übergroße Fotos | Fotonamen geprüft, Fotos ≤ 20 MB, Rahmen ≤ 32 MB | `SyncProtocolTest.photoNamesCannotEscapeThePhotoFolder`, `BackupFolderTest.photoNamesFromABackupCannotEscapeThePhotoFolder` | ◐ Anzahl der Datensätze unbegrenzt (gekoppeltes Gerät gilt als vertrauenswürdig) |
 | NE-8 | T | Ungültiger Kurvenpunkt im Handshake (Invalid-Curve-Angriff) oder Müll statt Handshake | Die Krypto-Bibliothek der Plattform lehnt Punkte neben der Kurve ab, Müll scheitert am Format; ohne Familienschlüssel nützte ein Treffer ohnehin nichts, weil beide Seiten flüchtige Schlüssel verwenden | **Neu:** `HandshakeTest.publicKeyOffTheCurveIsRefused` (JDK; auf Android prüft Conscrypt/BoringSSL gleich), `garbageInsteadOfHandshakeIsRefused` | ✓ |
+| NE-9 | D, I | iPhone (11.12.2026): eigener TCP-Code (BSD-Sockets) statt `java.net`; ein abgebrochener Partner beendet die App (SIGPIPE), oder Grenzen aus NE-3/NE-4 fehlen; das iPhone und Android rechnen verschiedene Schlüssel | `IosTcpTransport` mit denselben Grenzen (64 KB vor dem Handshake, 10 s, höchstens 8 Verbindungen, 32 MB danach), `SO_NOSIGPIPE` auf jeder Verbindung; lauscht nur im Vordergrund. Krypto: P-256 und AES-GCM aus CryptoKit, SHA-256/HMAC aus CommonCrypto, gleiche Bytes wie `JcaSyncCrypto`, belegt mit festen Testvektoren auf beiden Seiten. iOS fragt beim ersten Abgleich nach dem lokalen Netzwerk (`NSLocalNetworkUsageDescription`) | `IosTcpTransportTest` (Simulator), `IosSyncCryptoTest` (FIPS 180-2, RFC 4231, RFC 5869), `BridgeTests.swift` und `JcaInteropVectorsTest` (gleiche Vektoren) | ◐ Abgleich iPhone ↔ Android nur auf echten Geräten prüfbar |
 
 ### Geteilter Ordner und Sicherung (TB3, A3)
 
@@ -204,6 +206,7 @@ Neue Eingänge: Fotos aus Kamera und Bildauswahl, Sprachaufnahmen, eingetippte o
 | --- | --- | --- | --- | --- | --- |
 | GE-1 | I, S | Verlorenes Handy oder ehemaliges Familienmitglied: das Gerät behält den Familienschlüssel und kann weiter lesen und schreiben, über den geteilten Ordner sogar von überall | Keine (ADR 0006, „Grenzen“). Bildschirmsperre des Handys schützt nur vor dem Finder | – | ✗ M1, **höchstes Restrisiko** |
 | GE-2 | I | Ab Android 12 kopiert der Umzug auf ein neues Handy den App-Speicher trotz `allowBackup="false"`. Das neue Handy hätte denselben Familienschlüssel und dieselbe Geräte-ID; beide überschreiben sich im geteilten Ordner gegenseitig die Datei | **Neu:** `dataExtractionRules` schließen Cloud-Sicherung und Umzug aus; ein neues Handy wird per QR-Code gekoppelt | `verify-apk.sh` prüft `allowBackup=false` und `dataExtractionRules` in jeder APK | ✓ |
+| GE-3 | I | iPhone (11.12.2026): iCloud- oder Rechner-Sicherung nimmt Familienschlüssel, Geräte-ID und Familiendaten mit (wie GE-2) | Alle App-Dateien liegen in `Application Support/FamilyApp`, markiert mit `isExcludedFromBackup`; Schreiben atomar mit Dateischutz „bis zum ersten Entsperren“ | `IosSyncFiles.kt` (Code) | ◐ ob der direkte Umzug auf ein neues iPhone die Markierung beachtet, ist ungeprüft |
 
 ## 5. Offen
 
