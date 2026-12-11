@@ -22,7 +22,7 @@ final class CryptoKitBridgeTests: XCTestCase {
 
     func testFreshKeysAgreeWithEachOther() {
         let bridge = CryptoKitBridge()
-        let a = bridge.newKeyAgreement(), b = bridge.newKeyAgreement()
+        let a = bridge.createKeyAgreement(), b = bridge.createKeyAgreement()
         XCTAssertEqual(a.publicKeyDer.count, 91)
         XCTAssertEqual(a.agree(otherPublicKeyDer: b.publicKeyDer), b.agree(otherPublicKeyDer: a.publicKeyDer))
     }

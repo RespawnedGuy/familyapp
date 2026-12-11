@@ -8,7 +8,7 @@ import kotlin.test.assertNotEquals
 /** The CommonCrypto half of [IosSyncCrypto] against published test vectors (FIPS 180-2, RFC 4231). */
 class IosSyncCryptoTest {
     private val crypto = IosSyncCrypto(object : NativeCrypto {
-        override fun newKeyAgreement(): NativeKeyAgreement = error("not used")
+        override fun createKeyAgreement(): NativeKeyAgreement = error("not used")
         override fun aesGcmSeal(key: NSData, nonce: NSData, plaintext: NSData, aad: NSData): NSData? = null
         override fun aesGcmOpen(key: NSData, nonce: NSData, ciphertext: NSData, aad: NSData): NSData? = null
     })

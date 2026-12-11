@@ -19,7 +19,7 @@ import platform.Security.kSecRandomDefault
  * them into [SyncAuthException] like on Android.
  */
 interface NativeCrypto {
-    fun newKeyAgreement(): NativeKeyAgreement
+    fun createKeyAgreement(): NativeKeyAgreement
 
     /** Ciphertext with the 16-byte tag at the end, the same layout as javax.crypto. */
     fun aesGcmSeal(key: NSData, nonce: NSData, plaintext: NSData, aad: NSData): NSData?
@@ -83,7 +83,7 @@ class IosSyncCrypto(private val native: NativeCrypto) : SyncCrypto {
     }
 
     override fun newEphemeralKey(): EphemeralKey {
-        val pair = native.newKeyAgreement()
+        val pair = native.createKeyAgreement()
         return object : EphemeralKey {
             override val publicKey: ByteArray = pair.publicKeyDer.toByteArray()
 

@@ -10,7 +10,7 @@ final class CryptoKitBridge: NativeCrypto {
     private static let tagBytes = 16
     private static let keyBytes = 32
 
-    func newKeyAgreement() -> NativeKeyAgreement {
+    func createKeyAgreement() -> NativeKeyAgreement {
         P256Agreement(key: P256.KeyAgreement.PrivateKey())
     }
 
