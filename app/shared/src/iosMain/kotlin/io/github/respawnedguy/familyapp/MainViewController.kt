@@ -9,6 +9,7 @@ import io.github.respawnedguy.familyapp.presentation.SpeechInput
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.datetime.LocalDate
 import platform.Foundation.NSCalendar
+import platform.Foundation.NSCalendarIdentifierGregorian
 import platform.Foundation.NSCalendarUnitDay
 import platform.Foundation.NSCalendarUnitMonth
 import platform.Foundation.NSCalendarUnitYear
@@ -23,7 +24,9 @@ import platform.Foundation.writeToFile
 import platform.posix.arc4random_uniform
 
 internal fun iosToday(): LocalDate {
-    val c = NSCalendar.currentCalendar.components(NSCalendarUnitYear or NSCalendarUnitMonth or NSCalendarUnitDay, NSDate())
+    // Gregorian on purpose: LocalDate is ISO, a Buddhist or Japanese region calendar would give another year.
+    val calendar = NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian)
+    val c = calendar.components(NSCalendarUnitYear or NSCalendarUnitMonth or NSCalendarUnitDay, NSDate())
     return LocalDate(c.year.toInt(), c.month.toInt(), c.day.toInt())
 }
 

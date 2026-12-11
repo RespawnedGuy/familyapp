@@ -47,7 +47,8 @@ final class PairingBridge: NativePairing {
         AVCaptureDevice.requestAccess(for: .video) { granted in
             DispatchQueue.main.async {
                 // A screen in the middle of a transition drops a presentation silently: answer nil instead.
-                guard let top = Self.topViewController(), !top.isBeingDismissed, !top.isBeingPresented else {
+                guard let top = Self.topViewController(), !top.isBeingDismissed, !top.isBeingPresented,
+                      !(top is QrScannerViewController) else {
                     return onResult(nil)
                 }
                 guard granted else { return Self.explainCameraDenied(on: top, then: onResult) }
@@ -75,7 +76,8 @@ final class PairingBridge: NativePairing {
 
     private static func topViewController() -> UIViewController? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        var top = scenes.flatMap(\.windows).first(where: \.isKeyWindow)?.rootViewController
+        let windows = scenes.filter { $0.activationState == .foregroundActive }.flatMap(\.windows)
+        var top = (windows.first(where: \.isKeyWindow) ?? windows.first)?.rootViewController
         while let presented = top?.presentedViewController { top = presented }
         return top
     }
@@ -159,6 +161,15 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         sessionQueue.async { [session] in session.stopRunning() }
+    }
+
+    /// Closed some other way than a scan or Cancel: still answer, like a cancel.
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if let callback = onResult {
+            onResult = nil
+            callback(nil)
+        }
     }
 
     func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput objects: [AVMetadataObject],
