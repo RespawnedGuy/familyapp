@@ -49,6 +49,23 @@ class IosTcpTransportTest {
     }
 
     @Test
+    fun aFailingConnectionDoesNotStopTheServer(): Unit = runBlocking {
+        val port = transport.startServer(0) { channel ->
+            val frame = channel.receive()
+            if (frame.decodeToString() == "boom") error("handler failed")
+            channel.send(frame)
+        }
+        val first = transport.connect("127.0.0.1:$port", 2_000, 5_000)
+        first.send("boom".encodeToByteArray())
+        assertFailsWith<SyncIoException> { first.receive() }
+        first.close()
+        val second = transport.connect("127.0.0.1:$port", 2_000, 5_000)
+        second.send("ok".encodeToByteArray())
+        assertEquals("ok", second.receive().decodeToString())
+        second.close()
+    }
+
+    @Test
     fun takenPortFallsBackToAFreeOne() {
         val first = echoServer()
         val other = IosTcpTransport()

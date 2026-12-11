@@ -65,6 +65,8 @@ final class PairingBridge: NativePairing {
 /// Full-screen camera with a cancel button; closes on the first QR code it reads.
 final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
     private let session = AVCaptureSession()
+    /// Start and stop on one serial queue, so a quick cancel cannot overtake the start.
+    private let sessionQueue = DispatchQueue(label: "familyapp.qr-scanner")
     private var onResult: ((String?) -> Void)?
     private(set) var isReady = false
 
@@ -132,12 +134,12 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        DispatchQueue.global(qos: .userInitiated).async { [session] in session.startRunning() }
+        sessionQueue.async { [session] in session.startRunning() }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        session.stopRunning()
+        sessionQueue.async { [session] in session.stopRunning() }
     }
 
     func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput objects: [AVMetadataObject],

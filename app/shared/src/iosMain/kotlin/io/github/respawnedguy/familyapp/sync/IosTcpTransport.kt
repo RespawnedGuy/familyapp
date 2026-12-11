@@ -16,6 +16,7 @@ import kotlinx.cinterop.sizeOf
 import kotlinx.cinterop.toKString
 import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.value
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -102,35 +103,62 @@ class IosTcpTransport(
         serverPort
     }
 
+    /**
+     * Runs until [stopServer] cancels the scope and then closes the listening socket itself, so
+     * the descriptor is never closed while this loop may still poll or accept on it.
+     */
     private fun CoroutineScope.acceptLoop(fd: Int, handler: suspend (FrameChannel) -> Unit) {
-        while (isActive) {
-            // poll with a short timeout instead of a blocking accept: close() does not wake accept on Darwin.
-            val client = if (Sockets.waitFor(fd, POLLIN, ACCEPT_POLL_MS)) accept(fd, null, null) else -1
-            when {
-                client < 0 -> Unit
-                open.incrementAndGet() > maxConnections -> {
-                    open.decrementAndGet()
-                    close(client)
+        try {
+            while (isActive) {
+                // poll with a short timeout instead of a blocking accept: close() does not wake accept on Darwin.
+                val client = if (Sockets.waitFor(fd, POLLIN, ACCEPT_POLL_MS)) accept(fd, null, null) else -1
+                when {
+                    client < 0 -> Unit
+                    open.incrementAndGet() > maxConnections -> {
+                        open.decrementAndGet()
+                        close(client)
+                    }
+                    else -> serveLater(client, handler)
                 }
-                else -> launch { serve(client, handler) }
+            }
+        } finally {
+            close(fd)
+        }
+    }
+
+    /** A stop before the connection's coroutine started must still close it and free its slot. */
+    private fun CoroutineScope.serveLater(client: Int, handler: suspend (FrameChannel) -> Unit) {
+        val started = AtomicInt(0)
+        launch {
+            started.value = 1
+            serve(client, handler)
+        }.invokeOnCompletion {
+            if (started.value == 0) {
+                close(client)
+                open.decrementAndGet()
             }
         }
     }
 
+    /** One failing connection never ends the server: errors stay with that connection. */
     private suspend fun serve(client: Int, handler: suspend (FrameChannel) -> Unit) {
-        Sockets.prepare(client)
-        val channel = PosixChannel(client, maxFrameBytes, SERVER_READ_TIMEOUT_MS, preAuthTimeoutMs)
+        var channel: PosixChannel? = null
         try {
+            Sockets.prepare(client)
+            channel = PosixChannel(client, maxFrameBytes, SERVER_READ_TIMEOUT_MS, preAuthTimeoutMs)
             handler(channel)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") e: Exception) {
+            // The connection is dropped; the other side retries in its next round.
         } finally {
-            channel.close()
+            if (channel != null) channel.close() else close(client)
             open.decrementAndGet()
         }
     }
 
     override fun stopServer() = locked {
-        scope?.cancel()
-        if (serverFd >= 0) close(serverFd)
+        scope?.cancel() // the accept loop closes the listening socket when it ends
         serverFd = -1
         serverPort = 0
         scope = null
