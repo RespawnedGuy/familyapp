@@ -6,7 +6,7 @@ name: Quality gate
 
 on:
   push:
-    branches: [main, "claude/project-thread-ii5tlg"] # TEMP
+    branches: [main]
     paths:
       - "app/**"
       - "tools/quality-check/**"

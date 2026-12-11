@@ -9,7 +9,7 @@ name: iOS
 
 on:
   push:
-    branches: [main, "claude/project-thread-ii5tlg"] # TEMP
+    branches: [main]
     paths:
       - "app/**"
       - ".github/workflows/ios.yml"
