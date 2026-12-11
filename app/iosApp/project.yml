@@ -72,6 +72,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.respawnedguy.familyapp.tests
+        # The app's product name is FamilyApp, not the target name.
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/FamilyApp.app/FamilyApp
+        BUNDLE_LOADER: $(TEST_HOST)
         GENERATE_INFOPLIST_FILE: YES
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
         "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
