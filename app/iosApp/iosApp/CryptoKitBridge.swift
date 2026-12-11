@@ -14,20 +14,20 @@ final class CryptoKitBridge: NativeCrypto {
         P256Agreement(key: P256.KeyAgreement.PrivateKey())
     }
 
-    func aesGcmSeal(key: Data, nonce: Data, plaintext: Data, associatedData: Data) -> Data? {
+    func aesGcmSeal(key: Data, nonce: Data, plaintext: Data, aad: Data) -> Data? {
         guard key.count == Self.keyBytes, let n = try? AES.GCM.Nonce(data: nonce),
-              let box = try? AES.GCM.seal(plaintext, using: SymmetricKey(data: key), nonce: n, authenticating: associatedData)
+              let box = try? AES.GCM.seal(plaintext, using: SymmetricKey(data: key), nonce: n, authenticating: aad)
         else { return nil }
         return box.ciphertext + box.tag
     }
 
-    func aesGcmOpen(key: Data, nonce: Data, ciphertext: Data, associatedData: Data) -> Data? {
+    func aesGcmOpen(key: Data, nonce: Data, ciphertext: Data, aad: Data) -> Data? {
         guard key.count == Self.keyBytes, ciphertext.count >= Self.tagBytes,
               let n = try? AES.GCM.Nonce(data: nonce) else { return nil }
         let body = ciphertext.prefix(ciphertext.count - Self.tagBytes)
         let tag = ciphertext.suffix(Self.tagBytes)
         guard let box = try? AES.GCM.SealedBox(nonce: n, ciphertext: body, tag: tag) else { return nil }
-        return try? AES.GCM.open(box, using: SymmetricKey(data: key), authenticating: associatedData)
+        return try? AES.GCM.open(box, using: SymmetricKey(data: key), authenticating: aad)
     }
 }
 

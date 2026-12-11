@@ -22,10 +22,10 @@ interface NativeCrypto {
     fun newKeyAgreement(): NativeKeyAgreement
 
     /** Ciphertext with the 16-byte tag at the end, the same layout as javax.crypto. */
-    fun aesGcmSeal(key: NSData, nonce: NSData, plaintext: NSData, associatedData: NSData): NSData?
+    fun aesGcmSeal(key: NSData, nonce: NSData, plaintext: NSData, aad: NSData): NSData?
 
     /** Null if the key is wrong or the data was changed. */
-    fun aesGcmOpen(key: NSData, nonce: NSData, ciphertext: NSData, associatedData: NSData): NSData?
+    fun aesGcmOpen(key: NSData, nonce: NSData, ciphertext: NSData, aad: NSData): NSData?
 }
 
 interface NativeKeyAgreement {

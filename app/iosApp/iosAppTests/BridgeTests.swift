@@ -31,13 +31,13 @@ final class CryptoKitBridgeTests: XCTestCase {
         let bridge = CryptoKitBridge()
         let key = Data(0..<32), nonce = Data(100..<112), aad = Data("familyapp-frame-v1".utf8)
         let plain = Data("Hallo Familie".utf8)
-        XCTAssertEqual(bridge.aesGcmSeal(key: key, nonce: nonce, plaintext: plain, associatedData: aad), hex(sealed))
-        XCTAssertEqual(bridge.aesGcmOpen(key: key, nonce: nonce, ciphertext: hex(sealed), associatedData: aad), plain)
+        XCTAssertEqual(bridge.aesGcmSeal(key: key, nonce: nonce, plaintext: plain, aad: aad), hex(sealed))
+        XCTAssertEqual(bridge.aesGcmOpen(key: key, nonce: nonce, ciphertext: hex(sealed), aad: aad), plain)
         var changed = hex(sealed)
         changed[changed.count - 1] ^= 1
-        XCTAssertNil(bridge.aesGcmOpen(key: key, nonce: nonce, ciphertext: changed, associatedData: aad))
-        XCTAssertNil(bridge.aesGcmOpen(key: Data(count: 32), nonce: nonce, ciphertext: hex(sealed), associatedData: aad))
-        XCTAssertNil(bridge.aesGcmOpen(key: key, nonce: nonce, ciphertext: Data(count: 3), associatedData: aad))
+        XCTAssertNil(bridge.aesGcmOpen(key: key, nonce: nonce, ciphertext: changed, aad: aad))
+        XCTAssertNil(bridge.aesGcmOpen(key: Data(count: 32), nonce: nonce, ciphertext: hex(sealed), aad: aad))
+        XCTAssertNil(bridge.aesGcmOpen(key: key, nonce: nonce, ciphertext: Data(count: 3), aad: aad))
     }
 
     private func hex(_ text: String) -> Data {

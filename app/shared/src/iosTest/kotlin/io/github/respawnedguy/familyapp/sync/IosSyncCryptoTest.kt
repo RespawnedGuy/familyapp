@@ -9,8 +9,8 @@ import kotlin.test.assertNotEquals
 class IosSyncCryptoTest {
     private val crypto = IosSyncCrypto(object : NativeCrypto {
         override fun newKeyAgreement(): NativeKeyAgreement = error("not used")
-        override fun aesGcmSeal(key: NSData, nonce: NSData, plaintext: NSData, associatedData: NSData): NSData? = null
-        override fun aesGcmOpen(key: NSData, nonce: NSData, ciphertext: NSData, associatedData: NSData): NSData? = null
+        override fun aesGcmSeal(key: NSData, nonce: NSData, plaintext: NSData, aad: NSData): NSData? = null
+        override fun aesGcmOpen(key: NSData, nonce: NSData, ciphertext: NSData, aad: NSData): NSData? = null
     })
 
     private fun hex(bytes: ByteArray) = bytes.joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
