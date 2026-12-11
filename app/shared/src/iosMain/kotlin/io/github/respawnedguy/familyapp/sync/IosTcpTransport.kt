@@ -25,6 +25,10 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSLock
+import platform.darwin.freeifaddrs
+import platform.darwin.getifaddrs
+import platform.darwin.ifaddrs
+import platform.darwin.inet_ntop
 import platform.posix.AF_INET
 import platform.posix.EINPROGRESS
 import platform.posix.F_GETFL
@@ -51,13 +55,9 @@ import platform.posix.connect
 import platform.posix.errno
 import platform.posix.fcntl
 import platform.posix.freeaddrinfo
-import platform.posix.freeifaddrs
 import platform.posix.getaddrinfo
-import platform.posix.getifaddrs
 import platform.posix.getsockname
 import platform.posix.getsockopt
-import platform.posix.ifaddrs
-import platform.posix.inet_ntop
 import platform.posix.listen
 import platform.posix.poll
 import platform.posix.pollfd

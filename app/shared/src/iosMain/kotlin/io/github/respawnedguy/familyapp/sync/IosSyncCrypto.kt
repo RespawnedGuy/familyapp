@@ -55,7 +55,7 @@ class IosSyncCrypto(private val native: NativeCrypto) : SyncCrypto {
     @OptIn(ExperimentalUnsignedTypes::class)
     override fun sha256(data: ByteArray): ByteArray {
         val out = UByteArray(DIGEST_BYTES)
-        val d = data.ifEmpty { ByteArray(1) }
+        val d = if (data.isEmpty()) ByteArray(1) else data
         d.usePinned { dp ->
             out.usePinned { op -> CC_SHA256(dp.addressOf(0), data.size.convert(), op.addressOf(0)) }
         }
@@ -65,8 +65,8 @@ class IosSyncCrypto(private val native: NativeCrypto) : SyncCrypto {
     override fun hmacSha256(key: ByteArray, data: ByteArray): ByteArray {
         val out = ByteArray(DIGEST_BYTES)
         // CCHmac reads nothing for length 0, but needs valid pointers: pin one-byte stand-ins.
-        val k = key.ifEmpty { ByteArray(1) }
-        val d = data.ifEmpty { ByteArray(1) }
+        val k = if (key.isEmpty()) ByteArray(1) else key
+        val d = if (data.isEmpty()) ByteArray(1) else data
         k.usePinned { kp ->
             d.usePinned { dp ->
                 out.usePinned { op ->

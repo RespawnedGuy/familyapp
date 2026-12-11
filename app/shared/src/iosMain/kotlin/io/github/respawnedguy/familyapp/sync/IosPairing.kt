@@ -18,10 +18,13 @@ interface NativePairing {
 /** [PairingPlatform] on iOS. A shared sync folder (Files app) comes later; pairing works without it. */
 class IosPairing(private val native: NativePairing) : PairingPlatform {
     override fun qrCode(text: String): QrMatrix? {
-        val modules = native.qrModules(text)?.toByteArray() ?: return null
+        val modules = native.qrModules(text)?.toByteArray() ?: ByteArray(0)
         val size = sqrt(modules.size.toDouble()).toInt()
-        if (size == 0 || size * size != modules.size) return null
-        return QrMatrix(size, BooleanArray(modules.size) { modules[it] != 0.toByte() })
+        return if (size > 0 && size * size == modules.size) {
+            QrMatrix(size, BooleanArray(modules.size) { modules[it] != 0.toByte() })
+        } else {
+            null
+        }
     }
 
     override fun scanQr(onResult: (String?) -> Unit) = native.scanQr(onResult)
