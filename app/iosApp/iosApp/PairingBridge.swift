@@ -46,12 +46,31 @@ final class PairingBridge: NativePairing {
     func scanQr(onResult: @escaping (String?) -> Void) {
         AVCaptureDevice.requestAccess(for: .video) { granted in
             DispatchQueue.main.async {
-                guard granted, let top = Self.topViewController() else { return onResult(nil) }
+                // A screen in the middle of a transition drops a presentation silently: answer nil instead.
+                guard let top = Self.topViewController(), !top.isBeingDismissed, !top.isBeingPresented else {
+                    return onResult(nil)
+                }
+                guard granted else { return Self.explainCameraDenied(on: top, then: onResult) }
                 let scanner = QrScannerViewController(onResult: onResult)
                 guard scanner.isReady else { return onResult(nil) }
                 top.present(scanner, animated: true)
             }
         }
+    }
+
+    /// Without camera access the scan cannot start; say why instead of doing nothing.
+    private static func explainCameraDenied(on top: UIViewController, then onResult: @escaping (String?) -> Void) {
+        let alert = UIAlertController(
+            title: "Kamera nicht freigegeben",
+            message: "Erlaube FamilyApp die Kamera unter Einstellungen › FamilyApp, oder füge den Code ein.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "OK", style: .cancel) { _ in onResult(nil) })
+        alert.addAction(UIAlertAction(title: "Einstellungen", style: .default) { _ in
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            onResult(nil)
+        })
+        top.present(alert, animated: true)
     }
 
     private static func topViewController() -> UIViewController? {

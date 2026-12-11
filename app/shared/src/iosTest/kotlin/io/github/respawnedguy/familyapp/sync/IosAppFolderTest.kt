@@ -25,7 +25,8 @@ class IosAppFolderTest {
     fun aRecreatedFolderIsExcludedFromBackupAgain() {
         val root = IosAppFolder.path
         assertTrue(excludedFromBackup(root))
-        fm.removeItemAtPath(root, error = null)
+        assertTrue(fm.removeItemAtPath(root, error = null), "could not remove the app folder")
+        assertTrue(!fm.fileExistsAtPath(root))
         val photos = IosAppFolder.dir("photos")
         assertTrue(fm.fileExistsAtPath(photos))
         assertTrue(excludedFromBackup(root), "folder came back without the backup exclusion")
@@ -36,15 +37,24 @@ class IosAppFolderTest {
         val error = assertFailsWith<IllegalStateException> {
             IosAppFolder.write(IosAppFolder.file("fehlt/ordner/datei"), byteArrayOf(1))
         }
-        val reason = error.message.orEmpty().substringAfter("Schreiben fehlgeschlagen: ")
-        assertTrue(reason.isNotBlank() && reason != "unbekannt", "no OS reason in: ${error.message}")
+        val message = error.message.orEmpty()
+        assertTrue(message.startsWith(WRITE_FAILED), "unexpected message: $message")
+        val reason = message.removePrefix(WRITE_FAILED)
+        assertTrue(reason.isNotBlank() && reason != "unbekannt", "no OS reason in: $message")
     }
 
     @Test
     fun writtenBytesComeBack() {
         val path = IosAppFolder.file("probe.bin")
-        IosAppFolder.write(path, byteArrayOf(1, 2, 3))
-        assertEquals(listOf<Byte>(1, 2, 3), IosAppFolder.read(path)?.toList())
-        fm.removeItemAtPath(path, error = null)
+        try {
+            IosAppFolder.write(path, byteArrayOf(1, 2, 3))
+            assertEquals(listOf<Byte>(1, 2, 3), IosAppFolder.read(path)?.toList())
+        } finally {
+            fm.removeItemAtPath(path, error = null)
+        }
+    }
+
+    private companion object {
+        const val WRITE_FAILED = "Schreiben fehlgeschlagen: "
     }
 }

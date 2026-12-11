@@ -20,11 +20,13 @@ final class CryptoKitBridgeTests: XCTestCase {
         XCTAssertNil(a.agree(otherPublicKeyDer: Data([1, 2, 3])))
     }
 
-    func testFreshKeysAgreeWithEachOther() {
+    func testFreshKeysAgreeWithEachOther() throws {
         let bridge = CryptoKitBridge()
         let a = bridge.createKeyAgreement(), b = bridge.createKeyAgreement()
         XCTAssertEqual(a.publicKeyDer.count, 91)
-        XCTAssertEqual(a.agree(otherPublicKeyDer: b.publicKeyDer), b.agree(otherPublicKeyDer: a.publicKeyDer))
+        let ab = try XCTUnwrap(a.agree(otherPublicKeyDer: b.publicKeyDer))
+        XCTAssertEqual(ab.count, 32)
+        XCTAssertEqual(ab, b.agree(otherPublicKeyDer: a.publicKeyDer))
     }
 
     func testAesGcmMatchesAndroidAndRejectsChanges() {

@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -147,7 +148,11 @@ class IosTcpTransport(
         try {
             Sockets.prepare(client)
             channel = PosixChannel(client, maxFrameBytes, SERVER_READ_TIMEOUT_MS, preAuthTimeoutMs)
-            locked { active += channel }
+            val stopped = locked {
+                active += channel
+                !currentCoroutineContext().isActive // stopServer already ran its round over [active]
+            }
+            if (stopped) channel.interrupt()
             handler(channel)
         } catch (e: CancellationException) {
             throw e
