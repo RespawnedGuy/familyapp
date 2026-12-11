@@ -30,6 +30,10 @@ targets:
         UILaunchScreen: {}
         UIRequiresFullScreen: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Pairing: the joining phone scans the QR code of the inviting one.
+        NSCameraUsageDescription: "Zum Scannen des QR-Codes, mit dem du ein Familienmitglied koppelst."
+        # Sync talks directly to the family's other devices in the WLAN or the tailnet (ADR 0003).
+        NSLocalNetworkUsageDescription: "Damit sich die Geräte deiner Familie direkt im WLAN abgleichen, ohne Server."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.respawnedguy.familyapp
@@ -43,6 +47,8 @@ targets:
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
         OTHER_LDFLAGS: [$(inherited), -framework, Shared]
+    scheme:
+      testTargets: [iosAppTests]
     preBuildScripts:
       - name: Compile Kotlin framework
         basedOnDependencyAnalysis: false
@@ -53,3 +59,19 @@ targets:
           fi
           cd "$SRCROOT/.."
           ./gradlew --no-daemon :shared:embedAndSignAppleFrameworkForXcode
+
+  # Swift tests of the parts only Swift can reach (CryptoKit, CoreImage), with fixed vectors that
+  # javax.crypto on Android gives too (JcaInteropVectorsTest). Run in the simulator by the CI.
+  iosAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: iosAppTests
+    dependencies:
+      - target: iosApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.respawnedguy.familyapp.tests
+        GENERATE_INFOPLIST_FILE: YES
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64

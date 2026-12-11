@@ -4,11 +4,12 @@ name: iOS
 # - shared compiles for iOS and all commonTest tests run in the iOS simulator
 # - the Xcode project is generated from app/iosApp/project.yml (XcodeGen)
 # - the app starts in the simulator, must stay alive, and a screenshot is kept
+# - the Swift bridges (CryptoKit, QR) pass their tests with the vectors Android uses too
 # macOS runners are free for public repositories.
 
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/project-thread-ii5tlg"] # TEMP
     paths:
       - "app/**"
       - ".github/workflows/ios.yml"
@@ -106,6 +107,7 @@ jobs:
           phones = [x for rt, xs in d.items() if "iOS" in rt for x in xs if x["name"].startswith("iPhone")]
           print(phones[-1]["udid"])')
           echo "Device: $DEVICE"
+          echo "$DEVICE" > "$RUNNER_TEMP/device"
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" build/sim/Build/Products/Debug-iphonesimulator/FamilyApp.app
@@ -123,6 +125,20 @@ jobs:
           # Small copy in the log for reviewers who cannot open artifacts.
           sips -Z 480 ../../dist/ios-simulator-start.png --out "$RUNNER_TEMP/small.png" > /dev/null
           echo "SCREENSHOT_BASE64_BEGIN"; base64 -i "$RUNNER_TEMP/small.png"; echo "SCREENSHOT_BASE64_END"
+
+      - name: Swift tests in the simulator (CryptoKit and QR bridges)
+        working-directory: app/iosApp
+        run: |
+          set -o pipefail
+          DEVICE=$(cat "$RUNNER_TEMP/device")
+          xcodebuild test -project iosApp.xcodeproj -scheme iosApp -configuration Debug \
+            -destination "id=$DEVICE" -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO \
+            > ../../logs/xcode-test.txt 2>&1 || {
+              grep -E "error:|failed|XCTAssert" ../../logs/xcode-test.txt | tail -60
+              tail -60 ../../logs/xcode-test.txt
+              exit 1
+            }
+          grep -E "Executed|Test Suite 'All tests'" ../../logs/xcode-test.txt | tail -4
 
       - name: Keep screenshot and logs
         if: always()
