@@ -11,14 +11,21 @@ import kotlinx.datetime.LocalDate
 data class PersonTile(val member: Member, val open: Int, val overdue: Int, val concerns: Boolean)
 
 object PersonTiles {
+    /**
+     * The one meaning of "offen": open tasks without appointments. An adult's are those they look
+     * after, a child's those that concern the child.
+     */
+    fun openTasks(data: FamilyData, member: Member): List<Item> = data.items.filter {
+        val theirs = if (member.kind == MemberKind.CHILD) member.id in it.people else it.assignee == member.id
+        it.status == ItemStatus.OPEN && !it.isEvent && theirs
+    }
+
     /** Every member in the order of the family list. Empty for a family of one: nothing to compare. */
     fun of(data: FamilyData, today: LocalDate): List<PersonTile> {
         if (data.members.size < 2) return emptyList()
-        val open = data.items.filter { it.status == ItemStatus.OPEN && !it.isEvent }
         return data.members.map { m ->
-            val child = m.kind == MemberKind.CHILD
-            val mine = open.filter { if (child) m.id in it.people else it.assignee == m.id }
-            PersonTile(m, mine.size, mine.count { Views.isOverdue(it, today) }, concerns = child)
+            val open = openTasks(data, m)
+            PersonTile(m, open.size, open.count { Views.isOverdue(it, today) }, concerns = m.kind == MemberKind.CHILD)
         }
     }
 }

@@ -333,7 +333,7 @@ fun TaskRow(
                             Modifier
                         },
                         color = if (overdue) c.overdue else c.textSecondary,
-                        fontSize = 13.sp,
+                        fontSize = 15.sp,
                         fontWeight = if (overdue) FontWeight.SemiBold else FontWeight.Normal,
                     )
                 }

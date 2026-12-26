@@ -27,10 +27,14 @@
     <string name="family_tab_shopping">Einkauf</string>
     <string name="family_tasks_none">Nichts offen.</string>
     <string name="family_load_title">Lastkarte</string>
-    <string name="family_load_hint">Nur feste Fristen und Termine. Antippen filtert die Liste.</string>
+    <string name="family_load_hint">Alle offenen Aufgaben, ohne Termine. Antippen filtert die Liste.</string>
     <string name="family_unowned_none">Im Eingang ist alles verteilt.</string>
     <string name="family_unowned_some">Im Eingang gehören %1$d Dinge noch niemandem.</string>
+    <string name="family_load_done">%1$d erledigt</string>
     <string name="family_open_count">%1$d offen</string>
+    <string name="family_open_count_event">%1$d offen · 1 Termin</string>
+    <string name="family_open_count_events">%1$d offen · %2$d Termine</string>
+    <string name="family_concerns_count">betrifft: %1$d offen</string>
     <string name="family_member_self">%1$s (ich)</string>
     <string name="family_people_hint">Antippen zeigt, was man über die Person wissen muss, um einzuspringen.</string>
     <string name="today_meals_more">%1$d Essensvorschläge ansehen</string>

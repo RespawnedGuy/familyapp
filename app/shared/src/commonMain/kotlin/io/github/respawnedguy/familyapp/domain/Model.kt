@@ -12,7 +12,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.serialization.Serializable
 
 /** Index into the fixed person palette (design D6). Never derived from the system theme. */
-const val PERSON_COLOR_COUNT = 4
+const val PERSON_COLOR_COUNT = 8
 
 @Serializable
 enum class MemberKind { ADULT, CHILD }
@@ -96,7 +96,6 @@ data class Item(
     val participants: List<String> = emptyList(),
     val stamp: Stamp,
 ) {
-    val hasFixedDate: Boolean get() = due != null
     val isEvent: Boolean get() = kind == ItemKind.EVENT
 
     /** The people shown as colour dots with initials, in a stable order, without duplicates. */

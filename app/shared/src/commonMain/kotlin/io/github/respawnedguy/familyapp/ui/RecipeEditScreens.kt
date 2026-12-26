@@ -122,7 +122,7 @@ internal fun EditRecipeScreen(recipe: Recipe, model: AppModel, photos: PhotoLoad
         SectionHeader(stringResource(Res.string.kitchen_fill_title))
         PasteTextCard(recipe, model, banner = false)
         TextButton(onClick = { model.kitchen.recipes.delete(recipe) }) {
-            Text(stringResource(Res.string.kitchen_delete), color = c.overdue)
+            Text(stringResource(Res.string.kitchen_delete), color = c.textSecondary)
         }
     }
 }

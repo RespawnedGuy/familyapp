@@ -79,6 +79,8 @@ class LargeFontScreensTest(private val case: Case) {
         FAMILY_PEOPLE("familie-personen"),
         FAMILY_RECIPES("familie-rezepte"),
         FAMILY_SHOPPING("familie-einkauf"),
+        RECIPE("rezept"),
+        CONTACT("kontakt"),
         UPCOMING("demnaechst"),
         SEARCH("suchen"),
         SETTINGS("einstellungen"),
@@ -337,6 +339,8 @@ private fun ScreenUnderTest(screen: LargeFontScreensTest.Screen) {
             LargeFontScreensTest.Screen.FAMILY_PEOPLE -> openSection(FamilySection.PEOPLE)
             LargeFontScreensTest.Screen.FAMILY_RECIPES -> openSection(FamilySection.RECIPES)
             LargeFontScreensTest.Screen.FAMILY_SHOPPING -> openSection(FamilySection.SHOPPING)
+            LargeFontScreensTest.Screen.RECIPE -> kitchen.openRecipe("r-kuerbis")
+            LargeFontScreensTest.Screen.CONTACT -> people.openContact("c-praxis")
             LargeFontScreensTest.Screen.UPCOMING -> select(Tab.UPCOMING)
             LargeFontScreensTest.Screen.SEARCH -> select(Tab.SEARCH)
             LargeFontScreensTest.Screen.SETTINGS -> openSettings()

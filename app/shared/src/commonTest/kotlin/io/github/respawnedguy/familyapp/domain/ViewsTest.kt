@@ -34,16 +34,31 @@ class ViewsTest {
     }
 
     @Test
-    fun loadCountsOnlyFixedDatesOfAdults() {
+    fun loadCountsEveryOpenTaskOfAdultsWithoutAppointments() {
         val d = data(
             item("a", ItemStatus.OPEN, "l", LocalDate(2026, 11, 18)),
             item("b", ItemStatus.OPEN, "l", LocalDate(2026, 11, 25)),
             item("c", ItemStatus.OPEN, "l"),
             item("d", ItemStatus.DONE, "l", LocalDate(2026, 11, 18)),
+            item("e", ItemStatus.OPEN, "l", LocalDate(2026, 11, 25)).copy(kind = ItemKind.EVENT),
         )
         val loads = Views.loads(d, friday)
         assertEquals(listOf("Nils", "Lisa"), loads.map { it.member.name })
-        assertEquals(Load(lisa, open = 2, overdue = 1), loads[1])
+        assertEquals(Load(lisa, open = 3, overdue = 1), loads[1])
+    }
+
+    @Test
+    fun openIsTheSameNumberOnHeuteAndInTheLoadCard() {
+        val d = data(
+            item("dated", ItemStatus.OPEN, "n", LocalDate(2026, 11, 18)),
+            item("undated", ItemStatus.OPEN, "n"),
+            item("event", ItemStatus.OPEN, "n", LocalDate(2026, 11, 25)).copy(kind = ItemKind.EVENT),
+            item("mias", ItemStatus.OPEN, "l").copy(concerns = "m"),
+        )
+        val tiles = PersonTiles.of(d, friday).associate { it.member.id to it.open }
+        assertEquals(mapOf("n" to 2, "l" to 1, "m" to 1), tiles)
+        Views.loads(d, friday).forEach { assertEquals(tiles[it.member.id], it.open, it.member.name) }
+        d.members.forEach { assertEquals(tiles[it.id], PersonTiles.openTasks(d, it).size, it.name) }
     }
 
     @Test

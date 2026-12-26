@@ -124,11 +124,11 @@ class CalendarTest {
     }
 
     @Test
-    fun pastAppointmentsAreNeitherOverdueNorLoad() {
+    fun appointmentsAreNeitherOverdueNorLoad() {
         val past = event("past", LocalDate(2026, 11, 27), people = listOf("l"))
         assertFalse(Views.isOverdue(past, monday))
         assertEquals(0, Views.loads(data(past), monday).first { it.member.id == "l" }.open)
-        assertEquals(1, Views.loads(data(event("soon", day(2), people = listOf("l"))), monday).first { it.member.id == "l" }.open)
+        assertEquals(0, Views.loads(data(event("soon", day(2), people = listOf("l"))), monday).first { it.member.id == "l" }.open)
     }
 
     @Test

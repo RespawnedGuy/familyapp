@@ -127,7 +127,7 @@ private fun ColumnScope.Listening(state: CaptureState.Listening, model: AppModel
         t.animateFloat(0.85f, 1.15f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse)).value
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(16.dp).scale(pulse).clip(CircleShape).background(if (state.ready) c.overdue else c.outline))
+        Box(Modifier.size(16.dp).scale(pulse).clip(CircleShape).background(if (state.ready) c.accent else c.outline))
         Text(
             stringResource(if (state.ready) Res.string.capture_listening else Res.string.capture_mic_starting),
             color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,

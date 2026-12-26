@@ -69,6 +69,7 @@ import kotlinx.datetime.LocalTime
 private const val DOT_OVERLAP = 0.3f
 private const val DEFAULT_HOUR = 9
 private const val LINE_HEIGHT = 1.2f
+private const val TIME_SCALE = 1.1f
 
 /**
  * Everyone an entry involves: colour and initial per person, overlapping like in the concept
@@ -104,20 +105,26 @@ fun personTint(data: FamilyData, item: Item): Color {
     return c.lane(first.colorIndex)
 }
 
+/** Second line of a calendar row; only [overdue] ones are red. */
+class RowNote(val text: String, val overdue: Boolean = false)
+
+private val LeadWidth = 64.dp
+
 /**
  * One calendar line: start time (or "ganztags", "Frist"), the full title and everyone involved.
  * The whole line opens the entry (Nils, 03.12.2026: no list just to look at).
  */
 @Composable
-fun CalendarRow(item: Item, data: FamilyData, own: Boolean, note: String? = null, onOpen: () -> Unit) {
+fun CalendarRow(item: Item, data: FamilyData, own: Boolean, note: RowNote? = null, onOpen: () -> Unit) {
     val c = LocalFamilyColors.current
     val large = largeFont()
     val openLabel = stringResource(Res.string.cal_open)
     val lead: @Composable (Modifier) -> Unit = { m ->
         Text(
             CalendarFormat.lead(item), m,
-            color = if (item.isEvent) c.text else c.overdue,
-            fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            color = c.text,
+            // The time is what people look for; the words "Frist" and "ganztags" stay small.
+            fontSize = if (item.hasClockTime) 17.sp else 13.sp, fontWeight = FontWeight.Bold,
         )
     }
     Row(
@@ -130,11 +137,18 @@ fun CalendarRow(item: Item, data: FamilyData, own: Boolean, note: String? = null
     ) {
         // Own appointments carry a dark stroke on the left, like in the concept.
         if (own) Box(Modifier.width(3.dp).heightIn(min = 32.dp).clip(RoundedCornerShape(2.dp)).background(c.text))
-        if (!large) lead(Modifier.width(60.dp))
+        if (!large) lead(Modifier.width(LeadWidth))
         Column(Modifier.weight(1f)) {
             if (large) lead(Modifier)
             Text(item.title, color = c.text, fontSize = 15.sp)
-            note?.let { Text(it, color = c.textSecondary, fontSize = 13.sp) }
+            note?.let {
+                Text(
+                    it.text,
+                    color = if (it.overdue) c.overdue else c.textSecondary,
+                    fontSize = if (it.overdue) 15.sp else 13.sp,
+                    fontWeight = if (it.overdue) FontWeight.SemiBold else FontWeight.Normal,
+                )
+            }
         }
         PeopleDots(data, item.people)
     }
@@ -250,6 +264,9 @@ private fun ParticipantsChip(item: Item, data: FamilyData, onPick: (List<String>
     }
 }
 
+/** Starts at a clock time, so its lead is "14:00" and not a word. */
+private val Item.hasClockTime: Boolean get() = isEvent && time != null
+
 /** One entry inside a day tile: time line with the people, title below, never cut to "Sch…". */
 @Composable
 fun TileEntry(item: Item, data: FamilyData, small: Boolean) {
@@ -259,8 +276,9 @@ fun TileEntry(item: Item, data: FamilyData, small: Boolean) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 CalendarFormat.lead(item), Modifier.weight(1f),
-                color = if (item.isEvent) c.textSecondary else c.overdue,
-                fontSize = size, fontWeight = FontWeight.Bold, maxLines = 1,
+                color = c.text,
+                fontSize = if (item.hasClockTime) size * TIME_SCALE else size,
+                fontWeight = FontWeight.Bold, maxLines = 1,
             )
             PeopleDots(data, item.people, if (small) 13.dp else 15.dp)
         }

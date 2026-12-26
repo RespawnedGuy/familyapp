@@ -172,7 +172,10 @@ private fun RecipeFacts(recipe: Recipe) {
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         recipe.totalMinutes?.let {
-            Text(stringResource(Res.string.kitchen_minutes, it), color = c.textSecondary, fontSize = 14.sp)
+            Text(
+                stringResource(Res.string.kitchen_minutes, it),
+                color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+            )
         }
         recipe.sourceUrl?.let { url ->
             val label = stringResource(Res.string.kitchen_source) + ": " + RecipeImport.host(url)
