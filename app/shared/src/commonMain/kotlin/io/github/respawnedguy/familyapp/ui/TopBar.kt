@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,9 +75,14 @@ private fun TopBar(title: String, meta: String?, data: FamilyData, onAvatar: () 
         Column(Modifier.weight(1f)) {
             FitLabel(
                 title,
-                TextStyle(color = c.text, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start),
+                TextStyle(
+                    color = c.text, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start,
+                    hyphens = Hyphens.None,
+                ),
                 Modifier.fillMaxWidth().semantics { heading() },
                 minPhysical = 18f,
+                // Names of contacts and recipes are free text: two words may take two lines.
+                maxLines = if (' ' in title) 2 else 1,
             )
             if (large && metaLines.isNotEmpty()) {
                 Text(metaLines.joinToString(" · "), color = c.textSecondary, fontSize = 13.sp)

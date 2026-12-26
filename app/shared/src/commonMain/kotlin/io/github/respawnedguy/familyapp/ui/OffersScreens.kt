@@ -281,17 +281,12 @@ internal fun ServingsChooser(servings: Int, hasServings: Boolean, onChange: (Int
     val less = stringResource(Res.string.kitchen_servings_less)
     val more = stringResource(Res.string.kitchen_servings_more)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(
-            onClick = { onChange(servings - 1) },
-            enabled = servings > RecipeViews.MIN_SERVINGS,
-            modifier = Modifier.size(56.dp, 48.dp).semantics { contentDescription = less },
-        ) { Text("−", fontSize = 20.sp) }
-        Text(label, color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-        OutlinedButton(
-            onClick = { onChange(servings + 1) },
-            enabled = servings < RecipeViews.MAX_SERVINGS,
-            modifier = Modifier.size(56.dp, 48.dp).semantics { contentDescription = more },
-        ) { Text("+", fontSize = 20.sp) }
+        StepButton("−", less, enabled = servings > RecipeViews.MIN_SERVINGS) { onChange(servings - 1) }
+        Text(
+            label, Modifier.weight(1f, fill = false),
+            color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+        )
+        StepButton("+", more, enabled = servings < RecipeViews.MAX_SERVINGS) { onChange(servings + 1) }
     }
     if (!hasServings) {
         Text(stringResource(Res.string.offers_plan_no_servings), fontSize = 12.sp, color = c.textTertiary)
