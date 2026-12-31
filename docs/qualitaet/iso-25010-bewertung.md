@@ -222,7 +222,7 @@ Sortiert nach Risiko. Jeder Punkt nennt Ziel, Abnahmekriterium und Werkzeug. Auf
 | P2-1 | Satzweiser Speicher (SQLDelight oder Room KMP) mit Änderungsprotokoll, als Unterbau für Sync | M5 wiederholt: eine Änderung schreibt < 10 KB unabhängig von der Datenmenge | SQLDelight/Room | Kapazität, Ressourcen |
 | P2-2 | Sync aus dem Spike in die App, mit Noise XX und libsodium (ADR 0003) | Konvergenztest aus dem Spike läuft gegen die App-Implementierung; fremdes Gerät abgewiesen | Spike-Tests übernehmen | Vollständigkeit, Authentizität, Nichtabstreitbarkeit |
 | P2-3 | iOS-Framework im CI kompilieren (wöchentlich, macOS-Runner kostet mehr Minuten) | `linkDebugFrameworkIosSimulatorArm64` grün | GitHub Actions macOS | Anpassbarkeit |
-| P2-4 | Personenpalette auf 8 Farben, Kontrast mit `contrast.py` nachgerechnet | Alle Paare ≥ 4,5:1, keine doppelte Farbe bis 8 Personen | Skript | Skalierbarkeit |
+| P2-4 | Personenpalette auf 8 Farben, Kontrast in `ThemeContrastTest` geprüft (umgesetzt 26.12.2026) | Alle Paare ≥ 4,5:1, keine doppelte Farbe bis 8 Personen | Skript | Skalierbarkeit |
 | P2-5 | R8 an (mit Regeln für kotlinx.serialization), Baseline Profile | APK-Größe und Kaltstart gemessen vor/nach | AGP | Ressourcen, Zeitverhalten |
 | P2-6 | DSFA und Datenschutzhinweis, Entwicklerverifizierung bei Google vor Januar 2027 | Dokument liegt vor; Installation auf zertifiziertem Gerät nach Stichtag getestet | – | Vertraulichkeit, Installierbarkeit |
 | P2-7 | 5-Personen-Test „erster Eintrag ohne Erklärung“ und Tagebuchstudie aus dem Konzept | < 60 s Median; Fragebögen wie im Konzept | – | Erkennbarkeit, Erlernbarkeit (Nutzungsqualität nach ISO 25019) |

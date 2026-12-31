@@ -172,7 +172,10 @@ private fun MarketHeader(group: MarketGroup) {
             color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
         )
         OfferList.price(group.totalCents.takeIf { group.priced > 0 })?.let {
-            Text(stringResource(Res.string.kitchen_shopping_group_total, it), color = c.textSecondary, fontSize = 14.sp)
+            Text(
+                stringResource(Res.string.kitchen_shopping_group_total, it),
+                color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+            )
         }
     }
 }

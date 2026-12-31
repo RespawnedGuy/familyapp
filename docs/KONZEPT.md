@@ -49,7 +49,7 @@ Masicampo & Baumeister (2011, JPSP): Ein konkreter Plan für ein offenes Ziel re
 | 6 Überwachen | **Gestufte Eskalation**: Frist verpasst → zuständige Person; einen Tag später → alle Mitglieder. Dazu Vertrags- und Abofristen | Ampel pro Vorgang; „Läuft von allein“-Liste | Erinnerungen, die ein Mensch senden musste |
 | 7 Emotionale Arbeit | **Nicht im Produktkern** (manuell zu pflegen, wird kaum genutzt). Nur Pflegefreies bleibt: Geburtstage aus Kontakten | – | – |
 
-- **Unsichtbar → sichtbar:** Lastkarte für Vorgänge mit fester Frist oder festem Termin: wer zuständig, welcher Stand. Delegiert heißt angenommen, Liegengelassenes ist sichtbar.
+- **Unsichtbar → sichtbar:** Lastkarte für alle offenen Aufgaben ohne Termine: wer zuständig, welcher Stand. Delegiert heißt angenommen, Liegengelassenes ist sichtbar.
 - **Grenzenlos → Zeitfenster:** Wöchentlicher 10-Minuten-Check-in mit vorbereiteter Tagesordnung, Ruhezeiten.
 - **Dauerhaft → Abschluss erlebbar:** „Erledigt bis“-Bereiche; die App sagt, was man vergessen darf.
 
@@ -190,7 +190,7 @@ Fragebogen-Angaben aus dem Gedächtnis; deutsche validierte Fassungen vor Einsat
 Größtes Risiko: Der weniger belastete Partner nutzt die App nicht.
 
 - **App wird zur Managerin-Rolle** → Zuständigkeiten aktiv verteilen, Rückfragen reihum
-- **Lastkarte löst Streit aus** → Entschieden (Nils): nur Vorgänge mit fester Frist/festem Termin; Verbindlichkeit vor Harmonie, Liegengelassenes ist sichtbar, kein heimliches Miterledigen
+- **Lastkarte löst Streit aus** → Entschieden (Nils, 26.12.2026): alle offenen Aufgaben, ohne Termine; Verbindlichkeit vor Harmonie, Liegengelassenes ist sichtbar, kein heimliches Miterledigen
 - **Erkennung liest Datum falsch** → Original angehängt, hohe Schwelle, Rückfrage statt Annahme
 - **Datenschutz** (DSGVO, Art. 9) → EU-Hosting, On-Device-OCR wo möglich, kein Training auf Nutzerdaten
 - **Benachrichtigungsflut** → Bündeln, Ruhezeiten

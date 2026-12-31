@@ -2,6 +2,7 @@ package io.github.respawnedguy.familyapp.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -16,12 +18,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.respawnedguy.familyapp.domain.CalendarFormat
@@ -72,12 +77,7 @@ private fun TopBar(title: String, meta: String?, data: FamilyData, onAvatar: () 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            FitLabel(
-                title,
-                TextStyle(color = c.text, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start),
-                Modifier.fillMaxWidth().semantics { heading() },
-                minPhysical = 18f,
-            )
+            ScreenTitle(title)
             if (large && metaLines.isNotEmpty()) {
                 Text(metaLines.joinToString(" · "), color = c.textSecondary, fontSize = 13.sp)
             }
@@ -94,3 +94,32 @@ private fun TopBar(title: String, meta: String?, data: FamilyData, onAvatar: () 
         ) { PersonDot(data.self, 36.dp) }
     }
 }
+
+/**
+ * One line that shrinks to fit. Names of contacts and recipes are free text: where even the
+ * smallest size does not fit, the title wraps between words instead of being cut off.
+ */
+@Composable
+private fun ScreenTitle(title: String) {
+    val style = LocalTextStyle.current.merge(
+        TextStyle(
+            color = LocalFamilyColors.current.text, fontSize = 30.sp, fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Start,
+        ),
+    )
+    val smallest = (TITLE_MIN / LocalDensity.current.fontScale).sp
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(Modifier.fillMaxWidth().semantics { heading() }) {
+        val width = measurer.measure(title, style.copy(fontSize = smallest), softWrap = false, maxLines = 1).size.width
+        if (width <= constraints.maxWidth) {
+            FitLabel(title, style, Modifier.fillMaxWidth(), minPhysical = TITLE_MIN)
+        } else {
+            val wrapped = style.copy(fontSize = smallest * WRAPPED_SCALE, lineHeight = smallest * WRAPPED_LINE)
+            Text(title, style = wrapped, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+private const val TITLE_MIN = 18f
+private const val WRAPPED_SCALE = 1.1f
+private const val WRAPPED_LINE = 1.35f

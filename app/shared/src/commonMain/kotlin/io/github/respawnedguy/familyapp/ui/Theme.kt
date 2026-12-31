@@ -3,6 +3,7 @@ package io.github.respawnedguy.familyapp.ui
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -35,6 +36,7 @@ import org.jetbrains.compose.resources.Font
  * - [card]: quiet grey surface for things that are settled (own tasks, rows, groups),
  * - [surface]: white with an [outline] for what is still open (inbox, fields),
  * - [chip]: secondary buttons and chips, [accent]: the one loud button per view,
+ * - [overdue]: only for what is overdue or went wrong, never for deleting or a deadline still ahead,
  * - [persons]: dots with the initial, [lanes]: the same person as a light area.
  */
 @Immutable
@@ -79,8 +81,14 @@ val LightFamilyColors = FamilyColors(
     overdue = Color(0xFFA3241C),
     overdueSoft = Color(0xFFFBE4E1),
     dueSoon = Color(0xFF8A5300),
-    persons = listOf(Color(0xFF2F5DA8), Color(0xFFA84B0C), Color(0xFF7B3FA0), Color(0xFF2C7A4B)),
-    lanes = listOf(Color(0xFFE3EAF6), Color(0xFFF5E6DB), Color(0xFFEEE3F4), Color(0xFFE0EFE5)),
+    persons = listOf(
+        Color(0xFF2F5DA8), Color(0xFFA84B0C), Color(0xFF7B3FA0), Color(0xFF2C7A4B),
+        Color(0xFF0B7285), Color(0xFFB03078), Color(0xFF6E6500), Color(0xFF6B5048),
+    ),
+    lanes = listOf(
+        Color(0xFFE3EAF6), Color(0xFFF5E6DB), Color(0xFFEEE3F4), Color(0xFFE0EFE5),
+        Color(0xFFDCEEF2), Color(0xFFF8E2EE), Color(0xFFEFEDD2), Color(0xFFEBE4E0),
+    ),
     outline = Color(0xFFD9DCE4),
     dark = false,
 )
@@ -101,8 +109,14 @@ val DarkFamilyColors = FamilyColors(
     overdue = Color(0xFFFF8A80),
     overdueSoft = Color(0xFF44201E),
     dueSoon = Color(0xFFF2B85B),
-    persons = listOf(Color(0xFF8FB0EC), Color(0xFFF0A06A), Color(0xFFC9A0E6), Color(0xFF7FCB9B)),
-    lanes = listOf(Color(0xFF1E2A40), Color(0xFF3A2A20), Color(0xFF32263E), Color(0xFF1E3328)),
+    persons = listOf(
+        Color(0xFF8FB0EC), Color(0xFFF0A06A), Color(0xFFC9A0E6), Color(0xFF7FCB9B),
+        Color(0xFF6CC5D9), Color(0xFFF59AC4), Color(0xFFCFC65A), Color(0xFFC9AFA3),
+    ),
+    lanes = listOf(
+        Color(0xFF1E2A40), Color(0xFF3A2A20), Color(0xFF32263E), Color(0xFF1E3328),
+        Color(0xFF17323A), Color(0xFF3D2231), Color(0xFF33311A), Color(0xFF332B28),
+    ),
     outline = Color(0xFF3A3F4D),
     dark = true,
 )
@@ -154,18 +168,31 @@ object Radius {
     val Sheet = 20.dp
 }
 
-@Composable
-fun FamilyTheme(content: @Composable () -> Unit) {
-    val c = if (isSystemInDarkTheme()) DarkFamilyColors else LightFamilyColors
+/**
+ * Material's roles in the app's own colours. Every tinted role is set, also those only a single
+ * Material component uses (time picker: primaryContainer), or Material's violet shows through.
+ */
+internal fun materialColors(c: FamilyColors): ColorScheme {
     val base = if (c.dark) darkColorScheme() else lightColorScheme()
-    val scheme = base.copy(
-        primary = c.accent, onPrimary = c.onAccent, background = c.background, onBackground = c.text,
-        surface = c.surface, onSurface = c.text, surfaceVariant = c.card, onSurfaceVariant = c.textSecondary,
+    return base.copy(
+        primary = c.accent, onPrimary = c.onAccent, primaryContainer = c.accent, onPrimaryContainer = c.onAccent,
+        inversePrimary = c.onAccent, secondary = c.textSecondary, onSecondary = c.background,
         secondaryContainer = c.chip, onSecondaryContainer = c.text,
-        error = c.overdue, errorContainer = c.overdueSoft, outline = c.outline, outlineVariant = c.outline,
+        tertiary = c.textSecondary, onTertiary = c.background, tertiaryContainer = c.chip, onTertiaryContainer = c.text,
+        background = c.background, onBackground = c.text, surface = c.surface, onSurface = c.text,
+        surfaceVariant = c.card, onSurfaceVariant = c.textSecondary, surfaceTint = c.accent,
+        inverseSurface = c.text, inverseOnSurface = c.background,
+        error = c.overdue, onError = c.background, errorContainer = c.overdueSoft, onErrorContainer = c.overdue,
+        outline = c.outline, outlineVariant = c.outline, surfaceBright = c.surface, surfaceDim = c.card,
         surfaceContainerLowest = c.surface, surfaceContainerLow = c.background, surfaceContainer = c.background,
         surfaceContainerHigh = c.background, surfaceContainerHighest = c.card,
     )
+}
+
+@Composable
+fun FamilyTheme(content: @Composable () -> Unit) {
+    val c = if (isSystemInDarkTheme()) DarkFamilyColors else LightFamilyColors
+    val scheme = materialColors(c)
     val shapes = Shapes(
         extraSmall = RoundedCornerShape(10.dp),
         small = RoundedCornerShape(Radius.Chip),

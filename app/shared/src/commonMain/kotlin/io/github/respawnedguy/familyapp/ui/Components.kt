@@ -144,7 +144,8 @@ fun DecisionChip(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         leading?.invoke()
-        Text(label, color = if (missing) c.textSecondary else c.text, fontSize = 14.sp)
+        // What is known (date, person) reads larger than what is still a question.
+        Text(label, color = if (missing) c.textSecondary else c.text, fontSize = if (missing) 14.sp else 16.sp)
     }
 }
 

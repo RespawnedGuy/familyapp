@@ -10,6 +10,7 @@ import io.github.respawnedguy.familyapp.data.TextStore
 import io.github.respawnedguy.familyapp.data.offers.MarketSnapshot
 import io.github.respawnedguy.familyapp.data.offers.MarketStatus
 import io.github.respawnedguy.familyapp.data.offers.OfferCache
+import io.github.respawnedguy.familyapp.domain.contacts.Contact
 import io.github.respawnedguy.familyapp.domain.offers.Chain
 import io.github.respawnedguy.familyapp.domain.offers.Offer
 import io.github.respawnedguy.familyapp.domain.offers.ShoppingPlace
@@ -130,6 +131,7 @@ object PreviewData {
         id = id,
         title = title,
         servings = 4.0,
+        totalMinutes = 35,
         ingredients = lines.map { line -> Ingredient(text = line, name = line.substringAfterLast(' ')) },
         status = RecipeStatus.CONFIRMED,
         createdMs = NOW_MS - 30 * DAY,
@@ -167,11 +169,18 @@ object PreviewData {
         ),
     )
 
+    /** Invented practice; the number is from the range reserved for fiction (030 23125 xxx). */
+    val practice = Contact(
+        id = "c-praxis", name = "Kinderarztpraxis Sonnenschein", phones = listOf("030 23125 012"),
+        createdMs = NOW_MS - 30 * DAY, createdBy = lisa.id, stamp = stamp,
+    )
+
     fun family(): FamilyData = FamilyData(
         deviceId = "preview",
         selfId = nils.id,
         members = listOf(nils, lisa, mia, oma),
         recipes = recipes,
+        contacts = listOf(practice),
         shopping = listOf(entry("s-milch", "Milch"), entry("s-brot", "Brot")),
         places = listOf(place),
         items = listOf(

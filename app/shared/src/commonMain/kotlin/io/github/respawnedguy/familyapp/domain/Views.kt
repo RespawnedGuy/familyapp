@@ -5,7 +5,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
 /**
- * One bar of the load chart ("Lastkarte"): only items with a fixed date count (Nils, 20.11.2026).
+ * One bar of the load chart ("Lastkarte"): every open task counts, appointments do not
+ * (Nils, 26.12.2026), so "offen" is the same number here, on "Heute" and under "Personen".
  * [doneThisWeek] counts everything this member finished since Monday, so done work is visible too.
  */
 data class Load(val member: Member, val open: Int, val overdue: Int, val doneThisWeek: Int = 0)
@@ -36,13 +37,9 @@ object Views {
     fun loads(data: FamilyData, today: LocalDate): List<Load> {
         val monday = DateFormat.mondayOf(today)
         return data.members.filter { it.kind == MemberKind.ADULT }.map { m ->
-            // An appointment that already took place is no load any more.
-            val fixed = data.items.filter {
-                val past = it.isEvent && it.due != null && it.due < today
-                it.status == ItemStatus.OPEN && it.assignee == m.id && it.hasFixedDate && !past
-            }
+            val open = PersonTiles.openTasks(data, m)
             val done = data.items.count { it.status == ItemStatus.DONE && it.doneBy == m.id && it.doneOn != null && it.doneOn >= monday }
-            Load(m, fixed.size, fixed.count { isOverdue(it, today) }, done)
+            Load(m, open.size, open.count { isOverdue(it, today) }, done)
         }
     }
 

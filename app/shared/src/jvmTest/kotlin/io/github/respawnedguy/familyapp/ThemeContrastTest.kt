@@ -2,10 +2,13 @@ package io.github.respawnedguy.familyapp
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import io.github.respawnedguy.familyapp.domain.PERSON_COLOR_COUNT
 import io.github.respawnedguy.familyapp.ui.DarkFamilyColors
 import io.github.respawnedguy.familyapp.ui.FamilyColors
 import io.github.respawnedguy.familyapp.ui.LightFamilyColors
+import io.github.respawnedguy.familyapp.ui.materialColors
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -19,6 +22,37 @@ class ThemeContrastTest {
 
     @Test
     fun darkThemeMeetsAa() = assertAa("dunkel", DarkFamilyColors, initial = DarkFamilyColors.background)
+
+    /** Material roles left at their default show up violet (time picker until 26.12.2026). */
+    @Test
+    fun noMaterialVioletShowsThrough() {
+        for (c in listOf(LightFamilyColors, DarkFamilyColors)) {
+            val m = materialColors(c)
+            val own = with(c) {
+                setOf(
+                    background, card, surface, chip, text, textSecondary, accent, onAccent, overdue, overdueSoft,
+                    outline,
+                )
+            }
+            val roles = mapOf(
+                "primary" to m.primary, "primaryContainer" to m.primaryContainer,
+                "onPrimaryContainer" to m.onPrimaryContainer, "inversePrimary" to m.inversePrimary,
+                "secondary" to m.secondary, "secondaryContainer" to m.secondaryContainer,
+                "onSecondaryContainer" to m.onSecondaryContainer, "tertiary" to m.tertiary,
+                "tertiaryContainer" to m.tertiaryContainer, "onTertiaryContainer" to m.onTertiaryContainer,
+                "surfaceTint" to m.surfaceTint, "error" to m.error, "errorContainer" to m.errorContainer,
+            )
+            assertEquals(emptySet(), roles.filterValues { it !in own }.keys)
+        }
+    }
+
+    @Test
+    fun everyPersonColorHasALane() {
+        for (c in listOf(LightFamilyColors, DarkFamilyColors)) {
+            assertEquals(PERSON_COLOR_COUNT, c.persons.toSet().size)
+            assertEquals(PERSON_COLOR_COUNT, c.lanes.toSet().size)
+        }
+    }
 
     private fun assertAa(name: String, c: FamilyColors, initial: Color) {
         val surfaces = mapOf(

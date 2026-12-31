@@ -7,7 +7,6 @@ import androidx.compose.ui.semantics.heading
 import io.github.respawnedguy.familyapp.domain.Views
 import io.github.respawnedguy.familyapp.resources.family_load_hint
 import io.github.respawnedguy.familyapp.resources.family_load_title
-import io.github.respawnedguy.familyapp.resources.family_open_count
 import io.github.respawnedguy.familyapp.resources.family_tasks_none
 import io.github.respawnedguy.familyapp.resources.family_unowned_none
 import io.github.respawnedguy.familyapp.resources.family_unowned_some
@@ -119,7 +118,7 @@ private fun FamilyTasks(data: FamilyData, model: AppModel, photos: PhotoLoader?,
         shown.forEach { member ->
             val open = Views.openFor(data, member.id)
             item(key = "m-${member.id}") {
-                MemberHeader(member, data, open.size) { model.people.openPortfolio(member.id) }
+                MemberHeader(member, data, openCounts(open)) { model.people.openPortfolio(member.id) }
             }
             if (open.isEmpty()) {
                 item(key = "n-${member.id}") {
@@ -139,7 +138,7 @@ private fun FamilyTasks(data: FamilyData, model: AppModel, photos: PhotoLoader?,
 
 private val TasksPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)
 
-/** Only fixed deadlines and dates; a bar filters the list below to that person. */
+/** Every open task without appointments; a bar filters the list below to that person. */
 @Composable
 private fun LoadCard(data: FamilyData, today: LocalDate, filter: String?, onFilter: (String) -> Unit) {
     val c = LocalFamilyColors.current
@@ -167,7 +166,7 @@ private fun LoadCard(data: FamilyData, today: LocalDate, filter: String?, onFilt
 }
 
 @Composable
-private fun MemberHeader(member: Member, data: FamilyData, open: Int, onClick: () -> Unit) {
+private fun MemberHeader(member: Member, data: FamilyData, counts: String, onClick: () -> Unit) {
     val c = LocalFamilyColors.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick).padding(top = 16.dp, bottom = 6.dp),
@@ -176,7 +175,7 @@ private fun MemberHeader(member: Member, data: FamilyData, open: Int, onClick: (
         PersonDot(member, 32.dp)
         Column(Modifier.padding(start = 10.dp).weight(1f)) {
             Text(memberName(member, data), color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(Res.string.family_open_count, open), color = c.textTertiary, fontSize = 12.sp)
+            Text(counts, color = c.textTertiary, fontSize = 12.sp)
         }
     }
 }
@@ -344,7 +343,7 @@ private fun OfferRow(offer: Offer, onList: Boolean, today: LocalDate, onAdd: () 
             Text(
                 price ?: stringResource(Res.string.offers_all_no_price),
                 color = if (price != null) c.text else c.textSecondary,
-                fontSize = if (price != null) 15.sp else 13.sp,
+                fontSize = if (price != null) 18.sp else 13.sp,
                 fontWeight = if (price != null) FontWeight.SemiBold else FontWeight.Normal,
             )
             val details = OfferList.details(offer, today)

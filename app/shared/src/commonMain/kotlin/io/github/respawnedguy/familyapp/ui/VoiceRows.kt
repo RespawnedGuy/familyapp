@@ -83,7 +83,7 @@ private fun RecordingRow(started: Boolean, startedAtMs: Long, model: AppModel) {
                 } else {
                     stringResource(Res.string.extras_mic_starting)
                 },
-                color = c.overdue,
+                color = c.text,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
             )

@@ -9,6 +9,8 @@ import io.github.respawnedguy.familyapp.resources.local_only_text
 import io.github.respawnedguy.familyapp.resources.local_only_title
 import org.jetbrains.compose.resources.stringResource
 import io.github.respawnedguy.familyapp.resources.Res
+import io.github.respawnedguy.familyapp.resources.family_concerns_count
+import io.github.respawnedguy.familyapp.resources.family_open_count
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.Role
@@ -18,17 +20,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,9 +51,8 @@ import io.github.respawnedguy.familyapp.domain.DateFormat
 import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.Member
 import io.github.respawnedguy.familyapp.domain.MemberKind
-import io.github.respawnedguy.familyapp.domain.PERSON_COLOR_COUNT
+import io.github.respawnedguy.familyapp.domain.PersonTiles
 import io.github.respawnedguy.familyapp.domain.Views
-import io.github.respawnedguy.familyapp.domain.Load
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.SettingsPage
 
@@ -113,7 +110,6 @@ internal fun FamilyPeople(data: FamilyData, model: AppModel) {
             }
         }
         items(data.members, key = { "p-${it.id}" }) { member ->
-            val open = Views.openFor(data, member.id)
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(c.card)
                     .clickable { model.people.openPortfolio(member.id) }.padding(start = 12.dp),
@@ -124,7 +120,10 @@ internal fun FamilyPeople(data: FamilyData, model: AppModel) {
                     Text(memberName(member, data), color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     val kind = if (member.kind == MemberKind.CHILD) "Kind" else "Erwachsen"
                     val device = if (member.hasDevice) "eigenes Handy" else "ohne eigenes Handy"
-                    Text("$kind · $device · ${open.size} offen", color = c.textTertiary, fontSize = 12.sp)
+                    val tasks = PersonTiles.openTasks(data, member).size
+                    val count = if (member.kind == MemberKind.CHILD) Res.string.family_concerns_count
+                    else Res.string.family_open_count
+                    Text("$kind · $device · ${stringResource(count, tasks)}", color = c.textTertiary, fontSize = 12.sp)
                 }
                 Text(
                     "Ändern",
@@ -182,17 +181,7 @@ private fun MemberDialog(
                 }
                 if (member != null) {
                     Text("Farbe", fontSize = 13.sp, color = c.textSecondary)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        (0 until PERSON_COLOR_COUNT).forEach { i ->
-                            Box(
-                                Modifier.size(48.dp).clip(RoundedCornerShape(24.dp))
-                                    .background(if (i == color) c.text else c.card)
-                                    .clickable { color = i }
-                                    .padding(4.dp),
-                                contentAlignment = Alignment.Center,
-                            ) { PersonDot(member.copy(colorIndex = i, name = name.ifBlank { member.name }), 40.dp) }
-                        }
-                    }
+                    ColorChoice(member.copy(name = name.ifBlank { member.name }), color) { color = it }
                 }
                 if (member == null) {
                     Text(
@@ -201,57 +190,14 @@ private fun MemberDialog(
                     )
                     InviteWithPhoneButton(onDismiss)
                 }
-                if (onRemove != null) TextButton(onClick = onRemove) { Text("Aus der Familie entfernen", color = c.overdue) }
+                if (onRemove != null) {
+                    TextButton(onClick = onRemove) { Text("Aus der Familie entfernen", color = c.textSecondary) }
+                }
             }
         },
         confirmButton = { TextButton(onClick = { if (name.isNotBlank()) onSave(name, color, kind) }) { Text("Speichern") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
     )
-}
-
-/**
- * One person in the load card. With large fonts (P1-4) name, bar and counts are stacked; side by
- * side they would push the counts off a narrow screen.
- */
-@Composable
-internal fun LoadRow(load: Load, maxOpen: Int, selected: Boolean, onClick: () -> Unit) {
-    val c = LocalFamilyColors.current
-    val open = if (load.overdue > 0) "${load.open} · ${load.overdue} überfällig" else "${load.open} offen"
-    val counts = if (load.doneThisWeek > 0) "$open · ${load.doneThisWeek} erledigt" else open
-    val countsColor = if (load.overdue > 0) c.overdue else c.textSecondary
-    val rowModifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-        .background(if (selected) c.background else c.card)
-        .clickable(onClick = onClick)
-        .padding(vertical = 6.dp, horizontal = 4.dp)
-    if (largeFont()) {
-        Column(rowModifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PersonDot(load.member, 28.dp)
-                Text(load.member.name, Modifier.weight(1f).padding(start = 8.dp), color = c.text, fontSize = 14.sp)
-            }
-            LoadBar(load, maxOpen, Modifier.fillMaxWidth())
-            Text(counts, color = countsColor, fontSize = 13.sp)
-        }
-    } else {
-        Row(rowModifier, verticalAlignment = Alignment.CenterVertically) {
-            PersonDot(load.member, 28.dp)
-            Text(load.member.name, Modifier.width(80.dp).padding(start = 8.dp), color = c.text, fontSize = 14.sp)
-            LoadBar(load, maxOpen, Modifier.weight(1f))
-            Text(counts, Modifier.padding(start = 8.dp), color = countsColor, fontSize = 13.sp)
-        }
-    }
-}
-
-@Composable
-private fun LoadBar(load: Load, maxOpen: Int, modifier: Modifier) {
-    val c = LocalFamilyColors.current
-    Box(modifier.height(14.dp).clip(RoundedCornerShape(7.dp)).background(c.background)) {
-        Row(Modifier.fillMaxHeight().fillMaxWidth(load.open.toFloat() / maxOpen)) {
-            val calm = load.open - load.overdue
-            if (calm > 0) Box(Modifier.weight(calm.toFloat()).fillMaxHeight().background(c.person(load.member.colorIndex)))
-            if (load.overdue > 0) Box(Modifier.weight(load.overdue.toFloat()).fillMaxHeight().background(c.overdue))
-        }
-    }
 }
 
 /** Family knowledge: everything ever captured, including done and dismissed things. */
@@ -285,9 +231,12 @@ fun SearchScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?) {
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(item.title, color = c.text, fontSize = 15.sp, maxLines = 2)
+                        item.due?.let {
+                            val due = DateFormat.short(it)
+                            Text(due, color = c.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             StatusLabel(item, data)
-                            item.due?.let { Text(DateFormat.short(it), color = c.textTertiary, fontSize = 12.sp) }
                             Text(ago(item.createdMs, model.repo.now()), color = c.textTertiary, fontSize = 12.sp)
                         }
                     }

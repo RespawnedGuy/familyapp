@@ -100,7 +100,7 @@ private fun ContactDetails(contact: Contact, model: AppModel) {
     val apps = model.people.apps
     contact.organization?.let { Text(it, color = c.textSecondary, fontSize = 15.sp) }
     contact.phones.forEach { phone ->
-        ActionLine(phone) {
+        PhoneLine(phone) {
             TextButton(onClick = { apps.call(phone) }) { Text(stringResource(Res.string.contact_call)) }
             TextButton(onClick = { apps.sms(phone) }) { Text(stringResource(Res.string.contact_sms)) }
         }
@@ -118,6 +118,21 @@ private fun ContactDetails(contact: Contact, model: AppModel) {
     contact.birthday?.let {
         val text = stringResource(Res.string.contact_birthday, ContactRules.formatBirthday(it))
         Text(text, color = c.text, fontSize = 15.sp)
+    }
+}
+
+/** The number large on its own line, so it never breaks beside the buttons. */
+@Composable
+private fun PhoneLine(phone: String, actions: @Composable () -> Unit) {
+    val c = LocalFamilyColors.current
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.card).padding(top = 12.dp),
+    ) {
+        Text(
+            phone, Modifier.padding(horizontal = 12.dp),
+            color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+        )
+        Row { actions() }
     }
 }
 
@@ -188,7 +203,7 @@ private fun ContactFooter(contact: Contact, data: FamilyData, model: AppModel) {
                 Text(stringResource(Res.string.contact_edit))
             }
             TextButton(onClick = { model.people.contacts.deleteContact(contact.id) }) {
-                Text(stringResource(Res.string.people_delete), color = c.overdue)
+                Text(stringResource(Res.string.people_delete), color = c.textSecondary)
             }
         }
         data.member(contact.changedBy)?.let {
@@ -237,7 +252,7 @@ private fun RoleDialog(
                     }
                 }
                 onRemove?.let {
-                    TextButton(onClick = it) { Text(stringResource(Res.string.role_remove), color = c.overdue) }
+                    TextButton(onClick = it) { Text(stringResource(Res.string.role_remove), color = c.textSecondary) }
                 }
             }
         },

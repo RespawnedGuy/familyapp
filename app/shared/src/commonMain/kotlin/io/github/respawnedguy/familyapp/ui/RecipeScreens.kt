@@ -172,7 +172,10 @@ private fun RecipeFacts(recipe: Recipe) {
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         recipe.totalMinutes?.let {
-            Text(stringResource(Res.string.kitchen_minutes, it), color = c.textSecondary, fontSize = 14.sp)
+            Text(
+                stringResource(Res.string.kitchen_minutes, it),
+                color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+            )
         }
         recipe.sourceUrl?.let { url ->
             val label = stringResource(Res.string.kitchen_source) + ": " + RecipeImport.host(url)
@@ -200,17 +203,12 @@ private fun ServingsStepper(recipe: Recipe, servings: Int, model: AppModel) {
     val less = stringResource(Res.string.kitchen_servings_less)
     val more = stringResource(Res.string.kitchen_servings_more)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(
-            onClick = { model.kitchen.setServings(servings - 1) },
-            enabled = servings > RecipeViews.MIN_SERVINGS,
-            modifier = Modifier.size(56.dp, 48.dp).semantics { contentDescription = less },
-        ) { Text("−", fontSize = 20.sp) }
-        Text(label, color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-        OutlinedButton(
-            onClick = { model.kitchen.setServings(servings + 1) },
-            enabled = servings < RecipeViews.MAX_SERVINGS,
-            modifier = Modifier.size(56.dp, 48.dp).semantics { contentDescription = more },
-        ) { Text("+", fontSize = 20.sp) }
+        StepButton("−", less, enabled = servings > RecipeViews.MIN_SERVINGS) { model.kitchen.setServings(servings - 1) }
+        Text(
+            label, Modifier.weight(1f, fill = false),
+            color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+        )
+        StepButton("+", more, enabled = servings < RecipeViews.MAX_SERVINGS) { model.kitchen.setServings(servings + 1) }
     }
 }
 

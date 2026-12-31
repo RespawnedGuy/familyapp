@@ -305,7 +305,9 @@ private fun EntryDialog(
                     }
                 }
                 if (onDelete != null) {
-                    TextButton(onClick = onDelete) { Text(stringResource(Res.string.people_delete), color = c.overdue) }
+                    TextButton(onClick = onDelete) {
+                        Text(stringResource(Res.string.people_delete), color = c.textSecondary)
+                    }
                 }
             }
         },

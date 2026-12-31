@@ -41,7 +41,7 @@ Viele Familien-Apps verschieben die Last nur: Wer die App pflegt, wird zur Haush
 
 - **Erfassen kostet fast nichts.** Sprache, Foto oder Teilen aus jeder App. Kein Pflichtfeld, keine Kategorie. Ziel: Die Aufnahme läuft spätestens 2 Sekunden nach dem Entsperren.
 - **Vorschläge kommen von festen Regeln, die Entscheidung bleibt beim Menschen.** Die App schlägt vor, wen es betrifft und bis wann. Wer sich kümmert, entscheidet die Familie. Was nicht eindeutig ist, bleibt offen, bis jemand bestätigt oder löscht (Human in the Loop).
-- **Verantwortung wird sichtbar.** Alle sehen die Stapel aller. Die Lastkarte zeigt, wer welche festen Fristen trägt. Verpasste Fristen gehen erst an die zuständige Person, einen Tag später an alle.
+- **Verantwortung wird sichtbar.** Alle sehen die Stapel aller. Die Lastkarte zeigt, wer wie viele offene Aufgaben trägt. Verpasste Fristen gehen erst an die zuständige Person, einen Tag später an alle.
 
 Jede Funktion hängt an einer Phase des Mental Load und hat eine Messgröße. Details und Quellen: [Konzept](docs/KONZEPT.md).
 
@@ -75,7 +75,7 @@ Jede Aufgabe kann später Fotos, Sprachnotizen, Links, einen Ort und eine Notiz 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/bilder/readme/lastkarte-dunkel.png"><img src="docs/bilder/readme/lastkarte-hell.png" width="220" align="right" alt="Lastkarte: Fristen und Überfälliges je Person"></picture>
 
-Die Lastkarte zeigt für feste Fristen und Termine, wer wie viel trägt und was überfällig ist. Darunter liegen die Stapel aller Personen, für alle sichtbar.
+Die Lastkarte zeigt, wer wie viele offene Aufgaben trägt und was überfällig ist. Darunter liegen die Stapel aller Personen, für alle sichtbar.
 
 Verpasst jemand eine Frist, erinnert die App erst die zuständige Person und einen Tag später alle.
 

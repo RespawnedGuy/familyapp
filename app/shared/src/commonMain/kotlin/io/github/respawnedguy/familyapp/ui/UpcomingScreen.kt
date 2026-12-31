@@ -49,6 +49,7 @@ import io.github.respawnedguy.familyapp.domain.CalendarDay
 import io.github.respawnedguy.familyapp.domain.CalendarFormat
 import io.github.respawnedguy.familyapp.domain.DateFormat
 import io.github.respawnedguy.familyapp.domain.FamilyData
+import io.github.respawnedguy.familyapp.domain.Item
 import io.github.respawnedguy.familyapp.domain.Reminder
 import io.github.respawnedguy.familyapp.domain.ReminderKind
 import io.github.respawnedguy.familyapp.domain.ReminderPlanner
@@ -107,17 +108,21 @@ private fun LazyListScope.listItems(data: FamilyData, today: LocalDate, onOpen: 
     if (overdue.isNotEmpty()) {
         item(key = 3) { SectionHeader(stringResource(Res.string.upcoming_overdue), overdue.size) }
         items(overdue, key = { "o-${it.id}" }) { item ->
-            CalendarRow(item, data, own = false, note = DateFormat.overdue(item.due!!, today)) { onOpen(item.id) }
+            CalendarRow(item, data, own = false, note = overdueNote(item, today)) { onOpen(item.id) }
         }
     }
     if (days.isEmpty()) item(key = 4) { EmptyNote(stringResource(Res.string.upcoming_empty)) }
     days.forEach { day ->
         item(key = "d-${day.date}") { DayHeading(day.date, today) }
         items(day.entries, key = { "l-${it.id}" }) { item ->
-            CalendarRow(item, data, own = data.selfId in item.people, note = Calendar.note(item)) { onOpen(item.id) }
+            val note = Calendar.note(item)?.let { RowNote(it) }
+            CalendarRow(item, data, own = data.selfId in item.people, note = note) { onOpen(item.id) }
         }
     }
 }
+
+private fun overdueNote(item: Item, today: LocalDate): RowNote? =
+    item.due?.let { DateFormat.overdue(it, today) }?.let { RowNote(it, overdue = true) }
 
 /** What every tile needs: the data, today for the "Heute" frame, and what a tap opens. */
 private class TileContext(val data: FamilyData, val today: LocalDate, val onDay: (LocalDate) -> Unit)

@@ -213,7 +213,7 @@ private fun UrgentRow(r: Reminder, data: FamilyData, planner: ReminderPlanner, m
         Column(Modifier.weight(1f)) {
             Text(r.title, fontSize = 15.sp, color = c.text, fontWeight = FontWeight.Medium)
             val color = if (r.kind == ReminderKind.DUE_TODAY) c.textSecondary else c.overdue
-            Text(planner.reason(r, data), fontSize = 13.sp, color = color)
+            Text(planner.reason(r, data), fontSize = 15.sp, color = color)
         }
         if (othersOverdue) Button(onClick = { model.takeOver(item) }) { Text(stringResource(Res.string.cal_apply)) }
         else PeopleDots(data, item.people)
