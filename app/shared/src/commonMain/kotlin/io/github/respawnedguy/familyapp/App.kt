@@ -388,8 +388,10 @@ private fun RowScope.NavItem(tab: Tab, icon: ImageVector, selected: Boolean, bad
             if (badge > 0) {
                 Text(
                     badge.toString(),
-                    Modifier.align(Alignment.TopEnd).clip(CircleShape).background(c.accent).padding(horizontal = 5.dp),
-                    color = c.onAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    // Beside the icon, not on it: low line height and moved out to the right.
+                    Modifier.align(Alignment.TopEnd).offset(x = 8.dp).clip(CircleShape).background(c.accent)
+                        .padding(horizontal = 5.dp, vertical = 2.dp),
+                    color = c.onAccent, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold,
                 )
             }
         }
