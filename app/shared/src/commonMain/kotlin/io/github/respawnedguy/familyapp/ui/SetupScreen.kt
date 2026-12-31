@@ -19,12 +19,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -94,14 +91,14 @@ fun SetupOverlay(data: FamilyData, model: AppModel) {
             // Catches every touch, so nothing reaches the app underneath (a plain background lets taps through).
             .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false) } }
             .statusBarsPadding().navigationBarsPadding().imePadding()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = 21.dp, vertical = 8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(Res.string.setup_progress, index + 1, steps.size),
                 Modifier.weight(1f), fontSize = 14.sp, color = c.textSecondary,
             )
-            TextButton(onClick = { model.setup.finish() }, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(onClick = { model.setup.finish() }, modifier = Modifier.heightIn(min = 55.dp)) {
                 Text(stringResource(Res.string.setup_later))
             }
         }
@@ -111,8 +108,8 @@ fun SetupOverlay(data: FamilyData, model: AppModel) {
             modifier = Modifier.fillMaxWidth().clearAndSetSemantics {}, color = c.accent, trackColor = c.chip,
         )
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 21.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp),
         ) {
             StepContent(step, data, model)
         }
@@ -126,17 +123,17 @@ fun Modifier.hiddenUnderSetup(setupOpen: Boolean): Modifier = if (setupOpen) cle
 @Composable
 private fun SetupButtons(first: Boolean, last: Boolean, model: AppModel) {
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxWidth().padding(vertical = 13.dp),
+        horizontalArrangement = Arrangement.spacedBy(13.dp),
     ) {
         if (!first) {
-            OutlinedButton(onClick = { model.setup.back() }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+            OutlinedButton(onClick = { model.setup.back() }, modifier = Modifier.weight(1f).heightIn(min = 55.dp)) {
                 Text(stringResource(Res.string.setup_back), fontSize = 16.sp)
             }
         } else {
             Spacer(Modifier.weight(1f))
         }
-        Button(onClick = { model.setup.next() }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+        Button(onClick = { model.setup.next() }, modifier = Modifier.weight(1f).heightIn(min = 55.dp)) {
             Text(stringResource(if (last) Res.string.setup_done else Res.string.setup_next), fontSize = 16.sp)
         }
     }
@@ -148,7 +145,7 @@ private fun StepContent(step: SetupStep, data: FamilyData, model: AppModel) {
     when (step) {
         SetupStep.CAPTURE -> {
             StepIntro(Res.string.setup_capture_title, Res.string.setup_capture_text)
-            CaptureChoice(s.firstCaptureAction) { model.setFirstCaptureAction(it) }
+            CaptureChoice(s.firstCaptureAction, model)
         }
         SetupStep.PEOPLE -> {
             StepIntro(Res.string.setup_people_title, Res.string.setup_people_text)
@@ -199,9 +196,9 @@ private fun PeopleStep(data: FamilyData, model: AppModel) {
         name = ""
     }
     data.members.forEach { member ->
-        Row(Modifier.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-            PersonDot(member, 32.dp)
-            Text(member.name, Modifier.padding(start = 12.dp), fontSize = 16.sp, color = c.text)
+        Row(Modifier.heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
+            PersonDot(member, 34.dp)
+            Text(member.name, Modifier.padding(start = 13.dp), fontSize = 16.sp, color = c.text)
         }
     }
     OutlinedTextField(
@@ -216,7 +213,7 @@ private fun PeopleStep(data: FamilyData, model: AppModel) {
         RadioRow(stringResource(Res.string.setup_people_child), kind == MemberKind.CHILD) { kind = MemberKind.CHILD }
         RadioRow(stringResource(Res.string.setup_people_adult), kind == MemberKind.ADULT) { kind = MemberKind.ADULT }
     }
-    OutlinedButton(onClick = add, enabled = name.isNotBlank()) { Text(stringResource(Res.string.setup_people_add)) }
+    if (name.isNotBlank()) OutlinedButton(onClick = add) { Text(stringResource(Res.string.setup_people_add)) }
 }
 
 /** Opens the existing QR pairing (it lies over the setup); the count shows when it worked. */
@@ -225,7 +222,7 @@ private fun PairStep() {
     val c = LocalFamilyColors.current
     val sync = LocalSync.current ?: return
     val status by sync.controller.status.collectAsState()
-    Button(onClick = { sync.controller.invite() }, modifier = Modifier.heightIn(min = 52.dp)) {
+    Button(onClick = { sync.controller.invite() }, modifier = Modifier.heightIn(min = 55.dp)) {
         Text(stringResource(Res.string.setup_pair_button))
     }
     if (status.devices.isNotEmpty()) {
@@ -238,7 +235,7 @@ private fun BackupStep(data: FamilyData, model: AppModel) {
     val c = LocalFamilyColors.current
     val folder = data.settings.backupFolder
     if (folder == null) {
-        Button(onClick = { model.chooseBackupFolder() }, modifier = Modifier.heightIn(min = 52.dp)) {
+        Button(onClick = { model.chooseBackupFolder() }, modifier = Modifier.heightIn(min = 55.dp)) {
             Text(stringResource(Res.string.settings_backup_choose))
         }
     } else {

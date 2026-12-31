@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,14 +62,14 @@ fun ItemDialog(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoade
         title = { Text(stringResource(Res.string.item_dialog_title)) },
         text = {
             // Scrolls at 200 % font size, where photo, chips and buttons no longer fit (P1-4).
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
                     label = { Text(stringResource(Res.string.item_field_title)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                item.photoPath?.let { PhotoThumb(it, photos, height = 200) }
+                item.photoPath?.let { PhotoThumb(it, photos, height = ImageSize.PhotoLarge) }
                 if (active) ItemChips(item, data, model) else StatusLabel(item, data)
                 ItemExtrasSection(item.id, model, photos, drafts)
                 ItemLinks(item, data, model, ::act)
@@ -127,7 +125,7 @@ private fun ItemChips(item: Item, data: FamilyData, model: AppModel) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ItemActions(item: Item, data: FamilyData, model: AppModel, act: (() -> Unit) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
         when (item.status) {
             ItemStatus.OPEN -> Button(onClick = { act { model.complete(item) } }) {
                 Text(stringResource(Res.string.item_done))

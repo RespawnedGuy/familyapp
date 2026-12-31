@@ -1,8 +1,5 @@
 package io.github.respawnedguy.familyapp
 
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.platform.LocalAccessibilityManager
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -21,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -28,18 +26,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -53,14 +49,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -70,39 +67,9 @@ import io.github.respawnedguy.familyapp.domain.FamilyData
 import io.github.respawnedguy.familyapp.domain.Views
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.Feedback
+import io.github.respawnedguy.familyapp.presentation.KitchenRoute
 import io.github.respawnedguy.familyapp.presentation.RestoreCodeRequest
 import io.github.respawnedguy.familyapp.presentation.Tab
-import io.github.respawnedguy.familyapp.sync.SyncUi
-import io.github.respawnedguy.familyapp.presentation.KitchenRoute
-import io.github.respawnedguy.familyapp.ui.CaptureSheet
-import io.github.respawnedguy.familyapp.ui.CookOverlay
-import io.github.respawnedguy.familyapp.ui.DaySheetDialog
-import io.github.respawnedguy.familyapp.ui.FamilyIcons
-import io.github.respawnedguy.familyapp.ui.FamilyScreen
-import io.github.respawnedguy.familyapp.ui.FamilyTheme
-import io.github.respawnedguy.familyapp.ui.FitLabel
-import io.github.respawnedguy.familyapp.ui.JoinFamilyForm
-import io.github.respawnedguy.familyapp.ui.KitchenScreen
-import io.github.respawnedguy.familyapp.ui.LocalFamilyColors
-import io.github.respawnedguy.familyapp.ui.LocalSync
-import io.github.respawnedguy.familyapp.ui.MainTopBar
-import io.github.respawnedguy.familyapp.ui.Motion
-import io.github.respawnedguy.familyapp.ui.PairingOverlay
-import io.github.respawnedguy.familyapp.ui.PeopleScreen
-import io.github.respawnedguy.familyapp.ui.PhotoLoader
-import io.github.respawnedguy.familyapp.ui.PlanSheetDialog
-import io.github.respawnedguy.familyapp.ui.Radius
-import io.github.respawnedguy.familyapp.ui.SearchScreen
-import io.github.respawnedguy.familyapp.ui.SettingsScreen
-import io.github.respawnedguy.familyapp.ui.SetupOverlay
-import io.github.respawnedguy.familyapp.ui.hiddenUnderSetup
-import io.github.respawnedguy.familyapp.ui.TodayScreen
-import io.github.respawnedguy.familyapp.ui.UpcomingScreen
-import io.github.respawnedguy.familyapp.ui.mainTitle
-import io.github.respawnedguy.familyapp.update.UpdateController
-import io.github.respawnedguy.familyapp.update.UpdateSection
-import io.github.respawnedguy.familyapp.update.UpdateState
-import kotlinx.coroutines.delay
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.app_tagline
 import io.github.respawnedguy.familyapp.resources.common_cancel
@@ -124,6 +91,39 @@ import io.github.respawnedguy.familyapp.resources.tab_search
 import io.github.respawnedguy.familyapp.resources.tab_today
 import io.github.respawnedguy.familyapp.resources.tab_upcoming
 import io.github.respawnedguy.familyapp.resources.update_banner_hide
+import io.github.respawnedguy.familyapp.sync.SyncUi
+import io.github.respawnedguy.familyapp.ui.Button
+import io.github.respawnedguy.familyapp.ui.CaptureSheet
+import io.github.respawnedguy.familyapp.ui.CookOverlay
+import io.github.respawnedguy.familyapp.ui.DaySheetDialog
+import io.github.respawnedguy.familyapp.ui.FamilyIcons
+import io.github.respawnedguy.familyapp.ui.FamilyScreen
+import io.github.respawnedguy.familyapp.ui.FamilyTheme
+import io.github.respawnedguy.familyapp.ui.FitLabel
+import io.github.respawnedguy.familyapp.ui.JoinFamilyForm
+import io.github.respawnedguy.familyapp.ui.KitchenScreen
+import io.github.respawnedguy.familyapp.ui.LocalFamilyColors
+import io.github.respawnedguy.familyapp.ui.LocalSync
+import io.github.respawnedguy.familyapp.ui.MainTopBar
+import io.github.respawnedguy.familyapp.ui.Motion
+import io.github.respawnedguy.familyapp.ui.OutlinedButton
+import io.github.respawnedguy.familyapp.ui.PairingOverlay
+import io.github.respawnedguy.familyapp.ui.PeopleScreen
+import io.github.respawnedguy.familyapp.ui.PhotoLoader
+import io.github.respawnedguy.familyapp.ui.PlanSheetDialog
+import io.github.respawnedguy.familyapp.ui.Radius
+import io.github.respawnedguy.familyapp.ui.SearchScreen
+import io.github.respawnedguy.familyapp.ui.SettingsScreen
+import io.github.respawnedguy.familyapp.ui.SetupOverlay
+import io.github.respawnedguy.familyapp.ui.TextButton
+import io.github.respawnedguy.familyapp.ui.TodayScreen
+import io.github.respawnedguy.familyapp.ui.UpcomingScreen
+import io.github.respawnedguy.familyapp.ui.hiddenUnderSetup
+import io.github.respawnedguy.familyapp.ui.mainTitle
+import io.github.respawnedguy.familyapp.update.UpdateController
+import io.github.respawnedguy.familyapp.update.UpdateSection
+import io.github.respawnedguy.familyapp.update.UpdateState
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -176,10 +176,10 @@ private fun Onboarding(model: AppModel) {
     val sync = LocalSync.current
     Column(
         Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()
-            .verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            .verticalScroll(rememberScrollState()).padding(21.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp, Alignment.CenterVertically),
     ) {
-        Spacer(Modifier.height(48.dp))
+        Spacer(Modifier.height(55.dp))
         if (invited && sync != null) {
             JoinFamilyForm(sync, name, hasOwnData = false) { invited = false }
         } else {
@@ -188,7 +188,7 @@ private fun Onboarding(model: AppModel) {
             Text(
                 stringResource(Res.string.onboarding_name_question),
                 fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = c.text,
-                modifier = Modifier.padding(top = 24.dp),
+                modifier = Modifier.padding(top = 21.dp),
             )
             OutlinedTextField(
                 value = name,
@@ -199,15 +199,21 @@ private fun Onboarding(model: AppModel) {
                 keyboardActions = KeyboardActions(onDone = { model.beginFamily(name) }),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Button(onClick = { model.beginFamily(name) }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                Text(stringResource(Res.string.onboarding_start), fontSize = 16.sp)
+            // The place is kept, so nothing jumps when the button appears with the first letter.
+            Box(Modifier.fillMaxWidth().heightIn(min = 55.dp)) {
+                if (name.isNotBlank()) {
+                    Button(
+                        onClick = { model.beginFamily(name) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp),
+                    ) { Text(stringResource(Res.string.onboarding_start), fontSize = 16.sp) }
+                }
             }
             Text(
                 stringResource(Res.string.onboarding_no_account),
                 fontSize = 13.sp, color = c.textTertiary,
             )
             if (sync != null) {
-                OutlinedButton(onClick = { invited = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                OutlinedButton(onClick = { invited = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp)) {
                     Text(stringResource(Res.string.onboarding_invited), fontSize = 16.sp)
                 }
             }
@@ -258,7 +264,8 @@ private fun Main(
                 }
                 FeedbackBar(feedback, model, reducedMotion, Modifier.align(Alignment.BottomCenter))
             }
-            BottomBar(tab.takeUnless { settingsOpen }, Views.inbox(data).size, data.settings.firstCaptureAction, model)
+            val first = model.can.capture(data.settings.firstCaptureAction)
+            BottomBar(tab.takeUnless { settingsOpen }, Views.inbox(data).size, first, model)
         }
         // Cooking mode covers everything, bars included (concept "Kochmodus").
         (kitchen as? KitchenRoute.Cook)?.let { CookOverlay(it, data, model) }
@@ -276,8 +283,8 @@ private fun Main(
 private fun SaveProblemBanner(message: String, onRetry: () -> Unit) {
     val c = LocalFamilyColors.current
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(12.dp))
-            .background(c.card).border(1.dp, c.overdue, RoundedCornerShape(12.dp)).padding(12.dp)
+        Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 5.dp).clip(RoundedCornerShape(Radius.Card))
+            .background(c.card).border(1.dp, c.overdue, RoundedCornerShape(Radius.Card)).padding(13.dp)
             .semantics { liveRegion = LiveRegionMode.Assertive },
     ) {
         Text(message, color = c.overdue, fontSize = 14.sp)
@@ -310,8 +317,10 @@ private fun RestoreCodeDialog(request: RestoreCodeRequest, model: AppModel) {
             }
         },
         confirmButton = {
-            TextButton(onClick = { model.restoreWithCode(code) }, enabled = code.isNotBlank()) {
-                Text(stringResource(Res.string.restore_code_open))
+            if (code.isNotBlank()) {
+                TextButton(onClick = { model.restoreWithCode(code) }) {
+                    Text(stringResource(Res.string.restore_code_open))
+                }
             }
         },
         dismissButton = {
@@ -325,7 +334,7 @@ private fun BottomBar(selected: Tab?, inboxCount: Int, first: CaptureAction, mod
     val c = LocalFamilyColors.current
     Row(
         // Minimum instead of fixed height: labels must not be cut off at 200 % font size (P1-6).
-        Modifier.fillMaxWidth().background(c.background).navigationBarsPadding().heightIn(min = 80.dp),
+        Modifier.fillMaxWidth().background(c.background).navigationBarsPadding().heightIn(min = 55.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         NavItem(Tab.TODAY, FamilyIcons.Today, selected == Tab.TODAY, badge = inboxCount) { model.select(Tab.TODAY) }
@@ -339,7 +348,7 @@ private fun BottomBar(selected: Tab?, inboxCount: Int, first: CaptureAction, mod
         ) {
             Box(
                 // Rounded square in ink, no shadow ("A organisch"): the one loud shape in the bar.
-                Modifier.offset(y = (-10).dp).size(width = 60.dp, height = 54.dp)
+                Modifier.offset(y = (-8).dp).size(width = 55.dp, height = 55.dp)
                     .clip(RoundedCornerShape(Radius.Sheet)).background(c.accent),
                 contentAlignment = Alignment.Center,
             ) {
@@ -348,12 +357,12 @@ private fun BottomBar(selected: Tab?, inboxCount: Int, first: CaptureAction, mod
                     CaptureAction.PHOTO -> FamilyIcons.Camera
                     CaptureAction.TEXT -> FamilyIcons.Keyboard
                 }
-                Icon(icon, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(30.dp))
+                Icon(icon, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(34.dp))
             }
             FitLabel(
                 capture,
                 TextStyle(color = c.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                Modifier.offset(y = (-6).dp).padding(horizontal = 2.dp),
+                Modifier.offset(y = (-5).dp).padding(horizontal = 2.dp),
             )
         }
         NavItem(Tab.UPCOMING, FamilyIcons.Upcoming, selected == Tab.UPCOMING) { model.select(Tab.UPCOMING) }
@@ -373,17 +382,17 @@ internal val Tab.label: StringResource
 private fun RowScope.NavItem(tab: Tab, icon: ImageVector, selected: Boolean, badge: Int = 0, onClick: () -> Unit) {
     val c = LocalFamilyColors.current
     Column(
-        Modifier.weight(1f).heightIn(min = 80.dp).selectable(selected = selected, role = Role.Tab, onClick = onClick),
+        Modifier.weight(1f).heightIn(min = 55.dp).selectable(selected = selected, role = Role.Tab, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Box {
             Box(
                 Modifier.clip(RoundedCornerShape(Radius.Chip)).background(if (selected) c.chip else c.background)
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .padding(horizontal = 13.dp, vertical = 5.dp),
             ) {
                 val tint = if (selected) c.text else c.textSecondary
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
             }
             if (badge > 0) {
                 Text(
@@ -430,11 +439,12 @@ private fun FeedbackBar(feedback: Feedback?, model: AppModel, reducedMotion: Boo
         val f = last ?: return@AnimatedVisibility
         Row(
             // Polite live region: TalkBack reads "Gespeichert." without the person looking for it (WCAG 4.1.3).
-            Modifier.padding(12.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.text).padding(start = 16.dp, end = 4.dp)
+            Modifier.padding(13.dp).fillMaxWidth().clip(RoundedCornerShape(Radius.Card))
+                .background(c.text).padding(start = 13.dp, end = 5.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(f.message, Modifier.weight(1f).padding(vertical = 14.dp), color = c.background, fontSize = 14.sp)
+            Text(f.message, Modifier.weight(1f).padding(vertical = 13.dp), color = c.background, fontSize = 14.sp)
             f.action?.let { action ->
                 TextButton(onClick = { model.runAction(f) }) { Text(action.label, color = c.background) }
             }
@@ -459,8 +469,8 @@ private fun UpdateBanner(updates: UpdateController, modifier: Modifier) {
         state is UpdateState.Installing || state is UpdateState.Failed
     if (!active || hiddenFor == state) return
     val c = LocalFamilyColors.current
-    Column(modifier.statusBarsPadding().padding(12.dp).clip(RoundedCornerShape(16.dp)).background(c.background)) {
-        UpdateSection(updates)
+    Column(modifier.statusBarsPadding().padding(13.dp).clip(RoundedCornerShape(Radius.Card)).background(c.background)) {
+        UpdateSection(updates, withSettings = false)
         TextButton(onClick = { hiddenFor = state }, modifier = Modifier.align(Alignment.End)) {
             Text(stringResource(Res.string.update_banner_hide))
         }

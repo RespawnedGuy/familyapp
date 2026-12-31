@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,9 +40,6 @@ import io.github.respawnedguy.familyapp.resources.recipe_ai_title
 import io.github.respawnedguy.familyapp.resources.settings_about
 import io.github.respawnedguy.familyapp.resources.settings_back
 import io.github.respawnedguy.familyapp.resources.settings_backup
-import io.github.respawnedguy.familyapp.resources.settings_backup_failed
-import io.github.respawnedguy.familyapp.resources.settings_backup_never
-import io.github.respawnedguy.familyapp.resources.settings_backup_summary
 import io.github.respawnedguy.familyapp.resources.settings_capture
 import io.github.respawnedguy.familyapp.resources.settings_capture_summary_photo
 import io.github.respawnedguy.familyapp.resources.settings_capture_summary_text
@@ -59,8 +55,6 @@ import io.github.respawnedguy.familyapp.resources.settings_off
 import io.github.respawnedguy.familyapp.resources.settings_profile
 import io.github.respawnedguy.familyapp.resources.settings_profile_summary
 import io.github.respawnedguy.familyapp.resources.settings_reminders
-import io.github.respawnedguy.familyapp.resources.settings_reminders_summary
-import io.github.respawnedguy.familyapp.resources.settings_reminders_summary_blocked
 import io.github.respawnedguy.familyapp.resources.settings_setup
 import io.github.respawnedguy.familyapp.resources.settings_setup_summary
 import io.github.respawnedguy.familyapp.resources.settings_shopping_no_place
@@ -83,7 +77,7 @@ fun SettingsScreen(data: FamilyData, model: AppModel, updates: UpdateController?
     val page by model.settingsPage.collectAsState()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, bottom = 96.dp),
+            .padding(start = 13.dp, end = 13.dp, bottom = NavBarSpace),
     ) {
         val current = page
         if (current == null) {
@@ -113,27 +107,16 @@ internal val SettingsPage.title: StringResource
 
 @Composable
 private fun SettingsStart(data: FamilyData, model: AppModel, updates: UpdateController?, versionName: String) {
-    val c = LocalFamilyColors.current
     val s = data.settings
     val open = { page: SettingsPage -> model.openSettings(page) }
     ProfileHeader(data) { open(SettingsPage.PROFILE) }
 
     SettingsHeading(Res.string.settings_group_daily)
-    SettingsLink(stringResource(Res.string.settings_capture), stringResource(captureSummary(s.firstCaptureAction))) {
-        open(SettingsPage.CAPTURE)
+    if (model.can.captureActions.size > 1) {
+        val first = captureSummary(model.can.capture(s.firstCaptureAction))
+        SettingsLink(stringResource(Res.string.settings_capture), stringResource(first)) { open(SettingsPage.CAPTURE) }
     }
-    val blocked = s.remindersOn && model.notificationsBlocked()
-    SettingsLink(
-        stringResource(Res.string.settings_reminders),
-        stringResource(
-            when {
-                blocked -> Res.string.settings_reminders_summary_blocked
-                s.remindersOn -> Res.string.settings_reminders_summary
-                else -> Res.string.settings_off
-            },
-        ),
-        summaryColor = if (blocked) c.overdue else null,
-    ) { open(SettingsPage.REMINDERS) }
+    if (model.can.reminders) RemindersLink(s.remindersOn, model) { open(SettingsPage.REMINDERS) }
     SettingsLink(stringResource(Res.string.offers_settings_title), shoppingSummary(data)) {
         open(SettingsPage.SHOPPING)
     }
@@ -152,7 +135,7 @@ private fun SettingsStart(data: FamilyData, model: AppModel, updates: UpdateCont
             else stringResource(Res.string.settings_devices_count, devices),
         ) { open(SettingsPage.DEVICES) }
     }
-    BackupLink(data, model) { open(SettingsPage.BACKUP) }
+    if (model.can.backup) BackupLink(data, model) { open(SettingsPage.BACKUP) }
 
     SettingsDivider()
     SettingsHeading(Res.string.settings_group_app)
@@ -199,35 +182,17 @@ private fun recipeAiSummary(key: String?): String = when (key?.let(AiProvider::o
     null -> stringResource(Res.string.settings_off)
 }
 
-@Composable
-private fun BackupLink(data: FamilyData, model: AppModel, onClick: () -> Unit) {
-    val c = LocalFamilyColors.current
-    val s = data.settings
-    val summary = when {
-        s.backupFolder == null -> stringResource(Res.string.settings_off)
-        s.lastBackupError != null -> stringResource(Res.string.settings_backup_failed)
-        s.lastBackupMs != null ->
-            stringResource(Res.string.settings_backup_summary, ago(s.lastBackupMs, model.repo.now()))
-        else -> stringResource(Res.string.settings_backup_never)
-    }
-    val failed = s.backupFolder != null && s.lastBackupError != null
-    SettingsLink(
-        stringResource(Res.string.settings_backup), summary,
-        summaryColor = if (failed) c.overdue else null, onClick = onClick,
-    )
-}
-
 /** Own name on top, like the account header of Android's settings. */
 @Composable
 private fun ProfileHeader(data: FamilyData, onClick: () -> Unit) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(role = Role.Button, onClick = onClick)
+        Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PersonDot(data.self, 48.dp)
-        Column(Modifier.weight(1f).padding(start = 16.dp)) {
+        PersonDot(data.self, 55.dp)
+        Column(Modifier.weight(1f).padding(start = 13.dp)) {
             Text(data.self?.name.orEmpty(), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = c.text)
             Text(stringResource(Res.string.settings_profile_summary), fontSize = 13.sp, color = c.textSecondary)
         }
@@ -240,7 +205,7 @@ private fun SettingsHeading(text: StringResource) {
     val c = LocalFamilyColors.current
     Text(
         stringResource(text),
-        Modifier.padding(top = 16.dp, bottom = 4.dp).semantics { heading() },
+        Modifier.padding(top = 13.dp, bottom = 5.dp).semantics { heading() },
         fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.accent,
     )
 }
@@ -252,10 +217,10 @@ private fun SettingsDivider() {
 
 /** One entry of the start page: title, current value below, the whole row is the target (P1-6). */
 @Composable
-private fun SettingsLink(title: String, summary: String, summaryColor: Color? = null, onClick: () -> Unit) {
+internal fun SettingsLink(title: String, summary: String, summaryColor: Color? = null, onClick: () -> Unit) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onClick)
+        Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -263,6 +228,6 @@ private fun SettingsLink(title: String, summary: String, summaryColor: Color? = 
             Text(title, fontSize = 16.sp, color = c.text)
             Text(summary, fontSize = 13.sp, color = summaryColor ?: c.textSecondary)
         }
-        Icon(FamilyIcons.ChevronRight, null, Modifier.size(24.dp), tint = c.textTertiary)
+        Icon(FamilyIcons.ChevronRight, null, Modifier.size(21.dp), tint = c.textTertiary)
     }
 }

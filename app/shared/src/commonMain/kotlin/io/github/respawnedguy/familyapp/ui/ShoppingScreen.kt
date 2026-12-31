@@ -21,10 +21,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -131,7 +129,7 @@ private fun LazyListScope.askAndCheckedItems(
         item {
             OutlinedButton(
                 onClick = { shopping.clearChecked() },
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
             ) {
                 Text(stringResource(Res.string.kitchen_shopping_clear))
             }
@@ -148,14 +146,14 @@ private fun AtMarketRow(markets: List<Chain>, at: Chain?, onChoose: (Chain?) -> 
             selected = at == null,
             onClick = { onChoose(null) },
             label = { Text(stringResource(Res.string.kitchen_shopping_all_markets)) },
-            modifier = Modifier.heightIn(min = 48.dp),
+            modifier = Modifier.heightIn(min = 55.dp),
         )
         markets.forEach { chain ->
             FilterChip(
                 selected = at == chain,
                 onClick = { onChoose(if (at == chain) null else chain) },
                 label = { Text(stringResource(Res.string.kitchen_shopping_at_market, chain.label)) },
-                modifier = Modifier.heightIn(min = 48.dp),
+                modifier = Modifier.heightIn(min = 55.dp),
             )
         }
     }
@@ -165,7 +163,7 @@ private fun AtMarketRow(markets: List<Chain>, at: Chain?, onChoose: (Chain?) -> 
 @Composable
 private fun MarketHeader(group: MarketGroup) {
     val c = LocalFamilyColors.current
-    Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(top = 13.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             group.chain?.label ?: stringResource(Res.string.kitchen_shopping_no_market),
             Modifier.weight(1f).semantics { heading() },
@@ -185,7 +183,7 @@ private fun MarketHeader(group: MarketGroup) {
 private fun MarketChooser(choices: () -> List<MarketChoice>, onChoose: (Chain) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+        TextButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 55.dp)) {
             Text(stringResource(Res.string.kitchen_shopping_change_market), fontSize = 13.sp)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -223,8 +221,10 @@ private fun AddEntryField(onAdd: (String) -> Unit) {
             keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank()) add() }),
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = add, enabled = text.isNotBlank(), modifier = Modifier.heightIn(min = 48.dp)) {
-            Text(stringResource(Res.string.kitchen_shopping_add))
+        if (text.isNotBlank()) {
+            TextButton(onClick = add, modifier = Modifier.heightIn(min = 55.dp)) {
+                Text(stringResource(Res.string.kitchen_shopping_add))
+            }
         }
     }
 }
@@ -240,10 +240,10 @@ private fun EntryRow(
 ) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.padding(top = 6.dp).fillMaxWidth().heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(12.dp)).background(c.card)
+        Modifier.padding(top = 5.dp).fillMaxWidth().heightIn(min = 55.dp)
+            .clip(RoundedCornerShape(Radius.Card)).background(c.card)
             .toggleable(value = line.checked, role = Role.Checkbox, onValueChange = { onToggle() })
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked = line.checked, onCheckedChange = null)
@@ -276,7 +276,7 @@ private fun EntryRow(
 private fun AskRow(line: ShoppingLine, onNeed: () -> Unit, onRemove: () -> Unit) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 55.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

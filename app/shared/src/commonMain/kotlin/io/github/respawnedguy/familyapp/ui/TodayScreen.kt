@@ -25,11 +25,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -55,7 +52,6 @@ import io.github.respawnedguy.familyapp.domain.ReminderKind
 import io.github.respawnedguy.familyapp.domain.ReminderPlanner
 import io.github.respawnedguy.familyapp.domain.TodayContent
 import io.github.respawnedguy.familyapp.presentation.AppModel
-import io.github.respawnedguy.familyapp.presentation.Tab
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.cal_apply
 import io.github.respawnedguy.familyapp.resources.cal_open
@@ -63,7 +59,6 @@ import io.github.respawnedguy.familyapp.resources.today_done_week
 import io.github.respawnedguy.familyapp.resources.today_everyone
 import io.github.respawnedguy.familyapp.resources.today_inbox
 import io.github.respawnedguy.familyapp.resources.today_next
-import io.github.respawnedguy.familyapp.resources.today_to_upcoming
 import io.github.respawnedguy.familyapp.resources.today_todo
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -103,7 +98,7 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
         inboxSection(Res.string.today_inbox, content.inbox) { item ->
             Box(if (reducedMotion) Modifier else Modifier.animateItem()) { InboxCard(item, data, model, photos) }
         }
-        if (content.localOnlyHint) item(key = 4) { LocalOnlyCard(model) }
+        if (content.localOnlyHint && model.can.backup) item(key = 4) { LocalOnlyCard(model) }
         // Today's dish waits here at app start, never as a notification (Nils, 26.11.2026).
         if (meals.shown) item(key = 5) { TodayMealsCard(meals, data, model) }
         todoSection(Res.string.today_todo, content, data, planner, model, open) { item ->
@@ -111,7 +106,8 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
                 TaskRow(item, data, model, photos, showAssignee = false, takeOver = false)
             }
         }
-        nextDaysSection(Res.string.today_next, content.nextDays, data, today, model, open)
+        // No button to the whole calendar here: "Demnächst" is always in the bar below.
+        nextDaysSection(Res.string.today_next, content.nextDays, data, today, open)
         if (content.doneThisWeek > 0) item(key = 13) { DoneThisWeek(content.doneThisWeek) }
     }
     OpenedDialog(opened, data, model, photos) { opened = null }
@@ -157,13 +153,11 @@ private fun LazyListScope.todoSection(
     items(content.mine, key = { it.id }) { row(it) }
 }
 
-@Suppress("LongParameterList") // one section of the list, its callbacks come from the screen
 private fun LazyListScope.nextDaysSection(
     title: StringResource,
     days: List<CalendarDay>,
     data: FamilyData,
     today: LocalDate,
-    model: AppModel,
     open: (String) -> Unit,
 ) {
     if (days.isEmpty()) return
@@ -174,12 +168,6 @@ private fun LazyListScope.nextDaysSection(
             CalendarRow(item, data, own = data.selfId in item.people) { open(item.id) }
         }
     }
-    item(key = 12) {
-        OutlinedButton(
-            onClick = { model.select(Tab.UPCOMING) },
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
-        ) { Text(stringResource(Res.string.today_to_upcoming)) }
-    }
 }
 
 @Composable
@@ -187,7 +175,7 @@ private fun DoneThisWeek(count: Int) {
     val c = LocalFamilyColors.current
     Text(
         stringResource(Res.string.today_done_week, count),
-        Modifier.fillMaxWidth().padding(top = 16.dp),
+        Modifier.fillMaxWidth().padding(top = 13.dp),
         color = c.textSecondary, fontSize = 14.sp,
     )
 }
@@ -202,13 +190,13 @@ private fun UrgentRow(r: Reminder, data: FamilyData, planner: ReminderPlanner, m
     val item = data.items.firstOrNull { it.id == r.itemId } ?: return
     val othersOverdue = r.kind == ReminderKind.ESCALATED && item.assignee != data.selfId
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 3.dp).heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(14.dp))
+        Modifier.fillMaxWidth().padding(vertical = 3.dp).heightIn(min = 55.dp)
+            .clip(RoundedCornerShape(Radius.Card))
             .background(if (r.kind == ReminderKind.DUE_TODAY) c.card else c.overdueSoft)
             .clickable(onClickLabel = stringResource(Res.string.cal_open), role = Role.Button, onClick = onOpen)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 13.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(r.title, fontSize = 15.sp, color = c.text, fontWeight = FontWeight.Medium)
@@ -225,7 +213,7 @@ private fun UrgentRow(r: Reminder, data: FamilyData, planner: ReminderPlanner, m
 internal fun DayHeading(date: LocalDate, today: LocalDate) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp).semantics(mergeDescendants = true) { heading() },
+        Modifier.fillMaxWidth().padding(top = 13.dp, bottom = 5.dp).semantics(mergeDescendants = true) { heading() },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Bottom,
     ) {

@@ -16,11 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,7 +58,7 @@ import io.github.respawnedguy.familyapp.resources.contacts_title
 import io.github.respawnedguy.familyapp.resources.people_save
 import org.jetbrains.compose.resources.stringResource
 
-internal val PeoplePadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp)
+internal val PeoplePadding = PaddingValues(start = 13.dp, end = 13.dp, top = 8.dp, bottom = NavBarSpace)
 
 /** People shown as dots next to a contact in the list; more would crowd out the name. */
 private const val MAX_DOTS = 4
@@ -112,7 +109,7 @@ private fun AddContactButtons(model: AppModel, memberId: String?) {
     }
     // At large font sizes two buttons side by side do not fit on narrow phones (P1-4).
     if (largeFont()) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             if (model.people.canPickContacts) fromPhone()
             new()
         }
@@ -159,8 +156,8 @@ internal fun ContactRow(contact: Contact, data: FamilyData, model: AppModel, rol
     val links = ContactViews.linksOf(data, contact.id)
     val general = stringResource(Res.string.contacts_general)
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(c.card)
-            .clickable { model.people.openContact(contact.id) }.padding(12.dp),
+        Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(Radius.Card)).background(c.card)
+            .clickable { model.people.openContact(contact.id) }.padding(13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -173,10 +170,10 @@ internal fun ContactRow(contact: Contact, data: FamilyData, model: AppModel, rol
         }
         if (role == null) {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                links.mapNotNull { data.member(it.memberId) }.distinct().take(MAX_DOTS).forEach { PersonDot(it, 24.dp) }
+                links.mapNotNull { data.member(it.memberId) }.distinct().take(MAX_DOTS).forEach { PersonDot(it, 21.dp) }
             }
         }
-        contact.phones.firstOrNull()?.let { phone ->
+        contact.phones.firstOrNull()?.takeIf { model.can.otherApps }?.let { phone ->
             TextButton(onClick = { model.people.apps.call(phone) }) { Text(stringResource(Res.string.contact_call)) }
         }
     }
@@ -192,23 +189,17 @@ private fun ContactEditScreen(contact: Contact?, memberId: String?, model: AppMo
     var address by remember(key) { mutableStateOf(contact?.address.orEmpty()) }
     var organization by remember(key) { mutableStateOf(contact?.organization.orEmpty()) }
     var birthday by remember(key) { mutableStateOf(contact?.birthday?.let(ContactRules::formatBirthday).orEmpty()) }
-    val save = {
-        model.people.contacts.saveContact(
-            contact?.id,
-            ContactDraft(
-                name = name,
-                phones = phones.lines(),
-                emails = emails.lines(),
-                address = address,
-                organization = organization,
-                birthday = ContactRules.parseBirthday(birthday),
-            ),
-            memberId,
-        )
-    }
+    val draft = ContactDraft(
+        name = name,
+        phones = phones.lines(),
+        emails = emails.lines(),
+        address = address,
+        organization = organization,
+        birthday = ContactRules.parseBirthday(birthday),
+    )
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(PeoplePadding),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PeopleField(name, { name = it }, stringResource(Res.string.contact_field_name))
         PeopleField(organization, { organization = it }, stringResource(Res.string.contact_field_organization))
@@ -219,8 +210,12 @@ private fun ContactEditScreen(contact: Contact?, memberId: String?, model: AppMo
         PeopleField(address, { address = it }, stringResource(Res.string.contact_field_address))
         val birthdayLabel = stringResource(Res.string.contact_field_birthday)
         PeopleField(birthday, { birthday = it }, birthdayLabel, type = KeyboardType.Number)
-        Button(onClick = save, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text(stringResource(Res.string.people_save), fontSize = 16.sp)
+        // Without a name or a number there is no contact to save.
+        if (ContactRules.clean(draft) != null) {
+            Button(
+                onClick = { model.people.contacts.saveContact(contact?.id, draft, memberId) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp),
+            ) { Text(stringResource(Res.string.people_save), fontSize = 16.sp) }
         }
     }
 }

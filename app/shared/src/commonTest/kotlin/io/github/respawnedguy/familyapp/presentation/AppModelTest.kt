@@ -107,11 +107,10 @@ class AppModelTest {
     }
 
     @Test
-    fun withoutRecognizerTheSheetOffersTyping() = runTest {
+    fun withoutRecognizerCaptureStartsWithTyping() = runTest {
         val m = model(speech = null)
+        assertEquals(listOf(CaptureAction.PHOTO, CaptureAction.TEXT), m.can.captureActions)
         m.startCapture("Knopf", 0)
-        assertIs<CaptureState.Problem>(m.capture.value)
-        m.switchCapture(CaptureAction.TEXT)
         assertEquals(CaptureState.Typing, m.capture.value)
         m.saveText("Oma anrufen")
         assertEquals("Oma anrufen", m.repo.current.items.single().title)

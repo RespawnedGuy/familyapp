@@ -56,6 +56,15 @@ interface PlatformServices :
     /** "Remove animations" / "Reduce motion" is on: no movement, only instant changes. */
     fun reducedMotion(): Boolean
 
+    /** False where [takePhoto] has no camera behind it yet; the screens then leave "Foto" out. */
+    val canTakePhoto: Boolean get() = true
+
+    /** False where the platform cannot choose folders yet: no backup and no restore to offer. */
+    val canUseFolders: Boolean get() = true
+
+    /** False where the platform cannot show notifications yet: no reminders to switch on. */
+    val canNotify: Boolean get() = true
+
     /** Opens the system camera (asks for the camera permission first where needed). */
     fun takePhoto(onResult: (PhotoResult) -> Unit)
 
@@ -126,6 +135,9 @@ interface RecipeSources {
  * mail, maps, contacts). Each call returns false when no app could take it. Defaults: nothing.
  */
 interface ContactActions {
+    /** False where no other app can be opened yet: no "Anrufen", "SMS", "Mail", "Route". */
+    val canOpenApps: Boolean get() = true
+
     /** True where [pickContact] opens the system's contact picker. */
     val canPickContacts: Boolean get() = false
 

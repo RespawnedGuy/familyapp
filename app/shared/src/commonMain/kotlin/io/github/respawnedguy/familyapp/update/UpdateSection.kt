@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,15 +19,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.respawnedguy.familyapp.ui.Button
+import io.github.respawnedguy.familyapp.ui.OutlinedButton
 
 /** Placeholder UI for updates until the design work defines where it lives. */
 @Composable
-fun UpdateSection(controller: UpdateController, modifier: Modifier = Modifier) {
+fun UpdateSection(
+    controller: UpdateController,
+    modifier: Modifier = Modifier,
+    /** False in the banner over the app: the daily check is switched in the settings, not there. */
+    withSettings: Boolean = true,
+) {
     val state by controller.state.collectAsState()
     var autoCheck by remember { mutableStateOf(controller.autoCheckEnabled) }
 
     Card(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Updates", style = MaterialTheme.typography.titleMedium)
 
             when (val s = state) {
@@ -60,19 +65,22 @@ fun UpdateSection(controller: UpdateController, modifier: Modifier = Modifier) {
                 is UpdateState.Failed -> Text("Fehler: ${s.message}", color = MaterialTheme.colorScheme.error)
             }
 
-            OutlinedButton(
-                onClick = { controller.check() },
-                enabled = state !is UpdateState.Checking && state !is UpdateState.Downloading,
-            ) { Text("Nach Updates suchen") }
-
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Switch(checked = autoCheck, onCheckedChange = { autoCheck = it; controller.setAutoCheck(it) })
-                Text("Täglich automatisch prüfen", modifier = Modifier.weight(1f))
+            if (state.canCheck) {
+                OutlinedButton(onClick = { controller.check() }) { Text("Nach Updates suchen") }
             }
-            Text(
-                "Fragt nur github.com nach einer neuen Version. Es werden keine Daten gesendet.",
-                style = MaterialTheme.typography.bodySmall,
-            )
+            if (withSettings) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Switch(checked = autoCheck, onCheckedChange = { autoCheck = it; controller.setAutoCheck(it) })
+                    Text("Täglich automatisch prüfen", modifier = Modifier.weight(1f))
+                }
+                Text(
+                    "Fragt nur github.com nach einer neuen Version. Es werden keine Daten gesendet.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 }

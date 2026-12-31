@@ -52,6 +52,7 @@ class UpdateControllerTest {
         val c = controller(p)
         c.onAppStart(); advanceUntilIdle()
         assertIs<UpdateState.Available>(c.state.value)
+        assertEquals(false, c.state.value.canCheck, "an offered update needs no search")
         assertEquals(p.now, p.lastCheckMs)
     }
 

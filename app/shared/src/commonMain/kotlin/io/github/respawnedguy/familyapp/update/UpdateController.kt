@@ -21,6 +21,14 @@ sealed interface UpdateState {
     data class Failed(val message: String) : UpdateState
 }
 
+/** Looking for updates makes sense unless a check, a download or an offered update is already there. */
+val UpdateState.canCheck: Boolean
+    get() = when (this) {
+        UpdateState.Checking, is UpdateState.Downloading -> false
+        is UpdateState.Available, is UpdateState.NeedsPermission -> false
+        else -> true
+    }
+
 /** Presentation logic of the updater. Nothing is installed without a tap and the system dialog. */
 class UpdateController(
     private val platform: UpdatePlatform,

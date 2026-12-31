@@ -3,9 +3,7 @@ package io.github.respawnedguy.familyapp.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -56,7 +54,7 @@ private fun VoiceRow(extra: ItemExtra, by: String?, voice: VoiceNotesModel, onRe
     val length = extra.durationMs?.let { ExtraRules.duration(it) }.orEmpty()
     Row(verticalAlignment = Alignment.CenterVertically) {
         val label = if (playing == extra.id) Res.string.extras_voice_stop else Res.string.extras_voice_play
-        OutlinedButton(onClick = { voice.play(extra) }) { Text(stringResource(label)) }
+        if (voice.canPlay(extra)) OutlinedButton(onClick = { voice.play(extra) }) { Text(stringResource(label)) }
         Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
             Text(stringResource(Res.string.extras_voice_length, length), color = c.text, fontSize = 15.sp)
             by?.let { Text(stringResource(Res.string.extras_voice_by, it), color = c.textTertiary, fontSize = 12.sp) }
@@ -93,8 +91,11 @@ private fun RecordingRow(started: Boolean, startedAtMs: Long, model: AppModel) {
         TextButton(onClick = { model.extras.voice.cancelRecording() }) {
             Text(stringResource(Res.string.extras_discard))
         }
-        OutlinedButton(onClick = { model.extras.voice.stopRecording() }) {
-            Text(stringResource(Res.string.extras_voice_stop))
+        // Nothing is recorded yet while the microphone starts: only "Verwerfen" makes sense then.
+        if (started) {
+            OutlinedButton(onClick = { model.extras.voice.stopRecording() }) {
+                Text(stringResource(Res.string.extras_voice_stop))
+            }
         }
     }
 }

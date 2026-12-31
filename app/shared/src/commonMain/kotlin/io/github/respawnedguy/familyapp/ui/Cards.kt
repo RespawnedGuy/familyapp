@@ -1,5 +1,6 @@
 package io.github.respawnedguy.familyapp.ui
 
+import io.github.respawnedguy.familyapp.domain.Choices
 import androidx.compose.foundation.layout.wrapContentHeight
 import io.github.respawnedguy.familyapp.domain.ExtraViews
 import androidx.compose.foundation.Image
@@ -11,8 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,10 +20,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -32,7 +32,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,6 +50,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.respawnedguy.familyapp.domain.DateFormat
@@ -60,16 +60,16 @@ import io.github.respawnedguy.familyapp.domain.ItemStatus
 import io.github.respawnedguy.familyapp.domain.MemberKind
 import io.github.respawnedguy.familyapp.domain.Origin
 import io.github.respawnedguy.familyapp.presentation.AppModel
+import io.github.respawnedguy.familyapp.resources.Res
+import io.github.respawnedguy.familyapp.resources.inbox_to_shopping
+import io.github.respawnedguy.familyapp.resources.item_is_recipe
+import io.github.respawnedguy.familyapp.resources.task_mark_done
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.plus
-import io.github.respawnedguy.familyapp.resources.Res
-import io.github.respawnedguy.familyapp.resources.inbox_to_shopping
-import io.github.respawnedguy.familyapp.resources.item_is_recipe
-import io.github.respawnedguy.familyapp.resources.task_mark_done
 import org.jetbrains.compose.resources.stringResource
 
 /** Inbox card (design "Eingang: eine Karte, ein Tap"): at most three chips, reason line, two buttons, no swipe. */
@@ -82,19 +82,19 @@ fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader
     var editing by remember { mutableStateOf(false) }
 
     // Buttons only, no swipe gestures (Nils, 28.11.2026).
-    Box(Modifier.padding(vertical = 6.dp)) {
+    Box(Modifier.padding(vertical = 5.dp)) {
         Column(
             // Still open, so white with a rim; settled things lie on quiet grey ("A organisch").
             Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.Card)).background(c.surface)
-                .border(1.5.dp, c.outline, RoundedCornerShape(Radius.Card))
+                .border(2.dp, c.outline, RoundedCornerShape(Radius.Card))
                 .semantics {
                     customActions = listOf(
                         CustomAccessibilityAction(confirmLabel) { model.confirm(item); true },
                         CustomAccessibilityAction("Löschen") { model.delete(item); true },
                     )
                 }
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(13.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             val by = data.member(item.createdBy)?.takeIf { it.id != data.selfId }?.let { " · von ${it.name}" } ?: ""
             Text(
@@ -104,7 +104,7 @@ fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader
             Text(
                 item.title,
                 // Tap target at least 48 dp high even for a one-line title (P1-6).
-                modifier = Modifier.heightIn(min = 48.dp).clickable { editing = true }
+                modifier = Modifier.heightIn(min = 55.dp).clickable { editing = true }
                     .wrapContentHeight(Alignment.CenterVertically),
                 color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
                 maxLines = 3, overflow = TextOverflow.Ellipsis,
@@ -137,13 +137,13 @@ fun InboxCard(item: Item, data: FamilyData, model: AppModel, photos: PhotoLoader
             // Klickwege Küche K1: the rule was unsure (name, date, time), the person decides with one tap.
             val toList = model.kitchen.shopping.captures
             if (toList.canMove(item)) {
-                TextButton(onClick = { toList.move(item) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = { toList.move(item) }, modifier = Modifier.heightIn(min = 55.dp)) {
                     Text(stringResource(Res.string.inbox_to_shopping))
                 }
             }
             // A recipe page that came in as a task (e.g. shared before pages were recognised): one tap.
             if (model.taskLinks.looksLikeRecipe(item)) {
-                TextButton(onClick = { model.taskLinks.toRecipe(item) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = { model.taskLinks.toRecipe(item) }, modifier = Modifier.heightIn(min = 55.dp)) {
                     Text(stringResource(Res.string.item_is_recipe))
                 }
             }
@@ -167,6 +167,7 @@ internal fun PersonChip(
     allowNone: Boolean,
     onPick: (String?) -> Unit,
 ) {
+    if (!Choices.person(data, selectedId, allowNone)) return
     var open by remember { mutableStateOf(false) }
     val member = data.member(selectedId)
     Box {
@@ -175,18 +176,18 @@ internal fun PersonChip(
             missing = member == null,
             suggested = member != null && origin == Origin.RULE,
             onClick = { open = true },
-            leading = member?.let { m -> { PersonDot(m, 20.dp) } },
+            leading = member?.let { m -> { PersonDot(m, 21.dp) } },
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             // Adults first: they are the ones who take care of things.
             data.members.sortedBy { it.kind != MemberKind.ADULT }.forEach { m ->
                 DropdownMenuItem(
                     text = { Text(if (m.id == data.selfId) "${m.name} (ich)" else m.name) },
-                    leadingIcon = { PersonDot(m, 24.dp) },
+                    leadingIcon = { PersonDot(m, 21.dp) },
                     onClick = { open = false; onPick(m.id) },
                 )
             }
-            if (allowNone) {
+            if (allowNone && member != null) {
                 DropdownMenuItem(text = { Text("Niemand Bestimmtes") }, onClick = { open = false; onPick(null) })
             }
         }
@@ -215,7 +216,9 @@ internal fun DateChip(item: Item, today: LocalDate, onPick: (LocalDate?) -> Unit
                 DropdownMenuItem(text = { Text(text) }, onClick = { open = false; onPick(date) })
             }
             DropdownMenuItem(text = { Text("Datum wählen …") }, onClick = { open = false; picker = true })
-            DropdownMenuItem(text = { Text("Kein Datum") }, onClick = { open = false; onPick(null) })
+            if (Choices.noDate(item)) {
+                DropdownMenuItem(text = { Text("Kein Datum") }, onClick = { open = false; onPick(null) })
+            }
         }
     }
     if (picker) {
@@ -249,7 +252,7 @@ fun quickDates(today: LocalDate): List<Pair<String, LocalDate>> {
 }
 
 @Composable
-fun PhotoThumb(path: String, photos: PhotoLoader?, height: Int = 140) {
+fun PhotoThumb(path: String, photos: PhotoLoader?, height: Dp = ImageSize.Photo) {
     if (photos == null) return
     var full by remember { mutableStateOf(false) }
     val bitmap by produceState<ImageBitmap?>(null, path) {
@@ -259,7 +262,8 @@ fun PhotoThumb(path: String, photos: PhotoLoader?, height: Int = 140) {
         Image(
             b,
             contentDescription = "Foto",
-            modifier = Modifier.fillMaxWidth().height(height.dp).clip(RoundedCornerShape(12.dp)).clickable { full = true },
+            modifier = Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(Radius.Card))
+                .clickable { full = true },
             contentScale = ContentScale.Crop,
         )
     }
@@ -291,24 +295,24 @@ fun TaskRow(
     val c = LocalFamilyColors.current
     val today = model.today()
     var editing by remember { mutableStateOf(false) }
-    Box(Modifier.padding(vertical = 4.dp)) {
+    Box(Modifier.padding(vertical = 5.dp)) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.Card)).background(c.card)
                 .semantics { customActions = listOf(CustomAccessibilityAction("Erledigt") { model.complete(item); true }) }
                 .clickable { editing = true }
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = 8.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val markDone = stringResource(Res.string.task_mark_done)
             Box(
                 // A label for screen readers; ATF reported this button as unnamed (P1-4).
-                Modifier.size(48.dp).clip(CircleShape).clickable { model.complete(item) }
+                Modifier.size(55.dp).clip(CircleShape).clickable { model.complete(item) }
                     .semantics { contentDescription = markDone },
                 contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(24.dp).dashedBorder(c.textSecondary, 12.dp, 2.dp))
+                Box(Modifier.size(21.dp).dashedBorder(c.textSecondary, 13.dp, 2.dp))
             }
-            Column(Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 6.dp)) {
+            Column(Modifier.weight(1f).padding(horizontal = 5.dp, vertical = 5.dp)) {
                 Text(
                     item.title, color = c.text, fontSize = 16.sp, fontWeight = FontWeight.Medium,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -328,7 +332,7 @@ fun TaskRow(
                         parts.joinToString(" · "),
                         if (overdue) {
                             Modifier.padding(top = 2.dp).clip(RoundedCornerShape(8.dp))
-                                .background(c.overdueSoft).padding(horizontal = 6.dp, vertical = 1.dp)
+                                .background(c.overdueSoft).padding(horizontal = 5.dp, vertical = 1.dp)
                         } else {
                             Modifier
                         },
@@ -344,7 +348,7 @@ fun TaskRow(
                 }
             }
             if (!takeOver && showAssignee) {
-                PersonDot(data.member(item.assignee), 28.dp, Modifier.padding(end = 8.dp))
+                PersonDot(data.member(item.assignee), 21.dp, Modifier.padding(end = 8.dp))
             }
         }
     }
@@ -362,5 +366,5 @@ fun StatusLabel(item: Item, data: FamilyData? = null) {
         ItemStatus.DONE -> "erledigt$by"
         ItemStatus.IRRELEVANT -> "aussortiert"
     }
-    Text(text, color = c.textTertiary, fontSize = 12.sp, modifier = Modifier.heightIn(min = 16.dp))
+    Text(text, color = c.textTertiary, fontSize = 12.sp, modifier = Modifier.heightIn(min = 13.dp))
 }

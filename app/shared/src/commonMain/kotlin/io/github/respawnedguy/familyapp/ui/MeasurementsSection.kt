@@ -1,8 +1,6 @@
 package io.github.respawnedguy.familyapp.ui
 
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -67,10 +65,10 @@ fun MeasurementsGroup(data: FamilyData, model: AppModel) {
             )
         }
         // One below the other: side by side they would not fit at 200 % font size.
-        OutlinedButton(onClick = { model.shareMeasurements() }) { Text(stringResource(Res.string.measure_share)) }
         if (samples.isNotEmpty()) {
+            OutlinedButton(onClick = { model.shareMeasurements() }) { Text(stringResource(Res.string.measure_share)) }
             TextButton(onClick = { model.clearMeasurements() }) { Text(stringResource(Res.string.measure_restart)) }
+            Text(stringResource(Res.string.measure_share_note), fontSize = 12.sp, color = c.textTertiary)
         }
-        Text(stringResource(Res.string.measure_share_note), fontSize = 12.sp, color = c.textTertiary)
     }
 }

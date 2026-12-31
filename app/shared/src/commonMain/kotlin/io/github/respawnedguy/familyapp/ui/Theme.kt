@@ -4,6 +4,7 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -161,11 +162,18 @@ private fun Typography.withFamily(f: FontFamily): Typography {
     )
 }
 
-/** Radii 10 to 20 dp ("organisch"): chips 12, cards 16, sheets and dialogs 20. */
+/** Radii on the Fibonacci grid: chips 8, cards and rows 13, sheets and dialogs 21. */
 object Radius {
-    val Chip = 12.dp
-    val Card = 16.dp
-    val Sheet = 20.dp
+    val Chip = 8.dp
+    val Card = 13.dp
+    val Sheet = 21.dp
+}
+
+/** Larger than the grid goes: photos take the next numbers of the series, the QR code stays easy to scan. */
+object ImageSize {
+    val Photo = 144.dp
+    val PhotoLarge = 233.dp
+    val QrCode = 280.dp
 }
 
 /**
@@ -194,14 +202,18 @@ fun FamilyTheme(content: @Composable () -> Unit) {
     val c = if (isSystemInDarkTheme()) DarkFamilyColors else LightFamilyColors
     val scheme = materialColors(c)
     val shapes = Shapes(
-        extraSmall = RoundedCornerShape(10.dp),
+        extraSmall = RoundedCornerShape(8.dp),
         small = RoundedCornerShape(Radius.Chip),
         medium = RoundedCornerShape(Radius.Card),
         large = RoundedCornerShape(Radius.Sheet),
         extraLarge = RoundedCornerShape(Radius.Sheet),
     )
     val typography = Typography().withFamily(rubik())
-    CompositionLocalProvider(LocalFamilyColors provides c) {
+    CompositionLocalProvider(
+        LocalFamilyColors provides c,
+        // Material's touch targets (checkboxes, chips, buttons) on the grid: 55 instead of 48 dp.
+        LocalMinimumInteractiveComponentSize provides 55.dp,
+    ) {
         MaterialTheme(colorScheme = scheme, shapes = shapes, typography = typography) {
             // Long German words ("Steuererklärung") in narrow columns at 200 % font size get a
             // hyphen instead of a bare break in the middle of the word (P1-4).

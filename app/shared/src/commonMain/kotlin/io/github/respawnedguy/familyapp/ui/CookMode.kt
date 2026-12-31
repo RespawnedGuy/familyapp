@@ -14,11 +14,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -75,7 +72,7 @@ fun CookOverlay(route: KitchenRoute.Cook, data: FamilyData, model: AppModel) {
         Modifier.fillMaxSize().background(c.background).statusBarsPadding().navigationBarsPadding(),
     ) {
         CookHeader(recipe, page, pages, model)
-        Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp)) {
+        Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(21.dp)) {
             when (page) {
                 0 -> PreparePage(recipe, factor, ticked)
                 pages - 1 -> DonePage(recipe, model)
@@ -91,7 +88,7 @@ fun CookOverlay(route: KitchenRoute.Cook, data: FamilyData, model: AppModel) {
 private fun CookHeader(recipe: Recipe, page: Int, pages: Int, model: AppModel) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp),
+        Modifier.fillMaxWidth().padding(start = 21.dp, end = 8.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -114,7 +111,7 @@ private fun CookHeader(recipe: Recipe, page: Int, pages: Int, model: AppModel) {
 @Composable
 private fun PreparePage(recipe: Recipe, factor: Double, ticked: MutableList<Int>) {
     val c = LocalFamilyColors.current
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(
             stringResource(Res.string.kitchen_cook_prepare), Modifier.semantics { heading() },
             color = c.text, fontSize = 26.sp, fontWeight = FontWeight.Bold,
@@ -122,21 +119,21 @@ private fun PreparePage(recipe: Recipe, factor: Double, ticked: MutableList<Int>
         recipe.ingredients.forEachIndexed { i, ingredient ->
             val done = i in ticked
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                Modifier.fillMaxWidth().heightIn(min = 55.dp)
                     .toggleable(value = done, role = Role.Checkbox) { if (done) ticked.remove(i) else ticked.add(i) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Checkbox(checked = done, onCheckedChange = null)
                 Text(
                     Amounts.line(ingredient, factor),
-                    Modifier.padding(start = 12.dp),
+                    Modifier.padding(start = 13.dp),
                     color = if (done) c.textTertiary else c.text, fontSize = 22.sp,
                 )
             }
         }
         Text(
             stringResource(Res.string.kitchen_cook_screen_on),
-            Modifier.padding(top = 16.dp),
+            Modifier.padding(top = 13.dp),
             color = c.textTertiary, fontSize = 14.sp,
         )
     }
@@ -147,9 +144,9 @@ private fun StepPage(recipe: Recipe, index: Int, factor: Double) {
     val c = LocalFamilyColors.current
     val step = recipe.steps[index]
     val ingredients = RecipeViews.ingredientsOfStep(recipe, step)
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
         if (ingredients.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 ingredients.forEach {
                     Text(Amounts.line(it, factor), color = c.accent, fontSize = 20.sp, fontWeight = FontWeight.Medium)
                 }
@@ -162,32 +159,37 @@ private fun StepPage(recipe: Recipe, index: Int, factor: Double) {
 @Composable
 private fun DonePage(recipe: Recipe, model: AppModel) {
     val c = LocalFamilyColors.current
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Text(
             stringResource(Res.string.kitchen_cook_done_question),
             color = c.text, fontSize = 28.sp, fontWeight = FontWeight.Bold,
         )
         Button(
             onClick = { model.kitchen.recipes.cooked(recipe.id) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp),
         ) {
             Text(stringResource(Res.string.kitchen_cook_cooked), fontSize = 20.sp)
         }
-        OutlinedButton(onClick = { model.kitchen.back() }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+        OutlinedButton(onClick = { model.kitchen.back() }, modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp)) {
             Text(stringResource(Res.string.kitchen_cook_not_cooked), fontSize = 18.sp)
         }
     }
 }
 
-/** Large areas at the bottom: reachable with a knuckle. Without [onNext] (last page) only Zurück. */
+/**
+ * Large areas at the bottom: reachable with a knuckle. The first page has only Weiter, the last one
+ * (without [onNext]) only Zurück.
+ */
 @Composable
 private fun CookNavigation(page: Int, onBack: () -> Unit, onNext: (() -> Unit)?) {
-    Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onClick = onBack, enabled = page > 0, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) {
-            Text(stringResource(Res.string.kitchen_cook_back), fontSize = 20.sp)
+    Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+        if (page > 0) {
+            OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f).heightIn(min = 55.dp)) {
+                Text(stringResource(Res.string.kitchen_cook_back), fontSize = 20.sp)
+            }
         }
         if (onNext != null) {
-            Button(onClick = onNext, modifier = Modifier.weight(2f).heightIn(min = 72.dp)) {
+            Button(onClick = onNext, modifier = Modifier.weight(2f).heightIn(min = 55.dp)) {
                 Text(stringResource(Res.string.kitchen_cook_next), fontSize = 20.sp)
             }
         }

@@ -34,13 +34,24 @@ class SetupModel internal constructor(
     /** False where the platform cannot pair phones yet (iOS for now): the pairing step is left out. */
     var canPair: Boolean = false
 
-    private val _step = MutableStateFlow(SetupStep.CAPTURE)
+    private val can = Available(platform)
+
+    private val _step = MutableStateFlow(steps.first())
     val step: StateFlow<SetupStep> = _step.asStateFlow()
 
     val open: Boolean get() = repo.current.settings.setupOpen
 
     /** The steps this phone shows, in order. */
-    val steps: List<SetupStep> get() = SetupStep.entries.filter { it != SetupStep.PAIR || canPair }
+    val steps: List<SetupStep>
+        get() = SetupStep.entries.filter {
+            when (it) {
+                SetupStep.CAPTURE -> can.captureActions.size > 1
+                SetupStep.PAIR -> canPair
+                SetupStep.REMINDERS -> can.reminders
+                SetupStep.BACKUP -> can.backup
+                SetupStep.PEOPLE, SetupStep.SHOPPING -> true
+            }
+        }
 
     fun start() {
         onStart()
