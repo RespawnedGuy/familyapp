@@ -43,12 +43,12 @@ internal fun LoadRow(load: Load, maxOpen: Int, selected: Boolean, onClick: () ->
         Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.Chip))
             .background(if (selected) c.background else c.card)
             .clickable(onClick = onClick)
-            .padding(vertical = 6.dp, horizontal = 4.dp),
+            .padding(vertical = 5.dp, horizontal = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        PersonDot(load.member, 28.dp)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        PersonDot(load.member, 34.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(load.member.name, color = c.text, fontSize = 15.sp)
             LoadBar(load, maxOpen)
             if (load.overdue > 0) {
@@ -64,7 +64,7 @@ internal fun LoadRow(load: Load, maxOpen: Int, selected: Boolean, onClick: () ->
                 )
             }
         }
-        Column(Modifier.widthIn(min = 40.dp), horizontalAlignment = Alignment.End) {
+        Column(Modifier.widthIn(min = 34.dp), horizontalAlignment = Alignment.End) {
             Text(load.open.toString(), color = c.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(stringResource(Res.string.today_tile_open), color = c.textSecondary, fontSize = 12.sp)
         }
@@ -74,8 +74,8 @@ internal fun LoadRow(load: Load, maxOpen: Int, selected: Boolean, onClick: () ->
 @Composable
 private fun LoadBar(load: Load, maxOpen: Int) {
     val c = LocalFamilyColors.current
-    val shape = RoundedCornerShape(7.dp)
-    Box(Modifier.fillMaxWidth().height(14.dp).clip(shape).background(c.chip)) {
+    val shape = RoundedCornerShape(8.dp)
+    Box(Modifier.fillMaxWidth().height(13.dp).clip(shape).background(c.chip)) {
         val share = load.open.toFloat() / maxOpen
         Box(Modifier.fillMaxHeight().fillMaxWidth(share).clip(shape).background(c.person(load.member.colorIndex)))
     }

@@ -2,7 +2,6 @@ package io.github.respawnedguy.familyapp.ui
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,7 +19,7 @@ internal fun StepButton(sign: String, label: String, enabled: Boolean, onClick: 
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.defaultMinSize(minWidth = 56.dp, minHeight = 48.dp)
+        modifier = Modifier.defaultMinSize(minWidth = 55.dp, minHeight = 55.dp)
             .semantics { contentDescription = label },
         contentPadding = PaddingValues(0.dp),
     ) { Text(sign, fontSize = 20.sp) }

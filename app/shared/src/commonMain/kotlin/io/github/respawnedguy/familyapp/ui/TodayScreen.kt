@@ -25,11 +25,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -177,7 +174,7 @@ private fun LazyListScope.nextDaysSection(
     item(key = 12) {
         OutlinedButton(
             onClick = { model.select(Tab.UPCOMING) },
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 13.dp).heightIn(min = 55.dp),
         ) { Text(stringResource(Res.string.today_to_upcoming)) }
     }
 }
@@ -187,7 +184,7 @@ private fun DoneThisWeek(count: Int) {
     val c = LocalFamilyColors.current
     Text(
         stringResource(Res.string.today_done_week, count),
-        Modifier.fillMaxWidth().padding(top = 16.dp),
+        Modifier.fillMaxWidth().padding(top = 13.dp),
         color = c.textSecondary, fontSize = 14.sp,
     )
 }
@@ -202,13 +199,13 @@ private fun UrgentRow(r: Reminder, data: FamilyData, planner: ReminderPlanner, m
     val item = data.items.firstOrNull { it.id == r.itemId } ?: return
     val othersOverdue = r.kind == ReminderKind.ESCALATED && item.assignee != data.selfId
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 3.dp).heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(14.dp))
+        Modifier.fillMaxWidth().padding(vertical = 3.dp).heightIn(min = 55.dp)
+            .clip(RoundedCornerShape(Radius.Card))
             .background(if (r.kind == ReminderKind.DUE_TODAY) c.card else c.overdueSoft)
             .clickable(onClickLabel = stringResource(Res.string.cal_open), role = Role.Button, onClick = onOpen)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 13.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(r.title, fontSize = 15.sp, color = c.text, fontWeight = FontWeight.Medium)
@@ -225,7 +222,7 @@ private fun UrgentRow(r: Reminder, data: FamilyData, planner: ReminderPlanner, m
 internal fun DayHeading(date: LocalDate, today: LocalDate) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp).semantics(mergeDescendants = true) { heading() },
+        Modifier.fillMaxWidth().padding(top = 13.dp, bottom = 5.dp).semantics(mergeDescendants = true) { heading() },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Bottom,
     ) {

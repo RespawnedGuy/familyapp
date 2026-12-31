@@ -27,11 +27,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -94,15 +92,18 @@ fun CaptureSheet(state: CaptureState, model: AppModel, reducedMotion: Boolean) {
         )
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .clip(RoundedCornerShape(topStart = 21.dp, topEnd = 21.dp))
                 .background(c.card)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .navigationBarsPadding()
                 .imePadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = 21.dp, vertical = 13.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp),
         ) {
-            Box(Modifier.align(Alignment.CenterHorizontally).width(32.dp).height(4.dp).clip(CircleShape).background(c.outline))
+            Box(
+                Modifier.align(Alignment.CenterHorizontally).width(34.dp).height(3.dp).clip(CircleShape)
+                    .background(c.outline),
+            )
             when (state) {
                 is CaptureState.Listening -> Listening(state, model, reducedMotion)
                 CaptureState.Typing -> Typing(model)
@@ -126,8 +127,8 @@ private fun ColumnScope.Listening(state: CaptureState.Listening, model: AppModel
         val t = rememberInfiniteTransition()
         t.animateFloat(0.85f, 1.15f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse)).value
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(16.dp).scale(pulse).clip(CircleShape).background(if (state.ready) c.accent else c.outline))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+        Box(Modifier.size(13.dp).scale(pulse).clip(CircleShape).background(if (state.ready) c.accent else c.outline))
         Text(
             stringResource(if (state.ready) Res.string.capture_listening else Res.string.capture_mic_starting),
             color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
@@ -138,7 +139,7 @@ private fun ColumnScope.Listening(state: CaptureState.Listening, model: AppModel
         state.partial.ifEmpty { example },
         color = if (state.partial.isEmpty()) c.textTertiary else c.text,
         fontSize = if (state.partial.isEmpty()) 15.sp else 20.sp,
-        modifier = Modifier.heightIn(min = 56.dp),
+        modifier = Modifier.heightIn(min = 55.dp),
     )
     Text(stringResource(Res.string.capture_saves_itself), color = c.textTertiary, fontSize = 12.sp)
     if (state.ready) TextButton(onClick = { model.stopListening() }) { Text(stringResource(Res.string.capture_done)) }
@@ -171,7 +172,7 @@ private fun ColumnScope.Typing(model: AppModel) {
 @Composable
 private fun BottomRow(state: CaptureState, model: AppModel) {
     val c = LocalFamilyColors.current
-    Row(Modifier.fillMaxWidth().heightIn(min = 80.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 55.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             if (state == CaptureState.Typing) {
                 SheetAction(stringResource(Res.string.capture_speak)) { model.switchCapture(CaptureAction.VOICE) }
@@ -181,13 +182,14 @@ private fun BottomRow(state: CaptureState, model: AppModel) {
         }
         // The whole column (button and "Foto") is one target, so screen readers read its label (ATF, P1-4).
         Column(
-            Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable { model.switchCapture(CaptureAction.PHOTO) },
+            Modifier.weight(1f).clip(RoundedCornerShape(Radius.Card))
+                .clickable { model.switchCapture(CaptureAction.PHOTO) },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
-                Modifier.size(64.dp).clip(CircleShape).background(c.accent),
+                Modifier.size(55.dp).clip(CircleShape).background(c.accent),
                 contentAlignment = Alignment.Center,
-            ) { Icon(FamilyIcons.Camera, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(30.dp)) }
+            ) { Icon(FamilyIcons.Camera, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(34.dp)) }
             FitLabel(
                 stringResource(Res.string.common_photo),
                 TextStyle(color = c.text, fontSize = 12.sp),
@@ -206,7 +208,7 @@ private fun SheetAction(label: String, onClick: () -> Unit) {
     FitLabel(
         label,
         TextStyle(color = c.accent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-        Modifier.clip(RoundedCornerShape(24.dp)).clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 14.dp),
+        Modifier.clip(RoundedCornerShape(21.dp)).clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 13.dp),
     )
 }

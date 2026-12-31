@@ -18,16 +18,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -82,15 +80,15 @@ fun PairingOverlay(sync: SyncUi, data: FamilyData, model: AppModel) {
     val politely = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     Column(
         Modifier.fillMaxSize().background(c.background).statusBarsPadding().navigationBarsPadding().imePadding()
-            .verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .verticalScroll(rememberScrollState()).padding(21.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         when (val s = state) {
             is PairingState.Inviting -> Inviting(s, sync, model)
             is PairingState.Confirm -> Confirm(s, sync)
             is PairingState.Working -> {
-                Spacer(Modifier.height(48.dp))
+                Spacer(Modifier.height(55.dp))
                 CircularProgressIndicator()
                 Text(s.text, color = c.text, fontSize = 16.sp, modifier = politely)
                 TextButton(onClick = { sync.controller.cancelPairing() }) { Text("Abbrechen") }
@@ -160,7 +158,7 @@ private fun Inviting(s: PairingState.Inviting, sync: SyncUi, model: AppModel) {
 @Composable
 private fun QrImage(matrix: QrMatrix) {
     Canvas(
-        Modifier.size(280.dp).clip(RoundedCornerShape(12.dp)).background(Color.White)
+        Modifier.size(ImageSize.QrCode).clip(RoundedCornerShape(Radius.Card)).background(Color.White)
             .semantics { contentDescription = "QR-Code zum Koppeln" },
     ) {
         val cells = matrix.size + 2 * QR_QUIET_ZONE
@@ -217,7 +215,7 @@ private fun Confirm(s: PairingState.Confirm, sync: SyncUi) {
     Button(
         onClick = { sync.controller.answer(true, choice) },
         enabled = !s.inviting || choice != null,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp),
     ) { Text("Stimmt") }
     OutlinedButton(onClick = { sync.controller.answer(false) }, modifier = Modifier.fillMaxWidth()) {
         Text("Stimmt nicht")
@@ -247,7 +245,7 @@ private fun Done(s: PairingState.Done, data: FamilyData, sync: SyncUi, model: Ap
             modifier = Modifier.fillMaxWidth(),
         ) { Text("Sicherung und Wiederherstellungscode einrichten") }
     }
-    Button(onClick = { sync.controller.cancelPairing() }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+    Button(onClick = { sync.controller.cancelPairing() }, modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp)) {
         Text("Fertig")
     }
 }
@@ -261,7 +259,7 @@ fun JoinFamilyForm(sync: SyncUi, initialName: String, hasOwnData: Boolean, onBac
     val c = LocalFamilyColors.current
     var name by remember { mutableStateOf(initialName) }
     var pasted by remember { mutableStateOf("") }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Text("Einer Familie beitreten", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = c.text)
         Text(
             "Auf dem Handy, das schon dabei ist: Familie → „Person hinzufügen“ → „Mit eigenem Handy“ " +
@@ -275,7 +273,7 @@ fun JoinFamilyForm(sync: SyncUi, initialName: String, hasOwnData: Boolean, onBac
         Button(
             onClick = { sync.platform.scanQr { code -> if (code != null) sync.controller.join(code, name) } },
             enabled = name.isNotBlank(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp),
         ) { Text("Weiter zum Scannen") }
         OutlinedTextField(
             value = pasted, onValueChange = { pasted = it }, singleLine = true,
@@ -363,13 +361,13 @@ fun SyncSettings(sync: SyncUi, data: FamilyData, now: Long) {
 private fun DeviceRow(device: KnownDevice, data: FamilyData, now: Long) {
     val c = LocalFamilyColors.current
     val owner = data.member(device.memberId)
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         if (owner != null) {
-            PersonDot(owner, 28.dp)
+            PersonDot(owner, 34.dp)
         } else {
-            Box(Modifier.size(28.dp).clip(RoundedCornerShape(14.dp)).background(c.outline))
+            Box(Modifier.size(34.dp).clip(CircleShape).background(c.outline))
         }
-        Column(Modifier.padding(start = 10.dp).weight(1f)) {
+        Column(Modifier.padding(start = 8.dp).weight(1f)) {
             Text(listOfNotNull(owner?.name, device.name).joinToString(" · "), fontSize = 15.sp, color = c.text)
             Text(
                 device.lastSyncMs?.let { "Abgeglichen ${ago(it, now)}" } ?: "Noch nicht direkt abgeglichen",

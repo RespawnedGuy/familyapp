@@ -18,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -71,9 +70,9 @@ import org.jetbrains.compose.resources.stringResource
 internal fun WeekCard(data: FamilyData, model: AppModel) {
     val c = LocalFamilyColors.current
     Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(Radius.Card)).background(c.card)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.fillMaxWidth().padding(top = 13.dp).clip(RoundedCornerShape(Radius.Card)).background(c.card)
+            .padding(13.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Text(
             stringResource(Res.string.offers_meals_title), Modifier.semantics { heading() },
@@ -89,7 +88,7 @@ internal fun WeekCard(data: FamilyData, model: AppModel) {
 internal fun WeekStrip(data: FamilyData, model: AppModel) {
     val c = LocalFamilyColors.current
     val week = model.offers.week.week(data)
-    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(Res.string.week_planned, week.count { !it.free }, week.size),
             fontSize = 14.sp, color = c.textSecondary,
@@ -115,12 +114,12 @@ private fun DayCell(day: WeekDay, data: FamilyData, model: AppModel) {
         stringResource(Res.string.week_day_planned_label, DateFormat.short(day.day), dish)
     }
     val shape = RoundedCornerShape(Radius.Chip)
-    val look = if (dish == null) Modifier.border(1.5.dp, c.outline, shape) else Modifier.background(c.chip)
+    val look = if (dish == null) Modifier.border(2.dp, c.outline, shape) else Modifier.background(c.chip)
     Column(
-        Modifier.widthIn(min = 56.dp, max = 120.dp).heightIn(min = 56.dp).clip(shape).then(look)
+        Modifier.widthIn(min = 55.dp, max = 55.dp + 55.dp).heightIn(min = 55.dp).clip(shape).then(look)
             .clickable(role = Role.Button) { model.offers.week.open(day) }
             .semantics(mergeDescendants = true) { contentDescription = label }
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -215,9 +214,9 @@ private fun OptionSection(
 private fun OptionRow(option: DayOption, model: AppModel) {
     val c = LocalFamilyColors.current
     Column(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(Radius.Chip)).background(c.card)
+        Modifier.fillMaxWidth().heightIn(min = 55.dp).clip(RoundedCornerShape(Radius.Chip)).background(c.card)
             .clickable(role = Role.Button) { model.offers.week.choose(option) }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 13.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(option.recipe.title, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = c.text)
