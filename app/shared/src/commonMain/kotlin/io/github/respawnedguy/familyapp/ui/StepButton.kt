@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,12 +20,12 @@ import androidx.compose.ui.unit.sp
 @Composable
 internal fun StepButton(sign: String, label: String, usable: Boolean, onClick: () -> Unit) {
     if (!usable) {
-        Spacer(Modifier.size(width = 56.dp, height = 48.dp))
+        Spacer(Modifier.size(width = 55.dp, height = 55.dp))
         return
     }
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.defaultMinSize(minWidth = 56.dp, minHeight = 48.dp)
+        modifier = Modifier.defaultMinSize(minWidth = 55.dp, minHeight = 55.dp)
             .semantics { contentDescription = label },
         contentPadding = PaddingValues(0.dp),
     ) { Text(sign, fontSize = 20.sp) }

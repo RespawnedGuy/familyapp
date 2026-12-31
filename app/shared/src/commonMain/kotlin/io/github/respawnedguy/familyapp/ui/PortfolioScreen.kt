@@ -16,10 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -180,8 +177,8 @@ private fun WaitingRow(title: String, onClick: () -> Unit) {
     val c = LocalFamilyColors.current
     Text(
         title,
-        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(c.card)
-            .clickable(onClick = onClick).padding(12.dp),
+        Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(Radius.Card)).background(c.card)
+            .clickable(onClick = onClick).padding(13.dp),
         color = c.text,
         fontSize = 15.sp,
         maxLines = 2,
@@ -200,7 +197,7 @@ private fun AddInfo(onAdd: () -> Unit) {
 
 @Composable
 private fun PortfolioAddContact(model: AppModel, memberId: String) {
-    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.padding(top = 5.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (model.people.canPickContacts) {
             TextButton(onClick = { model.people.contacts.pickFromPhoneBook(memberId) }) {
                 Text(stringResource(Res.string.contacts_from_phone))
@@ -217,8 +214,8 @@ private fun EntryRow(entry: PortfolioEntry, member: Member, today: LocalDate, mo
     val c = LocalFamilyColors.current
     val stale = PortfolioViews.isStale(entry, member, today)
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(c.card)
-            .clickable(onClick = onEdit).padding(12.dp),
+        Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(Radius.Card)).background(c.card)
+            .clickable(onClick = onEdit).padding(13.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -252,8 +249,8 @@ private fun TemplateRow(template: EntryTemplate, onClick: () -> Unit) {
     val c = LocalFamilyColors.current
     Text(
         stringResource(Res.string.portfolio_template_hint, template.label),
-        Modifier.fillMaxWidth().padding(vertical = 4.dp).heightIn(min = 48.dp)
-            .dashedBorder(c.textTertiary, 12.dp).clickable(onClick = onClick).padding(12.dp),
+        Modifier.fillMaxWidth().padding(vertical = 5.dp).heightIn(min = 55.dp)
+            .dashedBorder(c.textTertiary, 13.dp).clickable(onClick = onClick).padding(13.dp),
         color = c.textTertiary,
         fontSize = 15.sp,
     )
@@ -289,16 +286,16 @@ private fun EntryDialog(
                 PeopleField(label, { label = it }, stringResource(Res.string.entry_label))
                 PeopleField(value, { value = it }, stringResource(Res.string.entry_value))
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     KIND_LABELS.forEach { (k, res) ->
                         Text(
                             stringResource(res),
-                            Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp))
+                            Modifier.heightIn(min = 55.dp).clip(RoundedCornerShape(Radius.Sheet))
                                 .background(if (k == kind) c.accent else c.background)
                                 .clickable { kind = k }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(horizontal = 13.dp, vertical = 8.dp),
                             color = if (k == kind) c.onAccent else c.text,
                             fontSize = 14.sp,
                         )

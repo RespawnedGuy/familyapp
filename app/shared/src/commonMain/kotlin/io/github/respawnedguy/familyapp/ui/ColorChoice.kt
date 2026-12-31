@@ -31,12 +31,12 @@ internal fun ColorChoice(member: Member, selected: Int, onPick: (Int) -> Unit) {
     ) {
         repeat(PERSON_COLOR_COUNT) { i ->
             Box(
-                Modifier.size(48.dp).clip(CircleShape)
+                Modifier.size(55.dp).clip(CircleShape)
                     .background(if (i == selected) c.text else c.card)
                     .clickable { onPick(i) }
-                    .padding(4.dp),
+                    .padding(5.dp),
                 contentAlignment = Alignment.Center,
-            ) { PersonDot(member.copy(colorIndex = i), 40.dp) }
+            ) { PersonDot(member.copy(colorIndex = i), 34.dp) }
         }
     }
 }

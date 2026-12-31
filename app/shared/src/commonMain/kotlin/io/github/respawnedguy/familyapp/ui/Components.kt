@@ -42,12 +42,14 @@ import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.common_settings
 import org.jetbrains.compose.resources.stringResource
 
+private const val DASH = 8f
+private const val DASH_GAP = 5f
 private const val DOT_INITIAL_SCALE = 0.45f
 private const val DOT_QUESTION_SCALE = 0.5f
 
 /** Person dot: fixed colour plus initial, so colour is never the only signal (design D6). */
 @Composable
-fun PersonDot(member: Member?, size: Dp = 28.dp, modifier: Modifier = Modifier) {
+fun PersonDot(member: Member?, size: Dp = 21.dp, modifier: Modifier = Modifier) {
     val c = LocalFamilyColors.current
     if (member == null) {
         // Open responsibility: dashed circle with a question mark (design "Demnächst").
@@ -84,8 +86,8 @@ fun PersonDot(member: Member?, size: Dp = 28.dp, modifier: Modifier = Modifier) 
     }
 }
 
-fun Modifier.dashedBorder(color: Color, radius: Dp, width: Dp = 1.5.dp): Modifier = drawBehind {
-    val stroke = Stroke(width.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f)))
+fun Modifier.dashedBorder(color: Color, radius: Dp, width: Dp = 2.dp): Modifier = drawBehind {
+    val stroke = Stroke(width.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH, DASH_GAP)))
     drawRoundRect(color = color, style = stroke, cornerRadius = CornerRadius(radius.toPx()))
 }
 
@@ -97,7 +99,7 @@ fun Modifier.dashedBorder(color: Color, radius: Dp, width: Dp = 1.5.dp): Modifie
 fun SectionHeader(title: String, count: Int? = null, modifier: Modifier = Modifier) {
     val c = LocalFamilyColors.current
     Row(
-        modifier.fillMaxWidth().padding(top = 22.dp, bottom = 8.dp, start = 4.dp, end = 4.dp)
+        modifier.fillMaxWidth().padding(top = 21.dp, bottom = 8.dp, start = 5.dp, end = 5.dp)
             .semantics(mergeDescendants = true) { heading() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -113,7 +115,7 @@ fun EmptyNote(text: String, modifier: Modifier = Modifier) {
     val c = LocalFamilyColors.current
     Text(
         text,
-        modifier.fillMaxWidth().padding(vertical = 16.dp, horizontal = 8.dp),
+        modifier.fillMaxWidth().padding(vertical = 13.dp, horizontal = 8.dp),
         color = c.textSecondary,
         fontSize = 15.sp,
         textAlign = TextAlign.Center,
@@ -135,13 +137,13 @@ fun DecisionChip(
     val c = LocalFamilyColors.current
     val shape = RoundedCornerShape(Radius.Chip)
     // 48 dp: minimum touch target (Material, WCAG 2.5.8 with margin; quality plan P1-6).
-    val base = Modifier.heightIn(min = 48.dp).clip(shape)
+    val base = Modifier.heightIn(min = 55.dp).clip(shape)
     val bordered = if (missing || suggested) base.dashedBorder(if (missing) c.textSecondary else c.accent, Radius.Chip)
     else base.background(c.chip)
     Row(
-        bordered.clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+        bordered.clickable(onClick = onClick).padding(horizontal = 13.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         leading?.invoke()
         // What is known (date, person) reads larger than what is still a question.
@@ -173,7 +175,7 @@ fun SettingsGroup(title: String?, content: @Composable () -> Unit) {
     val c = LocalFamilyColors.current
     Column(
         Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(Radius.Card))
-            .background(c.card).padding(16.dp),
+            .background(c.card).padding(13.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // Without a title on settings pages: the top bar already names the page.

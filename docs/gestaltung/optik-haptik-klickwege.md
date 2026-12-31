@@ -138,7 +138,8 @@ Richtung „A, organisch“ (Nils, 28.11.2026, [richtungen/](richtungen/README.m
 Alle Werte erfüllen WCAG 2.2 AA für Text (4,5:1), nachgerechnet mit der Formel für relative Leuchtdichte. Die Personenfarben haben fast gleiche Helligkeit (relative Leuchtdichte 0,10–0,15). Deshalb trägt **jeder Personen-Punkt immer die Initiale**, Farbe allein reicht für Farbfehlsichtige nicht.
 
 - **Schrift:** Rubik (SIL Open Font License, in der App eingebunden, Schnitte 400/500/600/700, Lizenz unter `composeResources/files/licenses/`). Sie skaliert über `sp` mit der Schriftgrößen-Einstellung wie die Systemschrift. Titel 30 sp fett, Abschnitte 15 sp halbfett grau, Einträge 16–17 sp, Metazeilen 12 sp, nichts unter 11 sp. Layout muss bei 200 % Schriftgröße funktionieren.
-- **Formen:** Radien 10–20 dp: Chips und Tabs 12, Karten und Zeilen 16, Blätter, Dialoge und der Erfassen-Knopf (abgerundetes Quadrat, ohne Schatten) 20. Offenes ist weiß mit Rand, Erledigtes liegt auf ruhigem Grau.
+- **Raster (Nils, 31.12.2026):** Größen und Abstände nur mit den Fibonacci-Zahlen 1, 2, 3, 5, 8, 13 und 21 dp, für große Flächen (Tippflächen, Avatare, Platz über der unteren Leiste) zusätzlich 34 und 55. Schriftgrößen sind ausgenommen, ebenso Fotos und der QR-Code (`ImageSize` in `Theme.kt`). Knöpfe kommen aus `ui/Buttons.kt` statt direkt aus Material. Das Innere der übrigen Material-Bausteine (Textfelder, Dialoge, Uhrzeit- und Datumswahl) bleibt, wie Material es vorgibt. Prüft `FibonacciGridTest` im Qualitätstor.
+- **Formen:** Radien 8, 13 und 21 dp: Chips und Tabs 8, Karten und Zeilen 13, Blätter, Dialoge und der Erfassen-Knopf (abgerundetes Quadrat, ohne Schatten) 21. Offenes ist weiß mit Rand, Erledigtes liegt auf ruhigem Grau.
 - **Dynamische Farbe (Material You):** nur für die Oberfläche denkbar, nie für Personenfarben, weil Lisas Orange auf allen Geräten Lisas Orange bleiben muss. Entschieden: aus (D6), dann sehen Android und iPhone gleich aus.
 - **Dunkelmodus** von Anfang an, Werte oben.
 - **Keine Gamification:** keine Punkte, Ranglisten oder Konfetti. Sichtbar ist, was offen und was überfällig ist.
@@ -196,7 +197,7 @@ Schnell rein: Die erste Person legt die Familie an, indem sie die App öffnet un
 
 ## Barrierefreiheit
 
-- Tippflächen mindestens 48 × 48 dp (Material 3) bzw. 44 × 44 pt (HIG), WCAG 2.2 verlangt 24 × 24 px als Untergrenze (2.5.8).
+- Tippflächen mindestens 55 × 55 dp (Raster; Material 3 verlangt 48 × 48 dp) bzw. 44 × 44 pt (HIG), WCAG 2.2 verlangt 24 × 24 px als Untergrenze (2.5.8).
 - **Keine Wischgesten, nur Knöpfe** (Nils, 28.11.2026; erfüllt WCAG 2.5.1 von selbst). Für TalkBack und VoiceOver werden „Passt“, „Löschen“ und „Erledigt“ zusätzlich als eigene Aktionen angeboten (Compose `semantics { customActions }`, iOS `accessibilityCustomActions`).
 - Status nie nur über Farbe: „überfällig seit gestern“ als Text, Initialen in Personen-Punkten.
 

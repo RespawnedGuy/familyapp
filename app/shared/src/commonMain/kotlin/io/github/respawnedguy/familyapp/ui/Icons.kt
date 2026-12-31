@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
  * Inlined so the app does not pull in the large icon libraries.
  */
 object FamilyIcons {
-    private fun icon(name: String, path: String) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
+    private fun icon(name: String, path: String) = ImageVector.Builder(name, 21.dp, 21.dp, 24f, 24f)
         .addPath(addPathNodes(path), fill = SolidColor(Color.Black))
         .build()
 

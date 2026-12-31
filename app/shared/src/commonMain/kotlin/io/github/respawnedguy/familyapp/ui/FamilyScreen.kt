@@ -28,7 +28,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -136,7 +135,7 @@ private fun FamilyTasks(data: FamilyData, model: AppModel, photos: PhotoLoader?,
     }
 }
 
-private val TasksPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)
+private val TasksPadding = PaddingValues(start = 13.dp, end = 13.dp, bottom = NavBarSpace)
 
 /** Every open task without appointments; a bar filters the list below to that person. */
 @Composable
@@ -145,8 +144,9 @@ private fun LoadCard(data: FamilyData, today: LocalDate, filter: String?, onFilt
     val loads = Views.loads(data, today)
     val maxOpen = (loads.maxOfOrNull { it.open } ?: 0).coerceAtLeast(1)
     Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        Modifier.fillMaxWidth().padding(top = 13.dp).clip(RoundedCornerShape(Radius.Card))
+            .background(c.card).padding(13.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             stringResource(Res.string.family_load_title), Modifier.semantics { heading() },
@@ -171,11 +171,11 @@ private fun LoadCard(data: FamilyData, today: LocalDate, filter: String?, onFilt
 private fun MemberHeader(member: Member, data: FamilyData, counts: String, onClick: () -> Unit) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick).padding(top = 16.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable(onClick = onClick).padding(top = 13.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PersonDot(member, 32.dp)
-        Column(Modifier.padding(start = 10.dp).weight(1f)) {
+        PersonDot(member, 34.dp)
+        Column(Modifier.padding(start = 8.dp).weight(1f)) {
             Text(memberName(member, data), color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Text(counts, color = c.textTertiary, fontSize = 12.sp)
         }
@@ -204,7 +204,7 @@ private val FamilySection.label: StringResource
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FamilyTabs(selected: FamilySection, modifier: Modifier, onSelect: (FamilySection) -> Unit) {
-    val padding = modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
+    val padding = modifier.fillMaxWidth().padding(start = 13.dp, end = 13.dp, top = 5.dp, bottom = 5.dp)
     if (largeFont()) {
         FlowRow(
             padding.selectableGroup(),
@@ -216,7 +216,7 @@ private fun FamilyTabs(selected: FamilySection, modifier: Modifier, onSelect: (F
             }
         }
     } else {
-        Row(padding.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(padding.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             FamilySection.entries.forEach { s ->
                 FamilyTab(s, s == selected, Modifier.weight(1f), fit = true) { onSelect(s) }
             }
@@ -242,13 +242,13 @@ private fun FamilyTab(
     // The touch target is the whole slot, like the bottom bar: nothing clips it, so TalkBack and the
     // Accessibility Test Framework see the full 48 dp; the pill is drawn inside.
     Box(
-        modifier.heightIn(min = 48.dp).selectable(selected = selected, role = Role.Tab, onClick = onClick),
+        modifier.heightIn(min = 55.dp).selectable(selected = selected, role = Role.Tab, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            (if (fit) Modifier.fillMaxWidth() else Modifier).heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp))
+            (if (fit) Modifier.fillMaxWidth() else Modifier).heightIn(min = 34.dp).clip(RoundedCornerShape(Radius.Card))
                 .background(if (selected) c.accent else c.background)
-                .padding(horizontal = if (fit) 2.dp else 16.dp, vertical = 8.dp),
+                .padding(horizontal = if (fit) 2.dp else 13.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
             if (fit) FitLabel(label, style) else Text(label, style = style)
@@ -301,7 +301,7 @@ private fun LazyListScope.offersItems(
                 EmptyNote(stringResource(Res.string.offers_all_no_place))
                 TextButton(
                     onClick = { model.openSettings(SettingsPage.SHOPPING) },
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.heightIn(min = 55.dp),
                 ) {
                     Text(stringResource(Res.string.offers_set_place))
                 }
@@ -335,8 +335,8 @@ private fun OfferRow(offer: Offer, onList: Boolean, today: LocalDate, onAdd: () 
     val c = LocalFamilyColors.current
     val addLabel = stringResource(Res.string.offers_all_add_label, offer.title)
     Row(
-        Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(12.dp)).background(c.card)
-            .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+        Modifier.fillMaxWidth().padding(top = 5.dp).clip(RoundedCornerShape(Radius.Card)).background(c.card)
+            .padding(start = 13.dp, top = 8.dp, bottom = 8.dp, end = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -356,13 +356,13 @@ private fun OfferRow(offer: Offer, onList: Boolean, today: LocalDate, onAdd: () 
         if (onList) {
             Text(
                 stringResource(Res.string.offers_all_on_list),
-                Modifier.padding(horizontal = 12.dp),
+                Modifier.padding(horizontal = 13.dp),
                 color = c.textTertiary, fontSize = 13.sp,
             )
         } else {
             TextButton(
                 onClick = onAdd,
-                modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = addLabel },
+                modifier = Modifier.heightIn(min = 55.dp).semantics { contentDescription = addLabel },
             ) { Text(stringResource(Res.string.offers_all_add)) }
         }
     }

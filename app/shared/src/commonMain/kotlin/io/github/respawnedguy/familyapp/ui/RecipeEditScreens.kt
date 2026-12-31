@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +51,7 @@ internal fun NewRecipeScreen(model: AppModel) {
     var text by remember { mutableStateOf("") }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(KitchenPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp),
     ) {
         Text(stringResource(Res.string.kitchen_new_hint), color = c.textSecondary, fontSize = 14.sp)
         OutlinedTextField(
@@ -66,7 +64,7 @@ internal fun NewRecipeScreen(model: AppModel) {
         if (text.isNotBlank()) {
             Button(
                 onClick = { model.kitchen.recipes.createFromText(text) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp),
             ) { Text(stringResource(Res.string.kitchen_new_create), fontSize = 16.sp) }
         }
     }
@@ -101,7 +99,7 @@ internal fun EditRecipeScreen(recipe: Recipe, model: AppModel, photos: PhotoLoad
     }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(KitchenPadding),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         recipe.photoPath?.let { path ->
             PhotoField(path, photos, removed = removePhoto) { removePhoto = !removePhoto }
@@ -117,7 +115,7 @@ internal fun EditRecipeScreen(recipe: Recipe, model: AppModel, photos: PhotoLoad
         Field(steps, { steps = it }, stringResource(Res.string.kitchen_field_steps))
         Field(source, { source = it }, stringResource(Res.string.kitchen_field_source), single = true)
         Field(notes, { notes = it }, stringResource(Res.string.kitchen_field_notes))
-        Button(onClick = save, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        Button(onClick = save, modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp)) {
             Text(stringResource(Res.string.kitchen_save), fontSize = 16.sp)
         }
         SectionHeader(stringResource(Res.string.kitchen_fill_title))
@@ -132,11 +130,11 @@ internal fun EditRecipeScreen(recipe: Recipe, model: AppModel, photos: PhotoLoad
 @Composable
 private fun PhotoField(path: String, photos: PhotoLoader?, removed: Boolean, onToggle: () -> Unit) {
     val c = LocalFamilyColors.current
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         if (removed) {
             Text(stringResource(Res.string.kitchen_photo_removed_hint), color = c.textSecondary, fontSize = 14.sp)
         } else {
-            PhotoThumb(path, photos, height = 120)
+            PhotoThumb(path, photos)
         }
         TextButton(onClick = onToggle) {
             Text(stringResource(if (removed) Res.string.kitchen_photo_keep else Res.string.kitchen_photo_remove))

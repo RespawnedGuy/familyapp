@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -78,8 +77,9 @@ internal fun rememberTodayMeals(data: FamilyData, model: AppModel): TodayMeals {
 internal fun TodayMealsCard(meals: TodayMeals, data: FamilyData, model: AppModel) {
     val c = LocalFamilyColors.current
     Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.fillMaxWidth().padding(top = 13.dp).clip(RoundedCornerShape(Radius.Card))
+            .background(c.card).padding(13.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Text(
             stringResource(Res.string.offers_meals_title), Modifier.semantics { heading() },
@@ -105,5 +105,5 @@ internal fun TodayMealsCard(meals: TodayMeals, data: FamilyData, model: AppModel
 
 @Composable
 private fun CardLink(text: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(text) }
+    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 55.dp)) { Text(text) }
 }

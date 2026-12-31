@@ -76,7 +76,7 @@ private fun TopBar(title: String, meta: String?, data: FamilyData, onAvatar: (()
     val large = largeFont()
     val metaLines = meta?.lines().orEmpty()
     Row(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 21.dp, end = 8.dp, top = 8.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -91,12 +91,12 @@ private fun TopBar(title: String, meta: String?, data: FamilyData, onAvatar: (()
             }
         }
         if (onAvatar == null) {
-            Spacer(Modifier.height(48.dp))
+            Spacer(Modifier.height(55.dp))
         } else Box(
-            Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = settings, onClick = onAvatar)
+            Modifier.size(55.dp).clip(CircleShape).clickable(onClickLabel = settings, onClick = onAvatar)
                 .semantics { contentDescription = settings },
             contentAlignment = Alignment.Center,
-        ) { PersonDot(data.self, 36.dp) }
+        ) { PersonDot(data.self, 34.dp) }
     }
 }
 

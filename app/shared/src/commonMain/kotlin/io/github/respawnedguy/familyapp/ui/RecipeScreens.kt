@@ -12,11 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -77,7 +74,7 @@ internal fun RecipeScreen(recipe: Recipe, model: AppModel, photos: PhotoLoader?)
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // The dish across the full width on top; a tap shows it whole.
-        recipe.photoPath?.let { path -> item { PhotoThumb(path, photos, height = 220) } }
+        recipe.photoPath?.let { path -> item { PhotoThumb(path, photos, height = ImageSize.PhotoLarge) } }
         if (recipe.status == RecipeStatus.SUGGESTED) item { SuggestionBanner(recipe, model) }
         if (recipe.ingredients.isEmpty()) item { PasteTextCard(recipe, model, banner = true) }
         item { RecipeFacts(recipe) }
@@ -114,7 +111,7 @@ internal fun RecipeScreen(recipe: Recipe, model: AppModel, photos: PhotoLoader?)
 @Composable
 private fun StepRow(index: Int, step: String) {
     val c = LocalFamilyColors.current
-    Row(Modifier.padding(vertical = 4.dp)) {
+    Row(Modifier.padding(vertical = 5.dp)) {
         Text(
             "${index + 1}.",
             Modifier.padding(end = 8.dp),
@@ -128,7 +125,7 @@ private fun StepRow(index: Int, step: String) {
 private fun SuggestionBanner(recipe: Recipe, model: AppModel) {
     val c = LocalFamilyColors.current
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.Card)).background(c.card).padding(13.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(stringResource(Res.string.kitchen_suggestion_banner), color = c.text, fontSize = 15.sp)
@@ -149,7 +146,7 @@ internal fun PasteTextCard(recipe: Recipe, model: AppModel, banner: Boolean) {
     val c = LocalFamilyColors.current
     var text by remember(recipe.id) { mutableStateOf("") }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.Card)).background(c.card).padding(13.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val hint = if (banner) Res.string.kitchen_needs_text_banner else Res.string.kitchen_fill_hint
@@ -173,7 +170,7 @@ internal fun PasteTextCard(recipe: Recipe, model: AppModel, banner: Boolean) {
 private fun RecipeFacts(recipe: Recipe) {
     val c = LocalFamilyColors.current
     val uri = LocalUriHandler.current
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         recipe.totalMinutes?.let {
             Text(
                 stringResource(Res.string.kitchen_minutes, it),
@@ -205,7 +202,7 @@ private fun ServingsStepper(recipe: Recipe, servings: Int, model: AppModel) {
     }
     val less = stringResource(Res.string.kitchen_servings_less)
     val more = stringResource(Res.string.kitchen_servings_more)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
         StepButton("−", less, usable = servings > RecipeViews.MIN_SERVINGS) { model.kitchen.setServings(servings - 1) }
         Text(
             label, Modifier.weight(1f, fill = false),
@@ -217,22 +214,22 @@ private fun ServingsStepper(recipe: Recipe, servings: Int, model: AppModel) {
 
 @Composable
 private fun RecipeActionsColumn(recipe: Recipe, model: AppModel) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         if (recipe.steps.isNotEmpty() || recipe.ingredients.isNotEmpty()) {
             Button(
                 onClick = { model.kitchen.startCooking(recipe.id) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp),
             ) { Text(stringResource(Res.string.kitchen_cook), fontSize = 16.sp) }
         }
         if (recipe.ingredients.isNotEmpty()) {
             // "Planen" (Klickwege Küche K4): day and servings, then plan and list in one step.
             OutlinedButton(
                 onClick = { model.offers.plan.openFor(recipe) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp),
             ) { Text(stringResource(Res.string.offers_plan)) }
             OutlinedButton(
                 onClick = { model.kitchen.shopping.addRecipe(recipe) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp),
             ) { Text(stringResource(Res.string.kitchen_to_shopping)) }
         }
         // A suggestion already has "Bearbeiten" in its banner on top.

@@ -24,11 +24,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -148,16 +145,16 @@ private fun LazyListScope.tileItems(ctx: TileContext) {
 private fun ViewSwitch(tiles: Boolean, onChange: (Boolean) -> Unit) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card)
-            .padding(4.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.fillMaxWidth().padding(top = 13.dp).clip(RoundedCornerShape(Radius.Card)).background(c.card)
+            .padding(5.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         val list = stringResource(Res.string.upcoming_list)
         val options = listOf(false to list, true to stringResource(Res.string.upcoming_tiles))
         options.forEach { (value, label) ->
             val on = value == tiles
             Box(
-                Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+                Modifier.weight(1f).heightIn(min = 55.dp).clip(RoundedCornerShape(Radius.Card))
                     .background(if (on) c.background else c.card)
                     .selectable(selected = on, role = Role.Tab, onClick = { onChange(value) }),
                 contentAlignment = Alignment.Center,
@@ -182,7 +179,7 @@ private fun TileRow(days: List<CalendarDay>, columns: Int, small: Boolean, ctx: 
     }
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(vertical = 3.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         days.forEach { DayTile(it, small, Modifier.weight(1f).fillMaxHeight(), ctx) }
         repeat(columns - days.size) { Spacer(Modifier.weight(1f)) }
@@ -196,13 +193,13 @@ private fun DayTile(day: CalendarDay, small: Boolean, modifier: Modifier, ctx: T
     val shown = if (small) Calendar.SMALL_SHOWN else Calendar.BIG_SHOWN
     val isToday = day.date == ctx.today
     val openDay = stringResource(Res.string.upcoming_open_day)
-    val shape = RoundedCornerShape(if (small) 12.dp else 14.dp)
+    val shape = RoundedCornerShape(if (small) 13.dp else 13.dp)
     Column(
         modifier.heightIn(min = if (small) SMALL_TILE.dp else BIG_TILE.dp).clip(shape)
             .background(if (isToday) c.background else c.card)
             .then(if (isToday) Modifier.border(2.dp, c.text, shape) else Modifier)
             .clickable(onClickLabel = openDay, role = Role.Button) { ctx.onDay(day.date) }
-            .padding(horizontal = if (small) 6.dp else 8.dp, vertical = 6.dp),
+            .padding(horizontal = if (small) 5.dp else 8.dp, vertical = 5.dp),
     ) {
         val heading = if (isToday) {
             stringResource(Res.string.upcoming_today)
@@ -246,7 +243,7 @@ private fun DayDialog(
                 OutlinedTextField(
                     value = text, onValueChange = { text = it },
                     label = { Text(stringResource(Res.string.upcoming_new_hint)) },
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 13.dp),
                 )
             }
         },

@@ -14,10 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -87,8 +84,9 @@ internal fun MealsCard(data: FamilyData, model: AppModel) {
     val produce = remember(data, cache, recipes) { model.offers.suggestions.ingredients(data, cache, recipes) }
     if (recipes.isEmpty() && produce.isEmpty()) return
     Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        Modifier.fillMaxWidth().padding(top = 13.dp).clip(RoundedCornerShape(Radius.Card))
+            .background(c.card).padding(13.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             stringResource(Res.string.offers_suggested_title), Modifier.semantics { heading() },
@@ -108,8 +106,8 @@ internal fun TodayMealRow(meal: PlannedMeal, data: FamilyData, model: AppModel) 
     val title = data.recipes.firstOrNull { it.id == meal.recipeId }?.title ?: return
     Text(
         stringResource(Res.string.offers_today_meal, title, meal.servings),
-        Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .clickable { model.offers.plan.openPlanned(meal) }.padding(vertical = 12.dp),
+        Modifier.fillMaxWidth().heightIn(min = 55.dp)
+            .clickable { model.offers.plan.openPlanned(meal) }.padding(vertical = 13.dp),
         fontSize = 16.sp, fontWeight = FontWeight.Medium, color = c.text,
     )
 }
@@ -119,9 +117,9 @@ internal fun TodayMealRow(meal: PlannedMeal, data: FamilyData, model: AppModel) 
 private fun RecipeSuggestionRow(s: RecipeSuggestion, model: AppModel) {
     val c = LocalFamilyColors.current
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.background)
-            .clickable { model.offers.plan.open(s) }.padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.Card)).background(c.background)
+            .clickable { model.offers.plan.open(s) }.padding(13.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(s.recipe.title, Modifier.weight(1f), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = c.text)
@@ -174,12 +172,13 @@ internal fun UpcomingMeals(data: FamilyData, model: AppModel) {
             val title = data.recipes.firstOrNull { it.id == meal.recipeId }?.title ?: return@forEach
             val day = meal.day?.let { DateFormat.chip(it, today) } ?: stringResource(Res.string.offers_plan_no_day)
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(c.card)
-                    .clickable { model.offers.plan.openPlanned(meal) }.padding(12.dp),
+                Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(Radius.Card))
+                    .background(c.card)
+                    .clickable { model.offers.plan.openPlanned(meal) }.padding(13.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    day, Modifier.padding(end = 12.dp),
+                    day, Modifier.padding(end = 13.dp),
                     fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.textSecondary,
                 )
                 Text(title, Modifier.weight(1f), fontSize = 15.sp, color = c.text)
@@ -199,7 +198,7 @@ internal fun PlanSheetDialog(sheet: PlanSheet, model: AppModel) {
         onDismissRequest = { model.offers.plan.close() },
         title = { Text(sheet.title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 Question(stringResource(Res.string.offers_plan_when))
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()),
@@ -253,9 +252,9 @@ internal fun Question(text: String) {
 @Composable
 private fun DayChip(label: String, selected: Boolean, onClick: () -> Unit) {
     if (selected) {
-        Button(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(label) }
+        Button(onClick = onClick, modifier = Modifier.heightIn(min = 55.dp)) { Text(label) }
     } else {
-        OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(label) }
+        OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = 55.dp)) { Text(label) }
     }
 }
 
@@ -271,7 +270,7 @@ internal fun ServingsChooser(servings: Int, hasServings: Boolean, onChange: (Int
     }
     val less = stringResource(Res.string.kitchen_servings_less)
     val more = stringResource(Res.string.kitchen_servings_more)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
         StepButton("−", less, usable = servings > RecipeViews.MIN_SERVINGS) { onChange(servings - 1) }
         Text(
             label, Modifier.weight(1f, fill = false),
