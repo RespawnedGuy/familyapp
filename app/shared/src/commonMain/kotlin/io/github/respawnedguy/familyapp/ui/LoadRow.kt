@@ -37,12 +37,12 @@ import org.jetbrains.compose.resources.stringResource
  * from the person's colour (contrast 1.0 to 1.4).
  */
 @Composable
-internal fun LoadRow(load: Load, maxOpen: Int, selected: Boolean, onClick: () -> Unit) {
+internal fun LoadRow(load: Load, maxOpen: Int, selected: Boolean, onClick: (() -> Unit)?) {
     val c = LocalFamilyColors.current
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.Chip))
             .background(if (selected) c.background else c.card)
-            .clickable(onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(vertical = 6.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,7 +54,6 @@ import io.github.respawnedguy.familyapp.domain.ReminderKind
 import io.github.respawnedguy.familyapp.domain.ReminderPlanner
 import io.github.respawnedguy.familyapp.domain.TodayContent
 import io.github.respawnedguy.familyapp.presentation.AppModel
-import io.github.respawnedguy.familyapp.presentation.Tab
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.cal_apply
 import io.github.respawnedguy.familyapp.resources.cal_open
@@ -63,7 +61,6 @@ import io.github.respawnedguy.familyapp.resources.today_done_week
 import io.github.respawnedguy.familyapp.resources.today_everyone
 import io.github.respawnedguy.familyapp.resources.today_inbox
 import io.github.respawnedguy.familyapp.resources.today_next
-import io.github.respawnedguy.familyapp.resources.today_to_upcoming
 import io.github.respawnedguy.familyapp.resources.today_todo
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -103,7 +100,7 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
         inboxSection(Res.string.today_inbox, content.inbox) { item ->
             Box(if (reducedMotion) Modifier else Modifier.animateItem()) { InboxCard(item, data, model, photos) }
         }
-        if (content.localOnlyHint) item(key = 4) { LocalOnlyCard(model) }
+        if (content.localOnlyHint && model.can.backup) item(key = 4) { LocalOnlyCard(model) }
         // Today's dish waits here at app start, never as a notification (Nils, 26.11.2026).
         if (meals.shown) item(key = 5) { TodayMealsCard(meals, data, model) }
         todoSection(Res.string.today_todo, content, data, planner, model, open) { item ->
@@ -111,7 +108,8 @@ fun TodayScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?, reduced
                 TaskRow(item, data, model, photos, showAssignee = false, takeOver = false)
             }
         }
-        nextDaysSection(Res.string.today_next, content.nextDays, data, today, model, open)
+        // No button to the whole calendar here: "Demnächst" is always in the bar below.
+        nextDaysSection(Res.string.today_next, content.nextDays, data, today, open)
         if (content.doneThisWeek > 0) item(key = 13) { DoneThisWeek(content.doneThisWeek) }
     }
     OpenedDialog(opened, data, model, photos) { opened = null }
@@ -157,13 +155,11 @@ private fun LazyListScope.todoSection(
     items(content.mine, key = { it.id }) { row(it) }
 }
 
-@Suppress("LongParameterList") // one section of the list, its callbacks come from the screen
 private fun LazyListScope.nextDaysSection(
     title: StringResource,
     days: List<CalendarDay>,
     data: FamilyData,
     today: LocalDate,
-    model: AppModel,
     open: (String) -> Unit,
 ) {
     if (days.isEmpty()) return
@@ -173,12 +169,6 @@ private fun LazyListScope.nextDaysSection(
         items(day.entries, key = { "n-${it.id}" }) { item ->
             CalendarRow(item, data, own = data.selfId in item.people) { open(item.id) }
         }
-    }
-    item(key = 12) {
-        OutlinedButton(
-            onClick = { model.select(Tab.UPCOMING) },
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
-        ) { Text(stringResource(Res.string.today_to_upcoming)) }
     }
 }
 

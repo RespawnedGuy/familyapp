@@ -81,7 +81,8 @@ internal fun RecipeScreen(recipe: Recipe, model: AppModel, photos: PhotoLoader?)
         if (recipe.status == RecipeStatus.SUGGESTED) item { SuggestionBanner(recipe, model) }
         if (recipe.ingredients.isEmpty()) item { PasteTextCard(recipe, model, banner = true) }
         item { RecipeFacts(recipe) }
-        item { ServingsStepper(recipe, servings, model) }
+        // Only the amounts change with the servings: without ingredients there is nothing to scale.
+        if (recipe.ingredients.isNotEmpty()) item { ServingsStepper(recipe, servings, model) }
         item { RecipeActionsColumn(recipe, model) }
         item {
             SectionHeader(stringResource(Res.string.kitchen_ingredients), recipe.ingredients.size)
@@ -160,8 +161,10 @@ internal fun PasteTextCard(recipe: Recipe, model: AppModel, banner: Boolean) {
             minLines = 3,
             modifier = Modifier.fillMaxWidth(),
         )
-        Button(onClick = { model.kitchen.recipes.fillFromText(recipe.id, text) }, enabled = text.isNotBlank()) {
-            Text(stringResource(Res.string.kitchen_read_text))
+        if (text.isNotBlank()) {
+            Button(onClick = { model.kitchen.recipes.fillFromText(recipe.id, text) }) {
+                Text(stringResource(Res.string.kitchen_read_text))
+            }
         }
     }
 }
@@ -203,36 +206,40 @@ private fun ServingsStepper(recipe: Recipe, servings: Int, model: AppModel) {
     val less = stringResource(Res.string.kitchen_servings_less)
     val more = stringResource(Res.string.kitchen_servings_more)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        StepButton("−", less, enabled = servings > RecipeViews.MIN_SERVINGS) { model.kitchen.setServings(servings - 1) }
+        StepButton("−", less, usable = servings > RecipeViews.MIN_SERVINGS) { model.kitchen.setServings(servings - 1) }
         Text(
             label, Modifier.weight(1f, fill = false),
             color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
         )
-        StepButton("+", more, enabled = servings < RecipeViews.MAX_SERVINGS) { model.kitchen.setServings(servings + 1) }
+        StepButton("+", more, usable = servings < RecipeViews.MAX_SERVINGS) { model.kitchen.setServings(servings + 1) }
     }
 }
 
 @Composable
 private fun RecipeActionsColumn(recipe: Recipe, model: AppModel) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Button(
-            onClick = { model.kitchen.startCooking(recipe.id) },
-            enabled = recipe.steps.isNotEmpty() || recipe.ingredients.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-        ) { Text(stringResource(Res.string.kitchen_cook), fontSize = 16.sp) }
-        // "Planen" (Klickwege Küche K4): day and servings, then plan and list in one step.
-        OutlinedButton(
-            onClick = { model.offers.plan.openFor(recipe) },
-            enabled = recipe.ingredients.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) { Text(stringResource(Res.string.offers_plan)) }
-        OutlinedButton(
-            onClick = { model.kitchen.shopping.addRecipe(recipe) },
-            enabled = recipe.ingredients.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) { Text(stringResource(Res.string.kitchen_to_shopping)) }
-        TextButton(onClick = { model.kitchen.editRecipe(recipe.id) }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(Res.string.kitchen_edit))
+        if (recipe.steps.isNotEmpty() || recipe.ingredients.isNotEmpty()) {
+            Button(
+                onClick = { model.kitchen.startCooking(recipe.id) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) { Text(stringResource(Res.string.kitchen_cook), fontSize = 16.sp) }
+        }
+        if (recipe.ingredients.isNotEmpty()) {
+            // "Planen" (Klickwege Küche K4): day and servings, then plan and list in one step.
+            OutlinedButton(
+                onClick = { model.offers.plan.openFor(recipe) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text(stringResource(Res.string.offers_plan)) }
+            OutlinedButton(
+                onClick = { model.kitchen.shopping.addRecipe(recipe) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text(stringResource(Res.string.kitchen_to_shopping)) }
+        }
+        // A suggestion already has "Bearbeiten" in its banner on top.
+        if (recipe.status != RecipeStatus.SUGGESTED) {
+            TextButton(onClick = { model.kitchen.editRecipe(recipe.id) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.kitchen_edit))
+            }
         }
         // Recipes imported before pictures existed, or when the cover could not be loaded then.
         if (model.kitchen.pictures.canFetch(recipe)) {

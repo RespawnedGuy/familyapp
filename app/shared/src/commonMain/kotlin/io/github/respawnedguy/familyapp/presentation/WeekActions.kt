@@ -102,6 +102,10 @@ class WeekActions internal constructor(
         _sheet.value = s.copy(day = last.day, last = null)
     }
 
+    /** False on the last free day: "Überspringen" would only close the sheet, like "Fertig". */
+    val canSkip: Boolean
+        get() = _sheet.value?.let { MealPlan.nextFreeDayAfter(repo.current.meals, it.day, repo.day()) } != null
+
     /** "Überspringen": this day stays free, the sheet goes to the next free one or closes. */
     fun skip() {
         val s = _sheet.value ?: return

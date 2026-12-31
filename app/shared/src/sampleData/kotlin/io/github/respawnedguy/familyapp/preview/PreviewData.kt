@@ -36,6 +36,7 @@ import io.github.respawnedguy.familyapp.presentation.PhotoResult
 import io.github.respawnedguy.familyapp.presentation.PlatformServices
 import io.github.respawnedguy.familyapp.presentation.RestoreRead
 import io.github.respawnedguy.familyapp.presentation.SpeechInput
+import io.github.respawnedguy.familyapp.presentation.SpeechListener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -217,9 +218,16 @@ object PreviewData {
     fun fresh(): FamilyData = FamilyData(deviceId = "preview")
 }
 
-/** Platform stub: no microphone, no camera, no folders. Buttons that need them simply do nothing. */
+/** Never hears anything; there so the previews show the app like a phone with a microphone. */
+private object SilentSpeech : SpeechInput {
+    override fun start(listener: SpeechListener) = Unit
+    override fun stop() = Unit
+    override fun cancel() = Unit
+}
+
+/** Platform stub: the previews show every button of a phone, those that need the phone do nothing. */
 private object PreviewPlatform : PlatformServices {
-    override val speech: SpeechInput? = null
+    override val speech: SpeechInput = SilentSpeech
     override val offerStore: TextStore = InMemoryTextStore().also { OfferCache.save(it, PreviewData.offers) }
     override fun elapsedMs(): Long = 0
     override fun reducedMotion(): Boolean = true

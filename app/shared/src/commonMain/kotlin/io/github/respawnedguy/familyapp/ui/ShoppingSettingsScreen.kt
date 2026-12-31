@@ -86,8 +86,8 @@ internal fun ShoppingSettings(data: FamilyData, model: AppModel) {
             }
         }
         if (waiting) Text(stringResource(Res.string.offers_waiting_wifi), fontSize = 12.sp, color = c.textTertiary)
-        OutlinedButton(onClick = { model.offers.refreshNow() }, enabled = busy.isEmpty()) {
-            Text(stringResource(Res.string.offers_refresh))
+        if (busy.isEmpty() && place.markets.isNotEmpty()) {
+            OutlinedButton(onClick = { model.offers.refreshNow() }) { Text(stringResource(Res.string.offers_refresh)) }
         }
         Text(stringResource(Res.string.offers_rules), fontSize = 12.sp, color = c.textTertiary)
         if (place.rejected.isNotEmpty()) RejectedList(place.rejected, model)
@@ -142,7 +142,7 @@ private fun HomeMarket(place: ShoppingPlace, model: AppModel) {
                 Text(stringResource(Res.string.offers_home_market_change))
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                place.markets.forEach { chain ->
+                place.markets.filter { it != home }.forEach { chain ->
                     DropdownMenuItem(text = { Text(chain.label) }, onClick = {
                         open = false
                         model.kitchen.shopping.markets.setHome(chain)
@@ -167,11 +167,10 @@ private fun KauflandStore(storeName: String?, model: AppModel) {
         )
     }
     val find: @Composable () -> Unit = {
-        TextButton(
-            onClick = { model.offers.place.findKauflandStore(other); other = "" },
-            enabled = other.length == POSTCODE_LENGTH,
-        ) {
-            Text(stringResource(Res.string.offers_kaufland_find))
+        if (other.length == POSTCODE_LENGTH) {
+            TextButton(onClick = { model.offers.place.findKauflandStore(other); other = "" }) {
+                Text(stringResource(Res.string.offers_kaufland_find))
+            }
         }
     }
     // At large font sizes the button would squeeze the field to a sliver: stack them (P1-4).

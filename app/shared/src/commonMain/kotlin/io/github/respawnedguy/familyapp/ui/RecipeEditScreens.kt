@@ -63,11 +63,12 @@ internal fun NewRecipeScreen(model: AppModel) {
             minLines = 8,
             modifier = Modifier.fillMaxWidth(),
         )
-        Button(
-            onClick = { model.kitchen.recipes.createFromText(text) },
-            enabled = text.isNotBlank(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-        ) { Text(stringResource(Res.string.kitchen_new_create), fontSize = 16.sp) }
+        if (text.isNotBlank()) {
+            Button(
+                onClick = { model.kitchen.recipes.createFromText(text) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) { Text(stringResource(Res.string.kitchen_new_create), fontSize = 16.sp) }
+        }
     }
 }
 

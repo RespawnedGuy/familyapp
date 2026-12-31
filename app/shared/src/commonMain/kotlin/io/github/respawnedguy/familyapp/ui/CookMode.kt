@@ -179,12 +179,17 @@ private fun DonePage(recipe: Recipe, model: AppModel) {
     }
 }
 
-/** Large areas at the bottom: reachable with a knuckle. Without [onNext] (last page) only Zurück. */
+/**
+ * Large areas at the bottom: reachable with a knuckle. The first page has only Weiter, the last one
+ * (without [onNext]) only Zurück.
+ */
 @Composable
 private fun CookNavigation(page: Int, onBack: () -> Unit, onNext: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onClick = onBack, enabled = page > 0, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) {
-            Text(stringResource(Res.string.kitchen_cook_back), fontSize = 20.sp)
+        if (page > 0) {
+            OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) {
+                Text(stringResource(Res.string.kitchen_cook_back), fontSize = 20.sp)
+            }
         }
         if (onNext != null) {
             Button(onClick = onNext, modifier = Modifier.weight(2f).heightIn(min = 72.dp)) {

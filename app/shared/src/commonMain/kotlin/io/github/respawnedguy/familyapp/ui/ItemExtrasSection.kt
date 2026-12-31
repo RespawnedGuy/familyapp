@@ -106,7 +106,7 @@ fun ItemExtrasSection(itemId: String, model: AppModel, photos: PhotoLoader?, dra
         PhotosBlock(extras, photos, m, preparing)
         VoiceBlock(itemId, extras, data, model)
         LinksBlock(itemId, extras, model, drafts)
-        AddButtons(itemId, model, drafts, placeShown = place != null)
+        AddButtons(itemId, extras, model, drafts, idle = busy == null)
     }
 }
 
@@ -173,8 +173,16 @@ private fun openLink(model: AppModel, url: String, noBrowser: String) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AddButtons(itemId: String, model: AppModel, drafts: ExtraDrafts, placeShown: Boolean) {
+private fun AddButtons(
+    itemId: String,
+    extras: List<ItemExtra>,
+    model: AppModel,
+    drafts: ExtraDrafts,
+    /** False while the camera, the picker or the location is still at work. */
+    idle: Boolean,
+) {
     val m = model.extras
+    val placeShown = extras.any { it.kind == ExtraKind.PLACE }
     val recording by m.voice.recording.collectAsState()
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!drafts.noteOpen && drafts.note.isEmpty()) {
@@ -183,7 +191,7 @@ private fun AddButtons(itemId: String, model: AppModel, drafts: ExtraDrafts, pla
         if (!drafts.placeOpen && !placeShown && drafts.address.isEmpty()) {
             OutlinedButton(onClick = { drafts.placeOpen = true }) { Text(stringResource(Res.string.extras_add_place)) }
         }
-        if (m.canAttachPhotos) {
+        if (m.canAttachPhotos && idle && ExtraLimits.roomFor(ExtraKind.PHOTO, extras)) {
             OutlinedButton(onClick = { m.attachPhoto(itemId, fromCamera = true) }) {
                 Text(stringResource(Res.string.extras_add_photo))
             }
@@ -191,13 +199,13 @@ private fun AddButtons(itemId: String, model: AppModel, drafts: ExtraDrafts, pla
                 Text(stringResource(Res.string.extras_add_gallery))
             }
         }
-        if (m.voice.canRecord && recording == null) {
+        if (m.voice.canRecord && recording == null && ExtraLimits.roomFor(ExtraKind.VOICE, extras)) {
             OutlinedButton(onClick = { m.voice.startRecording(itemId) }) {
                 Text(stringResource(Res.string.extras_add_voice))
             }
         }
-        if (!drafts.linkOpen) OutlinedButton(onClick = { drafts.linkOpen = true }) {
-            Text(stringResource(Res.string.extras_add_link))
+        if (!drafts.linkOpen && ExtraLimits.roomFor(ExtraKind.LINK, extras)) {
+            OutlinedButton(onClick = { drafts.linkOpen = true }) { Text(stringResource(Res.string.extras_add_link)) }
         }
     }
 }
@@ -219,10 +227,11 @@ private fun PlaceBlock(itemId: String, model: AppModel, drafts: ExtraDrafts, pla
             modifier = Modifier.fillMaxWidth(),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (m.canLocate) {
-                TextButton(onClick = { m.locate(itemId) }, enabled = !locating) {
-                    Text(stringResource(if (locating) Res.string.extras_locating else Res.string.extras_locate))
-                }
+            if (locating) {
+                val color = LocalFamilyColors.current.textSecondary
+                Text(stringResource(Res.string.extras_locating), color = color, fontSize = 14.sp)
+            } else if (m.canLocate) {
+                TextButton(onClick = { m.locate(itemId) }) { Text(stringResource(Res.string.extras_locate)) }
             }
             val typed = drafts.address.trim()
             if (typed.isNotEmpty()) {
@@ -312,8 +321,8 @@ private fun LinkField(onAdd: (String) -> Unit) {
             singleLine = true,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = { onAdd(text) }, enabled = text.isNotBlank()) {
-            Text(stringResource(Res.string.extras_link_add))
+        if (text.isNotBlank()) {
+            TextButton(onClick = { onAdd(text) }) { Text(stringResource(Res.string.extras_link_add)) }
         }
     }
 }

@@ -1,5 +1,6 @@
 package io.github.respawnedguy.familyapp.ui
 
+import io.github.respawnedguy.familyapp.domain.Choices
 import io.github.respawnedguy.familyapp.resources.family_people_hint
 import io.github.respawnedguy.familyapp.resources.search_contacts
 import io.github.respawnedguy.familyapp.domain.contacts.ContactViews
@@ -195,7 +196,11 @@ private fun MemberDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { if (name.isNotBlank()) onSave(name, color, kind) }) { Text("Speichern") } },
+        confirmButton = {
+            if (Choices.saveMember(member, name, color, kind)) {
+                TextButton(onClick = { onSave(name, color, kind) }) { Text("Speichern") }
+            }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
     )
 }

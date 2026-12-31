@@ -154,7 +154,9 @@ private fun LoadCard(data: FamilyData, today: LocalDate, filter: String?, onFilt
         )
         Text(stringResource(Res.string.family_load_hint), fontSize = 12.sp, color = c.textTertiary)
         loads.forEach { load ->
-            LoadRow(load, maxOpen, filter == load.member.id) { onFilter(load.member.id) }
+            // With one person there is nothing to filter.
+            val pick = if (loads.size > 1) ({ onFilter(load.member.id) }) else null
+            LoadRow(load, maxOpen, filter == load.member.id, pick)
         }
         val unowned = Views.unowned(data)
         Text(

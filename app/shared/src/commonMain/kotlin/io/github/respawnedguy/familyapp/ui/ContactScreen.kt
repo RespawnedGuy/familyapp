@@ -101,18 +101,24 @@ private fun ContactDetails(contact: Contact, model: AppModel) {
     contact.organization?.let { Text(it, color = c.textSecondary, fontSize = 15.sp) }
     contact.phones.forEach { phone ->
         PhoneLine(phone) {
-            TextButton(onClick = { apps.call(phone) }) { Text(stringResource(Res.string.contact_call)) }
-            TextButton(onClick = { apps.sms(phone) }) { Text(stringResource(Res.string.contact_sms)) }
+            if (model.can.otherApps) {
+                TextButton(onClick = { apps.call(phone) }) { Text(stringResource(Res.string.contact_call)) }
+                TextButton(onClick = { apps.sms(phone) }) { Text(stringResource(Res.string.contact_sms)) }
+            }
         }
     }
     contact.emails.forEach { mail ->
         ActionLine(mail) {
-            TextButton(onClick = { apps.mail(mail) }) { Text(stringResource(Res.string.contact_mail)) }
+            if (model.can.otherApps) {
+                TextButton(onClick = { apps.mail(mail) }) { Text(stringResource(Res.string.contact_mail)) }
+            }
         }
     }
     contact.address?.let { address ->
         ActionLine(address) {
-            TextButton(onClick = { apps.showAddress(address) }) { Text(stringResource(Res.string.contact_route)) }
+            if (model.can.otherApps) {
+                TextButton(onClick = { apps.showAddress(address) }) { Text(stringResource(Res.string.contact_route)) }
+            }
         }
     }
     contact.birthday?.let {
@@ -194,10 +200,12 @@ private fun ContactFooter(contact: Contact, data: FamilyData, model: AppModel) {
     }
     data.items.firstOrNull { it.id == opened }?.let { item -> ItemDialog(item, data, model, null) { opened = null } }
     Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        OutlinedButton(onClick = { model.people.apps.addToPhoneBook(contact) }) {
-            Text(stringResource(Res.string.contact_to_phone_book))
+        if (model.can.otherApps) {
+            OutlinedButton(onClick = { model.people.apps.addToPhoneBook(contact) }) {
+                Text(stringResource(Res.string.contact_to_phone_book))
+            }
+            Text(stringResource(Res.string.contact_to_phone_book_hint), fontSize = 12.sp, color = c.textTertiary)
         }
-        Text(stringResource(Res.string.contact_to_phone_book_hint), fontSize = 12.sp, color = c.textTertiary)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = { model.people.editContact(contact.id) }) {
                 Text(stringResource(Res.string.contact_edit))
@@ -256,7 +264,12 @@ private fun RoleDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(role) }) { Text(stringResource(Res.string.people_save)) } },
+        confirmButton = {
+            // Linking works without a role; an existing link needs a changed one.
+            if (onRemove == null || role != initial) {
+                TextButton(onClick = { onSave(role) }) { Text(stringResource(Res.string.people_save)) }
+            }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } },
     )
 }

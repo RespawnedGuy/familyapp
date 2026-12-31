@@ -1,5 +1,6 @@
 package io.github.respawnedguy.familyapp.ui
 
+import io.github.respawnedguy.familyapp.domain.Choices
 import androidx.compose.foundation.layout.wrapContentHeight
 import io.github.respawnedguy.familyapp.domain.ExtraViews
 import androidx.compose.foundation.Image
@@ -167,6 +168,7 @@ internal fun PersonChip(
     allowNone: Boolean,
     onPick: (String?) -> Unit,
 ) {
+    if (!Choices.person(data, selectedId, allowNone)) return
     var open by remember { mutableStateOf(false) }
     val member = data.member(selectedId)
     Box {
@@ -186,7 +188,7 @@ internal fun PersonChip(
                     onClick = { open = false; onPick(m.id) },
                 )
             }
-            if (allowNone) {
+            if (allowNone && member != null) {
                 DropdownMenuItem(text = { Text("Niemand Bestimmtes") }, onClick = { open = false; onPick(null) })
             }
         }
@@ -215,7 +217,9 @@ internal fun DateChip(item: Item, today: LocalDate, onPick: (LocalDate?) -> Unit
                 DropdownMenuItem(text = { Text(text) }, onClick = { open = false; onPick(date) })
             }
             DropdownMenuItem(text = { Text("Datum wählen …") }, onClick = { open = false; picker = true })
-            DropdownMenuItem(text = { Text("Kein Datum") }, onClick = { open = false; onPick(null) })
+            if (Choices.noDate(item)) {
+                DropdownMenuItem(text = { Text("Kein Datum") }, onClick = { open = false; onPick(null) })
+            }
         }
     }
     if (picker) {

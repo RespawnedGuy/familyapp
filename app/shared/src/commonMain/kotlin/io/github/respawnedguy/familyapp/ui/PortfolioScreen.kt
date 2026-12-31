@@ -312,7 +312,9 @@ private fun EntryDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(kind, label, value) }) { Text(stringResource(Res.string.people_save)) }
+            if (label.isNotBlank() && value.isNotBlank()) {
+                Button(onClick = { onSave(kind, label, value) }) { Text(stringResource(Res.string.people_save)) }
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } },
     )

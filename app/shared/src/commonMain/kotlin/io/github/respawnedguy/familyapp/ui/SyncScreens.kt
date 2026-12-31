@@ -133,14 +133,19 @@ private fun Inviting(s: PairingState.Inviting, sync: SyncUi, model: AppModel) {
         "Auf dem anderen Handy FamilyApp öffnen, „Ich wurde eingeladen“ wählen und diesen Code scannen.",
         color = c.textSecondary, fontSize = 15.sp, modifier = Modifier.fillMaxWidth(),
     )
+    // An expired code no longer pairs anything, so it goes instead of being scanned in vain.
     val matrix = remember(s.code) { sync.platform.qrCode(s.code) }
-    if (matrix != null) QrImage(matrix)
+    if (matrix != null && left > 0) QrImage(matrix)
     Text(
         if (left > 0) "Gültig noch $clock Min., nur einmal." else "Abgelaufen.",
         color = if (left > 0) c.textSecondary else c.overdue, fontSize = 14.sp,
     )
-    TextButton(onClick = { showText = !showText }) { Text(if (showText) "Code ausblenden" else "Code als Text zeigen") }
-    if (showText) {
+    if (left > 0) {
+        TextButton(onClick = { showText = !showText }) {
+            Text(if (showText) "Code ausblenden" else "Code als Text zeigen")
+        }
+    }
+    if (showText && left > 0) {
         SelectionContainer { Text(s.code, fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = c.text) }
         Text(
             "Zum Einfügen auf dem anderen Gerät, falls die Kamera nicht geht.",
@@ -214,11 +219,12 @@ private fun Confirm(s: PairingState.Confirm, sync: SyncUi) {
             fontSize = 12.sp, color = c.textTertiary, modifier = Modifier.fillMaxWidth(),
         )
     }
-    Button(
-        onClick = { sync.controller.answer(true, choice) },
-        enabled = !s.inviting || choice != null,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-    ) { Text("Stimmt") }
+    if (!s.inviting || choice != null) {
+        Button(
+            onClick = { sync.controller.answer(true, choice) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        ) { Text("Stimmt") }
+    }
     OutlinedButton(onClick = { sync.controller.answer(false) }, modifier = Modifier.fillMaxWidth()) {
         Text("Stimmt nicht")
     }
@@ -231,7 +237,7 @@ private fun Done(s: PairingState.Done, data: FamilyData, sync: SyncUi, model: Ap
     Title("Gekoppelt")
     val politely = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
     Text(s.message, color = c.text, fontSize = 16.sp, modifier = politely)
-    if (s.firstPairing && data.settings.backupFolder == null) {
+    if (s.firstPairing && data.settings.backupFolder == null && model.can.backup) {
         Text(
             "Eure Einträge liegen jetzt auf mehreren Geräten. Geht eins verloren, " +
                 "koppelst du das neue einfach wieder. Wer zusätzlich eine verschlüsselte Sicherung möchte, " +
@@ -272,19 +278,19 @@ fun JoinFamilyForm(sync: SyncUi, initialName: String, hasOwnData: Boolean, onBac
             value = name, onValueChange = { name = it }, singleLine = true,
             label = { Text("Dein Vorname") }, modifier = Modifier.fillMaxWidth(),
         )
-        Button(
-            onClick = { sync.platform.scanQr { code -> if (code != null) sync.controller.join(code, name) } },
-            enabled = name.isNotBlank(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-        ) { Text("Weiter zum Scannen") }
+        if (name.isNotBlank()) {
+            Button(
+                onClick = { sync.platform.scanQr { code -> if (code != null) sync.controller.join(code, name) } },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) { Text("Weiter zum Scannen") }
+        }
         OutlinedTextField(
             value = pasted, onValueChange = { pasted = it }, singleLine = true,
             label = { Text("Oder Code einfügen") }, modifier = Modifier.fillMaxWidth(),
         )
-        if (pasted.isNotBlank()) {
+        if (pasted.isNotBlank() && name.isNotBlank()) {
             OutlinedButton(
                 onClick = { sync.controller.join(pasted, name) },
-                enabled = name.isNotBlank(),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Mit Code verbinden") }
         }
@@ -323,38 +329,17 @@ fun SyncSettings(sync: SyncUi, data: FamilyData, now: Long) {
                 Button(onClick = { sync.controller.invite() }) {
                     Text(if (status.devices.isEmpty()) "Handy koppeln" else "Weiteres Gerät")
                 }
-                if (status.paired) {
-                    OutlinedButton(onClick = { sync.controller.syncNow() }, enabled = !status.syncing) {
-                        Text(if (status.syncing) "Gleicht ab …" else "Jetzt abgleichen")
-                    }
+                if (status.paired && !status.syncing) {
+                    OutlinedButton(onClick = { sync.controller.syncNow() }) { Text("Jetzt abgleichen") }
                 }
             }
+            if (status.syncing) Text("Gleicht ab …", fontSize = 13.sp, color = c.textSecondary)
             if (status.devices.isEmpty()) {
                 TextButton(onClick = { joining = true }) { Text("Einer Familie auf einem anderen Handy beitreten") }
             }
 
-            Text("Abgleich über einen Ordner", fontSize = 15.sp, color = c.text, fontWeight = FontWeight.SemiBold)
-            Text(
-                "Syncthing, Synology Drive, Nextcloud oder Google Drive: Jedes Gerät legt seinen Stand " +
-                    "verschlüsselt dort ab. So kommen Änderungen auch an, wenn das andere Handy gerade aus ist. " +
-                    "Alle Geräte wählen denselben Ordner.",
-                fontSize = 12.sp, color = c.textTertiary,
-            )
-            val folder = status.folder
-            if (folder == null) {
-                val pick = { sync.platform.pickFolder { ref -> if (ref != null) sync.controller.useFolder(ref) } }
-                OutlinedButton(onClick = pick) {
-                    Text("Ordner wählen")
-                }
-            } else {
-                Text("Ordner: ${sync.platform.describeFolder(folder)}", fontSize = 14.sp, color = c.text)
-                Text(
-                    status.lastFolderSyncMs?.let { "Zuletzt abgeglichen: ${ago(it, now)}" }
-                        ?: "Noch nicht abgeglichen.",
-                    fontSize = 13.sp, color = c.textSecondary,
-                )
-                TextButton(onClick = { sync.controller.useFolder(null) }) { Text("Ordner nicht mehr nutzen") }
-            }
+            // The folder carries changes between paired phones: alone there is nobody to exchange with.
+            if (status.paired || status.folder != null) FolderSync(sync, status, now)
         }
     }
 }

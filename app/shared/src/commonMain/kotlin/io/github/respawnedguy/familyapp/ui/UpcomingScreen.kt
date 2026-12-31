@@ -252,8 +252,8 @@ private fun DayDialog(
         },
         confirmButton = {
             val add = { model.addAppointment(text, day)?.let { onOpen(it.id) } }
-            TextButton(enabled = text.isNotBlank(), onClick = { add() }) {
-                Text(stringResource(Res.string.upcoming_add))
+            if (text.isNotBlank()) {
+                TextButton(onClick = { add() }) { Text(stringResource(Res.string.upcoming_add)) }
             }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(stringResource(Res.string.upcoming_close)) } },

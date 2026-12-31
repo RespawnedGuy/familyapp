@@ -24,7 +24,12 @@ import androidx.compose.ui.unit.dp
 
 /** Placeholder UI for updates until the design work defines where it lives. */
 @Composable
-fun UpdateSection(controller: UpdateController, modifier: Modifier = Modifier) {
+fun UpdateSection(
+    controller: UpdateController,
+    modifier: Modifier = Modifier,
+    /** False in the banner over the app: the daily check is switched in the settings, not there. */
+    withSettings: Boolean = true,
+) {
     val state by controller.state.collectAsState()
     var autoCheck by remember { mutableStateOf(controller.autoCheckEnabled) }
 
@@ -60,19 +65,22 @@ fun UpdateSection(controller: UpdateController, modifier: Modifier = Modifier) {
                 is UpdateState.Failed -> Text("Fehler: ${s.message}", color = MaterialTheme.colorScheme.error)
             }
 
-            OutlinedButton(
-                onClick = { controller.check() },
-                enabled = state !is UpdateState.Checking && state !is UpdateState.Downloading,
-            ) { Text("Nach Updates suchen") }
-
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Switch(checked = autoCheck, onCheckedChange = { autoCheck = it; controller.setAutoCheck(it) })
-                Text("Täglich automatisch prüfen", modifier = Modifier.weight(1f))
+            if (state.canCheck) {
+                OutlinedButton(onClick = { controller.check() }) { Text("Nach Updates suchen") }
             }
-            Text(
-                "Fragt nur github.com nach einer neuen Version. Es werden keine Daten gesendet.",
-                style = MaterialTheme.typography.bodySmall,
-            )
+            if (withSettings) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Switch(checked = autoCheck, onCheckedChange = { autoCheck = it; controller.setAutoCheck(it) })
+                    Text("Täglich automatisch prüfen", modifier = Modifier.weight(1f))
+                }
+                Text(
+                    "Fragt nur github.com nach einer neuen Version. Es werden keine Daten gesendet.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 }

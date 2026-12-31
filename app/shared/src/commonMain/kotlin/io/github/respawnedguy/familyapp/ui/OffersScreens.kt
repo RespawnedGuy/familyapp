@@ -1,5 +1,6 @@
 package io.github.respawnedguy.familyapp.ui
 
+import io.github.respawnedguy.familyapp.resources.upcoming_close
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -39,7 +40,6 @@ import io.github.respawnedguy.familyapp.domain.recipe.MealPlan
 import io.github.respawnedguy.familyapp.domain.recipe.PlannedMeal
 import io.github.respawnedguy.familyapp.domain.recipe.RecipeViews
 import io.github.respawnedguy.familyapp.presentation.AppModel
-import io.github.respawnedguy.familyapp.presentation.SettingsPage
 import io.github.respawnedguy.familyapp.presentation.PlanSheet
 import io.github.respawnedguy.familyapp.resources.Res
 import io.github.respawnedguy.familyapp.resources.common_cancel
@@ -49,7 +49,6 @@ import io.github.respawnedguy.familyapp.resources.kitchen_servings_more
 import io.github.respawnedguy.familyapp.resources.kitchen_servings_value
 import io.github.respawnedguy.familyapp.resources.offers_add_to_list
 import io.github.respawnedguy.familyapp.resources.offers_ingredients_title
-import io.github.respawnedguy.familyapp.resources.offers_no_place
 import io.github.respawnedguy.familyapp.resources.offers_not_matching
 import io.github.respawnedguy.familyapp.resources.offers_not_matching_label
 import io.github.respawnedguy.familyapp.resources.offers_plan
@@ -61,8 +60,6 @@ import io.github.respawnedguy.familyapp.resources.offers_plan_no_servings
 import io.github.respawnedguy.familyapp.resources.offers_plan_open_recipe
 import io.github.respawnedguy.familyapp.resources.offers_plan_remove
 import io.github.respawnedguy.familyapp.resources.offers_plan_when
-import io.github.respawnedguy.familyapp.resources.offers_set_place
-import io.github.respawnedguy.familyapp.resources.offers_suggested_empty
 import io.github.respawnedguy.familyapp.resources.offers_suggested_title
 import io.github.respawnedguy.familyapp.resources.offers_today_meal
 import io.github.respawnedguy.familyapp.resources.offers_upcoming_title
@@ -77,8 +74,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * "Vorgeschlagene Rezepte" on top of Familie › Einkauf: up to five recipe cards with their reasons,
- * then produce in season and on offer while the library is small. When there is nothing to suggest
- * it says where suggestions come from instead of leaving a gap.
+ * then produce in season and on offer while the library is small. Hidden while there is nothing to
+ * suggest (Nils, 04.12.2026); "Ort eintragen" stands once, at the offers below.
  */
 @Composable
 internal fun MealsCard(data: FamilyData, model: AppModel) {
@@ -88,6 +85,7 @@ internal fun MealsCard(data: FamilyData, model: AppModel) {
     val today = model.today()
     val recipes = remember(data, cache, today) { model.offers.suggestions.recipes(data, cache) }
     val produce = remember(data, cache, recipes) { model.offers.suggestions.ingredients(data, cache, recipes) }
+    if (recipes.isEmpty() && produce.isEmpty()) return
     Column(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -96,24 +94,10 @@ internal fun MealsCard(data: FamilyData, model: AppModel) {
             stringResource(Res.string.offers_suggested_title), Modifier.semantics { heading() },
             fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.text,
         )
-        if (recipes.isEmpty() && produce.isEmpty()) {
-            Text(stringResource(Res.string.offers_suggested_empty), fontSize = 14.sp, color = c.textSecondary)
-        }
         recipes.forEach { RecipeSuggestionRow(it, model) }
         if (produce.isNotEmpty()) {
             Text(stringResource(Res.string.offers_ingredients_title), fontSize = 14.sp, color = c.textSecondary)
             produce.forEach { IngredientRow(it, model) }
-        }
-        if (data.place == null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(Res.string.offers_no_place), Modifier.weight(1f),
-                    fontSize = 12.sp, color = c.textTertiary,
-                )
-                TextButton(onClick = { model.openSettings(SettingsPage.SHOPPING) }) {
-                    Text(stringResource(Res.string.offers_set_place))
-                }
-            }
         }
     }
 }
@@ -232,8 +216,15 @@ internal fun PlanSheetDialog(sheet: PlanSheet, model: AppModel) {
             }
         },
         confirmButton = {
-            TextButton(onClick = { model.offers.plan.confirm() }) {
-                Text(stringResource(if (planned) Res.string.offers_plan_move else Res.string.offers_plan_confirm))
+            // "Verschieben" only once another day is chosen; until then the sheet is just closed.
+            if (sheet.canConfirm) {
+                TextButton(onClick = { model.offers.plan.confirm() }) {
+                    Text(stringResource(if (planned) Res.string.offers_plan_move else Res.string.offers_plan_confirm))
+                }
+            } else {
+                TextButton(onClick = { model.offers.plan.close() }) {
+                    Text(stringResource(Res.string.upcoming_close))
+                }
             }
         },
         dismissButton = {
@@ -281,12 +272,12 @@ internal fun ServingsChooser(servings: Int, hasServings: Boolean, onChange: (Int
     val less = stringResource(Res.string.kitchen_servings_less)
     val more = stringResource(Res.string.kitchen_servings_more)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        StepButton("−", less, enabled = servings > RecipeViews.MIN_SERVINGS) { onChange(servings - 1) }
+        StepButton("−", less, usable = servings > RecipeViews.MIN_SERVINGS) { onChange(servings - 1) }
         Text(
             label, Modifier.weight(1f, fill = false),
             color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
         )
-        StepButton("+", more, enabled = servings < RecipeViews.MAX_SERVINGS) { onChange(servings + 1) }
+        StepButton("+", more, usable = servings < RecipeViews.MAX_SERVINGS) { onChange(servings + 1) }
     }
     if (!hasServings) {
         Text(stringResource(Res.string.offers_plan_no_servings), fontSize = 12.sp, color = c.textTertiary)

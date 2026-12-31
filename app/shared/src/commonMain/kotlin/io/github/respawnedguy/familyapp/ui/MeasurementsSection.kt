@@ -67,10 +67,10 @@ fun MeasurementsGroup(data: FamilyData, model: AppModel) {
             )
         }
         // One below the other: side by side they would not fit at 200 % font size.
-        OutlinedButton(onClick = { model.shareMeasurements() }) { Text(stringResource(Res.string.measure_share)) }
         if (samples.isNotEmpty()) {
+            OutlinedButton(onClick = { model.shareMeasurements() }) { Text(stringResource(Res.string.measure_share)) }
             TextButton(onClick = { model.clearMeasurements() }) { Text(stringResource(Res.string.measure_restart)) }
+            Text(stringResource(Res.string.measure_share_note), fontSize = 12.sp, color = c.textTertiary)
         }
-        Text(stringResource(Res.string.measure_share_note), fontSize = 12.sp, color = c.textTertiary)
     }
 }

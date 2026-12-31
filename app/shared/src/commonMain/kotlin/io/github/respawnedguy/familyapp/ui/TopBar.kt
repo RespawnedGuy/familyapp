@@ -1,5 +1,7 @@
 package io.github.respawnedguy.familyapp.ui
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -61,12 +63,13 @@ internal fun MainTopBar(
         },
         meta = if (todayOnTop) CalendarFormat.dateAndWeek(model.today()) else null,
         data = data,
-        onAvatar = { model.openSettings() },
+        // Inside the settings the avatar would lead nowhere new, "Zurück" is on the page itself.
+        onAvatar = if (settingsOpen) null else ({ model.openSettings() }),
     )
 }
 
 @Composable
-private fun TopBar(title: String, meta: String?, data: FamilyData, onAvatar: () -> Unit) {
+private fun TopBar(title: String, meta: String?, data: FamilyData, onAvatar: (() -> Unit)?) {
     val c = LocalFamilyColors.current
     val settings = stringResource(Res.string.common_settings)
     // Beside the title at normal size; at large font sizes it would squeeze the title, so it moves below.
@@ -87,7 +90,9 @@ private fun TopBar(title: String, meta: String?, data: FamilyData, onAvatar: () 
                 metaLines.forEach { Text(it, color = c.textSecondary, fontSize = 13.sp, softWrap = false) }
             }
         }
-        Box(
+        if (onAvatar == null) {
+            Spacer(Modifier.height(48.dp))
+        } else Box(
             Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = settings, onClick = onAvatar)
                 .semantics { contentDescription = settings },
             contentAlignment = Alignment.Center,

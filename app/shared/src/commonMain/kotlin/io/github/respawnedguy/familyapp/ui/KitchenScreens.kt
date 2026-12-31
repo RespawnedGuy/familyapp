@@ -103,7 +103,7 @@ internal fun LibraryScreen(data: FamilyData, model: AppModel, photos: PhotoLoade
         contentPadding = KitchenPadding,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item {
+        if (all.isNotEmpty()) item {
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },

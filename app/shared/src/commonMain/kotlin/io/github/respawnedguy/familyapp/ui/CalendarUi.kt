@@ -1,5 +1,6 @@
 package io.github.respawnedguy.familyapp.ui
 
+import io.github.respawnedguy.familyapp.domain.Choices
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -161,7 +162,7 @@ fun CalendarRow(item: Item, data: FamilyData, own: Boolean, note: RowNote? = nul
 @Composable
 fun EventChips(item: Item, data: FamilyData, model: AppModel) {
     TimeChip(item) { time, allDay -> model.setTime(item, time, allDay) }
-    if (item.isEvent) ParticipantsChip(item, data) { model.setParticipants(item, it) }
+    if (item.isEvent && data.members.size > 1) ParticipantsChip(item, data) { model.setParticipants(item, it) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -181,14 +182,18 @@ private fun TimeChip(item: Item, onPick: (LocalTime?, Boolean) -> Unit) {
                 open = false
                 picker = true
             })
-            DropdownMenuItem(text = { Text(stringResource(Res.string.cal_all_day_event)) }, onClick = {
-                open = false
-                onPick(null, true)
-            })
-            DropdownMenuItem(text = { Text(stringResource(Res.string.cal_no_event)) }, onClick = {
-                open = false
-                onPick(null, false)
-            })
+            if (Choices.allDay(item)) {
+                DropdownMenuItem(text = { Text(stringResource(Res.string.cal_all_day_event)) }, onClick = {
+                    open = false
+                    onPick(null, true)
+                })
+            }
+            if (item.isEvent) {
+                DropdownMenuItem(text = { Text(stringResource(Res.string.cal_no_event)) }, onClick = {
+                    open = false
+                    onPick(null, false)
+                })
+            }
         }
     }
     if (picker) {

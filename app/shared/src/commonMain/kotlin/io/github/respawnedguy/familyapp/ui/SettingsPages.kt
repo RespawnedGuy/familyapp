@@ -81,8 +81,8 @@ internal fun SettingsPageContent(
     when (page) {
         SettingsPage.PROFILE -> SettingsGroup(null) { ProfileSettings(data, model) }
         SettingsPage.CAPTURE -> SettingsGroup(null) {
-            CaptureChoice(data.settings.firstCaptureAction) { model.setFirstCaptureAction(it) }
-            OnlineSpeech(data.settings.allowOnlineSpeech, model)
+            CaptureChoice(data.settings.firstCaptureAction, model)
+            if (model.can.speech) OnlineSpeech(data.settings.allowOnlineSpeech, model)
         }
         SettingsPage.REMINDERS -> SettingsGroup(null) { ReminderSettings(data.settings.remindersOn, model) }
         SettingsPage.SHOPPING -> ShoppingSettings(data, model)
@@ -112,18 +112,19 @@ private fun ProfileSettings(data: FamilyData, model: AppModel) {
 
 /** What the first tap on "Erfassen" starts (D3); also a step of the first-start setup. */
 @Composable
-internal fun CaptureChoice(chosen: CaptureAction, onChoose: (CaptureAction) -> Unit) {
+internal fun CaptureChoice(wished: CaptureAction, model: AppModel) {
+    val chosen = model.can.capture(wished)
     val c = LocalFamilyColors.current
     Text(stringResource(Res.string.settings_capture_first), fontSize = 14.sp, color = c.textSecondary)
     val options = listOf(
         CaptureAction.VOICE to Res.string.settings_capture_voice,
         CaptureAction.PHOTO to Res.string.settings_capture_photo,
         CaptureAction.TEXT to Res.string.settings_capture_text,
-    )
+    ).filter { (action, _) -> action in model.can.captureActions }
     // One radio group: TalkBack announces "1 of 3, selected"; the whole row is the target (P1-6).
     Column(Modifier.selectableGroup()) {
         options.forEach { (action, label) ->
-            RadioRow(stringResource(label), chosen == action) { onChoose(action) }
+            RadioRow(stringResource(label), chosen == action) { model.setFirstCaptureAction(action) }
         }
     }
 }

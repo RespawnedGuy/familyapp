@@ -104,11 +104,13 @@ class WeekActionsTest {
         val m = model()
         m.seasonalLibrary(2)
         m.tapDay(0)
+        assertTrue(m.offers.week.canSkip)
         m.offers.week.skip()
         assertEquals(friday.plus(DatePeriod(days = 1)), m.offers.week.sheet.value?.day)
         m.tapFirstSuggestion()
         assertTrue(m.offers.week.week()[0].free, "skipped day stays free")
         m.tapDay(MealPlan.DAYS_AHEAD)
+        assertEquals(false, m.offers.week.canSkip, "no day left to skip to")
         m.tapFirstSuggestion()
         assertNull(m.offers.week.sheet.value, "nothing free after the last day")
     }

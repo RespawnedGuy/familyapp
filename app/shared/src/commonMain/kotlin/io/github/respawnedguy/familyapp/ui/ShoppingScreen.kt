@@ -223,8 +223,10 @@ private fun AddEntryField(onAdd: (String) -> Unit) {
             keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank()) add() }),
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = add, enabled = text.isNotBlank(), modifier = Modifier.heightIn(min = 48.dp)) {
-            Text(stringResource(Res.string.kitchen_shopping_add))
+        if (text.isNotBlank()) {
+            TextButton(onClick = add, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(Res.string.kitchen_shopping_add))
+            }
         }
     }
 }

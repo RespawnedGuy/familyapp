@@ -92,6 +92,12 @@ private object IosPlatform : PlatformServices {
     override val speech: SpeechInput? = null
     override fun elapsedMs(): Long = (NSProcessInfo.processInfo.systemUptime * 1000).toLong()
     override fun reducedMotion(): Boolean = false
+
+    // Come with the iOS port, each one flips to true then; until then the app does not offer them.
+    override val canTakePhoto = false
+    override val canUseFolders = false
+    override val canNotify = false
+    override val canOpenApps = false
     override fun takePhoto(onResult: (PhotoResult) -> Unit) = onResult(PhotoResult.Cancelled)
     override fun pickBackupFolder(onResult: (String?) -> Unit) = onResult(null)
     override fun writeBackup(folder: String, backup: BackupContent): String? = "Auf iOS noch nicht verfügbar"

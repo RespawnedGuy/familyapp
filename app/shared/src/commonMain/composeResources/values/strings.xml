@@ -39,7 +39,6 @@
     <string name="family_people_hint">Antippen zeigt, was man über die Person wissen muss, um einzuspringen.</string>
     <string name="today_meals_more">%1$d Essensvorschläge ansehen</string>
     <string name="offers_suggested_title">Vorgeschlagene Rezepte</string>
-    <string name="offers_suggested_empty">Noch keine Vorschläge. Sie entstehen aus euren Rezepten, der Saison und den Angeboten eurer Märkte.</string>
     <string name="offers_all_title">Angebote in der Nähe</string>
     <string name="offers_all_search">Angebote durchsuchen</string>
     <string name="offers_all_none">Kein Angebot passt zur Suche.</string>
@@ -259,7 +258,6 @@
     <string name="offers_plan">Planen</string>
     <string name="offers_ingredients_title">Saison und im Angebot</string>
     <string name="offers_add_to_list">Auf die Liste</string>
-    <string name="offers_no_place">Mit den Angeboten deiner Märkte werden die Vorschläge besser.</string>
     <string name="offers_set_place">Ort eintragen</string>
     <string name="offers_plan_when">Wann?</string>
     <string name="offers_plan_how_many">Für wie viele?</string>
@@ -359,7 +357,6 @@
     <string name="today_todo">Zu tun für dich</string>
     <string name="today_inbox">Eingang</string>
     <string name="today_next">Nächste 7 Tage</string>
-    <string name="today_to_upcoming">Ganzer Kalender in Demnächst</string>
     <string name="today_plan_meal">Essen planen</string>
     <string name="today_done_week">Diese Woche erledigt: %1$d</string>
     <string name="today_tile_overdue">%1$d überfällig</string>
@@ -482,4 +479,13 @@
     <string name="setup_shopping_text">Mit Postleitzahl oder Ort zeigt die App die Angebote eurer Märkte und schlägt passende Gerichte vor.</string>
     <string name="setup_backup_title">Sicherung in einen Ordner</string>
     <string name="setup_backup_text">Nach jeder Änderung landet eine verschlüsselte Kopie in einem Ordner deiner Wahl, z. B. Synology Drive. Dazu gibt es einen Wiederherstellungscode zum Aufschreiben.</string>
+
+    <!-- Geräte und Abgleich: Ordner -->
+    <string name="sync_folder_title">Abgleich über einen Ordner</string>
+    <string name="sync_folder_explain">Syncthing, Synology Drive, Nextcloud oder Google Drive: Jedes Gerät legt seinen Stand verschlüsselt dort ab. So kommen Änderungen auch an, wenn das andere Handy gerade aus ist. Alle Geräte wählen denselben Ordner.</string>
+    <string name="sync_folder_choose">Ordner wählen</string>
+    <string name="sync_folder_current">Ordner: %1$s</string>
+    <string name="sync_folder_last">Zuletzt abgeglichen: %1$s</string>
+    <string name="sync_folder_never">Noch nicht abgeglichen.</string>
+    <string name="sync_folder_stop">Ordner nicht mehr nutzen</string>
 </resources>

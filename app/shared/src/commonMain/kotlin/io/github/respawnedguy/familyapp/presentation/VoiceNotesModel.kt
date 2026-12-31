@@ -35,6 +35,9 @@ class VoiceNotesModel internal constructor(
 
     val canRecord: Boolean get() = platform.voiceRecorder != null
 
+    /** False on a phone without a player and for a recording whose file is not known here. */
+    fun canPlay(extra: ItemExtra): Boolean = platform.voicePlayer != null && extra.filePath != null
+
     fun startRecording(itemId: String) {
         val recorder = platform.voiceRecorder
         when {

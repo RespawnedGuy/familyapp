@@ -148,7 +148,7 @@ private fun StepContent(step: SetupStep, data: FamilyData, model: AppModel) {
     when (step) {
         SetupStep.CAPTURE -> {
             StepIntro(Res.string.setup_capture_title, Res.string.setup_capture_text)
-            CaptureChoice(s.firstCaptureAction) { model.setFirstCaptureAction(it) }
+            CaptureChoice(s.firstCaptureAction, model)
         }
         SetupStep.PEOPLE -> {
             StepIntro(Res.string.setup_people_title, Res.string.setup_people_text)
@@ -216,7 +216,7 @@ private fun PeopleStep(data: FamilyData, model: AppModel) {
         RadioRow(stringResource(Res.string.setup_people_child), kind == MemberKind.CHILD) { kind = MemberKind.CHILD }
         RadioRow(stringResource(Res.string.setup_people_adult), kind == MemberKind.ADULT) { kind = MemberKind.ADULT }
     }
-    OutlinedButton(onClick = add, enabled = name.isNotBlank()) { Text(stringResource(Res.string.setup_people_add)) }
+    if (name.isNotBlank()) OutlinedButton(onClick = add) { Text(stringResource(Res.string.setup_people_add)) }
 }
 
 /** Opens the existing QR pairing (it lies over the setup); the count shows when it worked. */

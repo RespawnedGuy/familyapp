@@ -34,7 +34,12 @@ data class PlanSheet(
     val mealId: String? = null,
     /** "bei Aldi Süd, 1,69 €" per ingredient key, written to the list entries (Empfehlung 12). */
     val offerNotes: Map<String, String> = emptyMap(),
-)
+    /** The day a planned dish has now; null for a new one or a dish without a day. */
+    val plannedDay: LocalDate? = null,
+) {
+    /** False while a planned dish still has its own day chosen: moving it there would do nothing. */
+    val canConfirm: Boolean get() = mealId == null || day != plannedDay
+}
 
 /** The cards of "Essen diese Woche": recipes, produce, and "Passt nicht". Pure over data and offers. */
 class SuggestionActions internal constructor(
@@ -129,6 +134,7 @@ class PlanActions internal constructor(
             hasServings = RecipeViews.remembers(recipe),
             days = MealPlan.choosableDays(repo.day()),
             mealId = meal.id,
+            plannedDay = meal.day,
         )
     }
 

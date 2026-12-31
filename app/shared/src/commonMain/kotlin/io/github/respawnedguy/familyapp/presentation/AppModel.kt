@@ -70,6 +70,9 @@ class AppModel(
 ) {
     private var feedbackCounter = 0L
 
+    /** What this phone can do; the screens leave out what would lead nowhere. */
+    val can = Available(platform)
+
     private val _tab = MutableStateFlow(Tab.TODAY)
     val tab: StateFlow<Tab> = _tab.asStateFlow()
 
@@ -326,7 +329,7 @@ class AppModel(
     fun startCapture(trigger: String, startedAtMs: Long, action: CaptureAction = repo.current.settings.firstCaptureAction) {
         if (repo.current.selfId == null) return
         closeSettings()
-        when (action) {
+        when (can.capture(action)) {
             CaptureAction.VOICE -> {
                 latencyStart = trigger to startedAtMs
                 startListening()
@@ -346,12 +349,7 @@ class AppModel(
     fun switchCapture(action: CaptureAction) = startCapture("Wechsel", platform.elapsedMs(), action)
 
     private fun startListening() {
-        val speech = platform.speech
-        if (speech == null) {
-            latencyStart = null
-            _capture.value = CaptureState.Problem("Spracherkennung ist auf diesem Gerät nicht verfügbar. Tippen geht immer.")
-            return
-        }
+        val speech = platform.speech ?: return
         _capture.value = CaptureState.Listening()
         speechEnd = null
         speech.start(object : SpeechListener {

@@ -215,6 +215,16 @@ Nils: „Was nicht kommentiert wird, nehmen wir so.“ D2 und D5–D8 sind damit
 | D7 | Wiederherstellungscode | **Nach erstem Pairing bzw. 10 Einträgen anbieten** | Beim ersten Start |
 | D8 | Zielwert Erfassen | **Aufnahme läuft ≤ 2 s nach Entsperren, Speichern ohne Tap ≤ 1 s nach Sprechende** | „< 5 s gesamt“ wie im Konzept |
 
+### Knöpfe nur, wo man sie nutzen kann (Nils, 31.12.2026)
+
+„Funktion und Button nur dort wo man sie braucht und nutzen kann, ansonsten weg damit.“ Daraus folgt für jeden Bildschirm:
+
+- Kein ausgegrauter Knopf. Was gerade nichts bewirkt, fehlt, bis es etwas bewirken kann. Der Schutztest `tools/quality-check/guards/NoDisabledButtonsTest.kt` lässt kein `enabled =` im UI-Code zu.
+- Kein Knopf, der nur in einer Fehlermeldung endet (z. B. „+ Foto“ beim zehnten Foto) oder nichts ändert („Verschieben“ auf denselben Tag). Die Regeln dafür stehen in `domain/Choices.kt`.
+- Kein zweiter Knopf zum selben Ziel auf demselben Bildschirm.
+- Was das Gerät nicht kann, bietet die App nicht an (`presentation/Available.kt`).
+- Erscheint ein Knopf erst beim Tippen, bleibt sein Platz frei, wo sonst Bedienelemente springen würden.
+
 ## Prüfung: woran wir sehen, ob es stimmt
 
 1. **Klickzahlen in der Skizze:** Variante A hat sieben Testaufgaben mit Zielwert und zählt mit. Abnahme: Jede Aufgabe ist mit dem Zielwert lösbar (Stand jetzt: K1 1, K2 1 bzw. 2, K3 1, K4 2, K5 1, Übernehmen 2).

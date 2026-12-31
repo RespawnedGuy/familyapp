@@ -199,8 +199,14 @@ private fun Onboarding(model: AppModel) {
                 keyboardActions = KeyboardActions(onDone = { model.beginFamily(name) }),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Button(onClick = { model.beginFamily(name) }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                Text(stringResource(Res.string.onboarding_start), fontSize = 16.sp)
+            // The place is kept, so nothing jumps when the button appears with the first letter.
+            Box(Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                if (name.isNotBlank()) {
+                    Button(
+                        onClick = { model.beginFamily(name) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    ) { Text(stringResource(Res.string.onboarding_start), fontSize = 16.sp) }
+                }
             }
             Text(
                 stringResource(Res.string.onboarding_no_account),
@@ -258,7 +264,8 @@ private fun Main(
                 }
                 FeedbackBar(feedback, model, reducedMotion, Modifier.align(Alignment.BottomCenter))
             }
-            BottomBar(tab.takeUnless { settingsOpen }, Views.inbox(data).size, data.settings.firstCaptureAction, model)
+            val first = model.can.capture(data.settings.firstCaptureAction)
+            BottomBar(tab.takeUnless { settingsOpen }, Views.inbox(data).size, first, model)
         }
         // Cooking mode covers everything, bars included (concept "Kochmodus").
         (kitchen as? KitchenRoute.Cook)?.let { CookOverlay(it, data, model) }
@@ -310,8 +317,10 @@ private fun RestoreCodeDialog(request: RestoreCodeRequest, model: AppModel) {
             }
         },
         confirmButton = {
-            TextButton(onClick = { model.restoreWithCode(code) }, enabled = code.isNotBlank()) {
-                Text(stringResource(Res.string.restore_code_open))
+            if (code.isNotBlank()) {
+                TextButton(onClick = { model.restoreWithCode(code) }) {
+                    Text(stringResource(Res.string.restore_code_open))
+                }
             }
         },
         dismissButton = {
@@ -460,7 +469,7 @@ private fun UpdateBanner(updates: UpdateController, modifier: Modifier) {
     if (!active || hiddenFor == state) return
     val c = LocalFamilyColors.current
     Column(modifier.statusBarsPadding().padding(12.dp).clip(RoundedCornerShape(16.dp)).background(c.background)) {
-        UpdateSection(updates)
+        UpdateSection(updates, withSettings = false)
         TextButton(onClick = { hiddenFor = state }, modifier = Modifier.align(Alignment.End)) {
             Text(stringResource(Res.string.update_banner_hide))
         }

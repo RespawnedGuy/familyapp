@@ -69,6 +69,8 @@ import org.jetbrains.compose.resources.stringResource
 /** Familie › Einkauf, under the list: the week to plan for (K3 order: list, week, suggestions, offers). */
 @Composable
 internal fun WeekCard(data: FamilyData, model: AppModel) {
+    // Without a recipe no day can be planned, so the week shows only what is planned already.
+    if (data.recipes.all { it.deleted } && model.offers.week.week(data).all { it.free }) return
     val c = LocalFamilyColors.current
     Column(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(Radius.Card)).background(c.card)
@@ -170,7 +172,9 @@ internal fun DaySheetDialog(sheet: DaySheet, data: FamilyData, model: AppModel) 
             TextButton(onClick = { model.offers.week.close() }) { Text(stringResource(Res.string.week_sheet_done)) }
         },
         dismissButton = {
-            TextButton(onClick = { model.offers.week.skip() }) { Text(stringResource(Res.string.week_sheet_skip)) }
+            if (model.offers.week.canSkip) {
+                TextButton(onClick = { model.offers.week.skip() }) { Text(stringResource(Res.string.week_sheet_skip)) }
+            }
         },
     )
 }

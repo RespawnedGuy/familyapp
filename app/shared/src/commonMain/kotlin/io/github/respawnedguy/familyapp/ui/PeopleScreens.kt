@@ -176,7 +176,7 @@ internal fun ContactRow(contact: Contact, data: FamilyData, model: AppModel, rol
                 links.mapNotNull { data.member(it.memberId) }.distinct().take(MAX_DOTS).forEach { PersonDot(it, 24.dp) }
             }
         }
-        contact.phones.firstOrNull()?.let { phone ->
+        contact.phones.firstOrNull()?.takeIf { model.can.otherApps }?.let { phone ->
             TextButton(onClick = { model.people.apps.call(phone) }) { Text(stringResource(Res.string.contact_call)) }
         }
     }
@@ -192,20 +192,14 @@ private fun ContactEditScreen(contact: Contact?, memberId: String?, model: AppMo
     var address by remember(key) { mutableStateOf(contact?.address.orEmpty()) }
     var organization by remember(key) { mutableStateOf(contact?.organization.orEmpty()) }
     var birthday by remember(key) { mutableStateOf(contact?.birthday?.let(ContactRules::formatBirthday).orEmpty()) }
-    val save = {
-        model.people.contacts.saveContact(
-            contact?.id,
-            ContactDraft(
-                name = name,
-                phones = phones.lines(),
-                emails = emails.lines(),
-                address = address,
-                organization = organization,
-                birthday = ContactRules.parseBirthday(birthday),
-            ),
-            memberId,
-        )
-    }
+    val draft = ContactDraft(
+        name = name,
+        phones = phones.lines(),
+        emails = emails.lines(),
+        address = address,
+        organization = organization,
+        birthday = ContactRules.parseBirthday(birthday),
+    )
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(PeoplePadding),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -219,8 +213,12 @@ private fun ContactEditScreen(contact: Contact?, memberId: String?, model: AppMo
         PeopleField(address, { address = it }, stringResource(Res.string.contact_field_address))
         val birthdayLabel = stringResource(Res.string.contact_field_birthday)
         PeopleField(birthday, { birthday = it }, birthdayLabel, type = KeyboardType.Number)
-        Button(onClick = save, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text(stringResource(Res.string.people_save), fontSize = 16.sp)
+        // Without a name or a number there is no contact to save.
+        if (ContactRules.clean(draft) != null) {
+            Button(
+                onClick = { model.people.contacts.saveContact(contact?.id, draft, memberId) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) { Text(stringResource(Res.string.people_save), fontSize = 16.sp) }
         }
     }
 }

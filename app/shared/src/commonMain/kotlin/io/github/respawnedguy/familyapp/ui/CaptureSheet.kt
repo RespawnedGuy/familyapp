@@ -163,40 +163,50 @@ private fun ColumnScope.Typing(model: AppModel) {
         keyboardActions = KeyboardActions(onDone = { model.saveText(text) }),
         minLines = 2,
     )
-    Button(onClick = { model.saveText(text) }, enabled = text.isNotBlank(), modifier = Modifier.align(Alignment.End)) {
-        Text(stringResource(Res.string.capture_save))
+    // The place is kept, so the sheet does not jump under the fingers with the first letter.
+    Box(Modifier.align(Alignment.End).heightIn(min = 48.dp)) {
+        if (text.isNotBlank()) {
+            Button(onClick = { model.saveText(text) }) { Text(stringResource(Res.string.capture_save)) }
+        }
     }
 }
 
 @Composable
 private fun BottomRow(state: CaptureState, model: AppModel) {
-    val c = LocalFamilyColors.current
     Row(Modifier.fillMaxWidth().heightIn(min = 80.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             if (state == CaptureState.Typing) {
-                SheetAction(stringResource(Res.string.capture_speak)) { model.switchCapture(CaptureAction.VOICE) }
+                if (CaptureAction.VOICE in model.can.captureActions) {
+                    SheetAction(stringResource(Res.string.capture_speak)) { model.switchCapture(CaptureAction.VOICE) }
+                }
             } else {
                 SheetAction(stringResource(Res.string.capture_type)) { model.switchCapture(CaptureAction.TEXT) }
             }
         }
-        // The whole column (button and "Foto") is one target, so screen readers read its label (ATF, P1-4).
-        Column(
-            Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable { model.switchCapture(CaptureAction.PHOTO) },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(
-                Modifier.size(64.dp).clip(CircleShape).background(c.accent),
-                contentAlignment = Alignment.Center,
-            ) { Icon(FamilyIcons.Camera, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(30.dp)) }
-            FitLabel(
-                stringResource(Res.string.common_photo),
-                TextStyle(color = c.text, fontSize = 12.sp),
-                Modifier.padding(top = 2.dp, start = 2.dp, end = 2.dp),
-            )
-        }
+        if (CaptureAction.PHOTO in model.can.captureActions) PhotoAction(model, Modifier.weight(1f))
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             SheetAction(stringResource(Res.string.common_cancel)) { model.dismissCapture() }
         }
+    }
+}
+
+/** The whole column (button and "Foto") is one target, so screen readers read its label (ATF, P1-4). */
+@Composable
+private fun PhotoAction(model: AppModel, modifier: Modifier) {
+    val c = LocalFamilyColors.current
+    Column(
+        modifier.clip(RoundedCornerShape(16.dp)).clickable { model.switchCapture(CaptureAction.PHOTO) },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.size(64.dp).clip(CircleShape).background(c.accent),
+            contentAlignment = Alignment.Center,
+        ) { Icon(FamilyIcons.Camera, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(30.dp)) }
+        FitLabel(
+            stringResource(Res.string.common_photo),
+            TextStyle(color = c.text, fontSize = 12.sp),
+            Modifier.padding(top = 2.dp, start = 2.dp, end = 2.dp),
+        )
     }
 }
 
