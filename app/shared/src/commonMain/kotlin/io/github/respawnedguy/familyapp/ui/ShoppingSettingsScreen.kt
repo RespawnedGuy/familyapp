@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -115,12 +112,12 @@ internal fun PlaceAndMarkets(place: ShoppingPlace?, model: AppModel) {
     Chain.entries.forEach { chain ->
         val on = place.has(chain)
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            Modifier.fillMaxWidth().heightIn(min = 55.dp)
                 .toggleable(value = on, role = Role.Checkbox) { model.offers.place.setChain(chain, it) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(checked = on, onCheckedChange = null)
-            Text(chain.label, Modifier.padding(start = 12.dp), fontSize = 15.sp, color = c.text)
+            Text(chain.label, Modifier.padding(start = 13.dp), fontSize = 15.sp, color = c.text)
         }
     }
     Text(stringResource(Res.string.offers_not_readable), fontSize = 12.sp, color = c.textTertiary)
@@ -138,7 +135,7 @@ private fun HomeMarket(place: ShoppingPlace, model: AppModel) {
             Modifier.weight(1f), fontSize = 15.sp, color = c.text,
         )
         Box {
-            TextButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 55.dp)) {
                 Text(stringResource(Res.string.offers_home_market_change))
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -193,7 +190,7 @@ private fun PennyStore(chosenId: String?, chosenName: String?, nearby: List<Near
     if (others.isEmpty()) return
     Text(stringResource(Res.string.offers_penny_nearby), fontSize = 13.sp, color = c.textSecondary)
     others.forEach { store ->
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 55.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(Res.string.offers_store_distance, store.name, kilometres(store.distanceKm)),
                 Modifier.weight(1f), fontSize = 13.sp, color = c.text,

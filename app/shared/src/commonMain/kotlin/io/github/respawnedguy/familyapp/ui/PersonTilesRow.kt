@@ -40,11 +40,12 @@ private const val TILES_PER_ROW_LARGE = 2
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PersonTilesRow(tiles: List<PersonTile>, onOpen: (String) -> Unit) {
-    val perRow = if (largeFont()) TILES_PER_ROW_LARGE else TILES_PER_ROW
+    // As many columns as people, so that three tiles use the full width ("1 überfällig" fits in one line).
+    val perRow = tiles.size.coerceIn(1, if (largeFont()) TILES_PER_ROW_LARGE else TILES_PER_ROW)
     FlowRow(
-        Modifier.fillMaxWidth().padding(top = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        Modifier.fillMaxWidth().padding(top = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
         maxItemsInEachRow = perRow,
     ) {
         tiles.forEach { tile -> PersonTileBox(tile, Modifier.weight(1f)) { onOpen(tile.member.id) } }
@@ -58,15 +59,15 @@ private fun PersonTileBox(tile: PersonTile, modifier: Modifier, onClick: () -> U
     val c = LocalFamilyColors.current
     val label = stringResource(Res.string.today_tile_open_person, tile.member.name)
     Column(
-        modifier.heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomEnd = 14.dp, bottomStart = 14.dp))
+        modifier.heightIn(min = 55.dp)
+            .clip(RoundedCornerShape(topStart = 21.dp, topEnd = 21.dp, bottomEnd = 13.dp, bottomStart = 13.dp))
             .background(c.lane(tile.member.colorIndex))
             .clickable(onClickLabel = label, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {}
-            .padding(horizontal = 8.dp, vertical = 9.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PersonDot(tile.member, 16.dp)
+            PersonDot(tile.member, 13.dp)
             Text(
                 tile.member.name, Modifier.weight(1f).padding(start = 5.dp),
                 color = c.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,

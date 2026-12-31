@@ -21,7 +21,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -76,7 +75,7 @@ private const val TIME_SCALE = 1.1f
  * (docs/gestaltung/termine-aufgaben). Screen readers hear the names once, not every dot.
  */
 @Composable
-fun PeopleDots(data: FamilyData, ids: List<String>, size: Dp = 22.dp, modifier: Modifier = Modifier) {
+fun PeopleDots(data: FamilyData, ids: List<String>, size: Dp = 21.dp, modifier: Modifier = Modifier) {
     val c = LocalFamilyColors.current
     val members = ids.mapNotNull { data.member(it) }
     // Nobody yet: the dashed circle with "?" says the responsibility is still open.
@@ -92,7 +91,7 @@ fun PeopleDots(data: FamilyData, ids: List<String>, size: Dp = 22.dp, modifier: 
     ) {
         members.forEachIndexed { i, m ->
             // A ring in the background colour keeps overlapping dots apart.
-            PersonDot(m, size, Modifier.offset(x = step * i).border(1.5.dp, c.background, CircleShape))
+            PersonDot(m, size, Modifier.offset(x = step * i).border(2.dp, c.background, CircleShape))
         }
     }
 }
@@ -108,7 +107,8 @@ fun personTint(data: FamilyData, item: Item): Color {
 /** Second line of a calendar row; only [overdue] ones are red. */
 class RowNote(val text: String, val overdue: Boolean = false)
 
-private val LeadWidth = 64.dp
+/** Wide enough for "18:30" in 17 sp and "ganztags" in 13 sp. */
+private val LeadWidth = 55.dp + 8.dp
 
 /**
  * One calendar line: start time (or "ganztags", "Frist"), the full title and everyone involved.
@@ -128,15 +128,15 @@ fun CalendarRow(item: Item, data: FamilyData, own: Boolean, note: RowNote? = nul
         )
     }
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 3.dp).heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(14.dp)).background(personTint(data, item))
+        Modifier.fillMaxWidth().padding(vertical = 3.dp).heightIn(min = 55.dp)
+            .clip(RoundedCornerShape(Radius.Card)).background(personTint(data, item))
             .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onOpen)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 13.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // Own appointments carry a dark stroke on the left, like in the concept.
-        if (own) Box(Modifier.width(3.dp).heightIn(min = 32.dp).clip(RoundedCornerShape(2.dp)).background(c.text))
+        if (own) Box(Modifier.width(3.dp).heightIn(min = 34.dp).clip(RoundedCornerShape(2.dp)).background(c.text))
         if (!large) lead(Modifier.width(LeadWidth))
         Column(Modifier.weight(1f)) {
             if (large) lead(Modifier)
@@ -224,7 +224,7 @@ private fun ParticipantsChip(item: Item, data: FamilyData, onPick: (List<String>
         missing = people.isEmpty(),
         suggested = false,
         onClick = { open = true },
-        leading = if (people.isEmpty()) null else { { PeopleDots(data, people, 20.dp) } },
+        leading = if (people.isEmpty()) null else { { PeopleDots(data, people, 21.dp) } },
     )
     if (open) {
         val chosen = remember(item.id) { mutableStateListOf<String>().apply { addAll(people) } }
@@ -236,15 +236,15 @@ private fun ParticipantsChip(item: Item, data: FamilyData, onPick: (List<String>
                     data.members.sortedBy { it.kind != MemberKind.ADULT }.forEach { m ->
                         val on = m.id in chosen
                         Row(
-                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            Modifier.fillMaxWidth().heightIn(min = 55.dp)
                                 .toggleable(value = on, role = Role.Checkbox) {
                                     if (on) chosen.remove(m.id) else chosen.add(m.id)
                                 },
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(13.dp),
                         ) {
                             Checkbox(checked = on, onCheckedChange = null)
-                            PersonDot(m, 24.dp)
+                            PersonDot(m, 21.dp)
                             val self = stringResource(Res.string.family_member_self, m.name)
                             val name = if (m.id == data.selfId) self else m.name
                             Text(name, color = c.text, fontSize = 16.sp)
@@ -272,7 +272,7 @@ private val Item.hasClockTime: Boolean get() = isEvent && time != null
 fun TileEntry(item: Item, data: FamilyData, small: Boolean) {
     val c = LocalFamilyColors.current
     val size = if (small) 11.sp else 12.sp
-    Column(Modifier.padding(bottom = 4.dp).semantics(mergeDescendants = true) {}) {
+    Column(Modifier.padding(bottom = 5.dp).semantics(mergeDescendants = true) {}) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 CalendarFormat.lead(item), Modifier.weight(1f),
@@ -280,7 +280,7 @@ fun TileEntry(item: Item, data: FamilyData, small: Boolean) {
                 fontSize = if (item.hasClockTime) size * TIME_SCALE else size,
                 fontWeight = FontWeight.Bold, maxLines = 1,
             )
-            PeopleDots(data, item.people, if (small) 13.dp else 15.dp)
+            PeopleDots(data, item.people, if (small) 13.dp else 13.dp)
         }
         Text(
             item.title, color = c.text, fontSize = size, lineHeight = size * LINE_HEIGHT,

@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -83,7 +82,7 @@ fun SettingsScreen(data: FamilyData, model: AppModel, updates: UpdateController?
     val page by model.settingsPage.collectAsState()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, bottom = 96.dp),
+            .padding(start = 13.dp, end = 13.dp, bottom = NavBarSpace),
     ) {
         val current = page
         if (current == null) {
@@ -222,12 +221,12 @@ private fun BackupLink(data: FamilyData, model: AppModel, onClick: () -> Unit) {
 private fun ProfileHeader(data: FamilyData, onClick: () -> Unit) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(role = Role.Button, onClick = onClick)
+        Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PersonDot(data.self, 48.dp)
-        Column(Modifier.weight(1f).padding(start = 16.dp)) {
+        PersonDot(data.self, 55.dp)
+        Column(Modifier.weight(1f).padding(start = 13.dp)) {
             Text(data.self?.name.orEmpty(), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = c.text)
             Text(stringResource(Res.string.settings_profile_summary), fontSize = 13.sp, color = c.textSecondary)
         }
@@ -240,7 +239,7 @@ private fun SettingsHeading(text: StringResource) {
     val c = LocalFamilyColors.current
     Text(
         stringResource(text),
-        Modifier.padding(top = 16.dp, bottom = 4.dp).semantics { heading() },
+        Modifier.padding(top = 13.dp, bottom = 5.dp).semantics { heading() },
         fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.accent,
     )
 }
@@ -255,7 +254,7 @@ private fun SettingsDivider() {
 private fun SettingsLink(title: String, summary: String, summaryColor: Color? = null, onClick: () -> Unit) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onClick)
+        Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -263,6 +262,6 @@ private fun SettingsLink(title: String, summary: String, summaryColor: Color? = 
             Text(title, fontSize = 16.sp, color = c.text)
             Text(summary, fontSize = 13.sp, color = summaryColor ?: c.textSecondary)
         }
-        Icon(FamilyIcons.ChevronRight, null, Modifier.size(24.dp), tint = c.textTertiary)
+        Icon(FamilyIcons.ChevronRight, null, Modifier.size(21.dp), tint = c.textTertiary)
     }
 }

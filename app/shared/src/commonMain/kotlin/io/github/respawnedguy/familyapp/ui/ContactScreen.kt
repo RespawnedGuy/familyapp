@@ -15,10 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -126,10 +124,10 @@ private fun ContactDetails(contact: Contact, model: AppModel) {
 private fun PhoneLine(phone: String, actions: @Composable () -> Unit) {
     val c = LocalFamilyColors.current
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.card).padding(top = 12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.Card)).background(c.card).padding(top = 13.dp),
     ) {
         Text(
-            phone, Modifier.padding(horizontal = 12.dp),
+            phone, Modifier.padding(horizontal = 13.dp),
             color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
         )
         Row { actions() }
@@ -140,10 +138,10 @@ private fun PhoneLine(phone: String, actions: @Composable () -> Unit) {
 private fun ActionLine(text: String, actions: @Composable () -> Unit) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.card).padding(start = 12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.Card)).background(c.card).padding(start = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, Modifier.weight(1f).padding(vertical = 12.dp), color = c.text, fontSize = 15.sp)
+        Text(text, Modifier.weight(1f).padding(vertical = 13.dp), color = c.text, fontSize = 15.sp)
         actions()
     }
 }
@@ -158,13 +156,13 @@ private fun LinkChips(members: List<Member>, links: List<ContactLink>, onPick: (
         members.forEach { member ->
             val link = links.firstOrNull { it.memberId == member.id }
             Row(
-                Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
+                Modifier.heightIn(min = 55.dp).clip(RoundedCornerShape(21.dp))
                     .background(if (link != null) c.card else c.background)
                     .clickable { onPick(member, link) }
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PersonDot(member, 28.dp)
+                PersonDot(member, 21.dp)
                 Column(Modifier.padding(start = 8.dp)) {
                     val weight = if (link != null) FontWeight.SemiBold else FontWeight.Normal
                     Text(member.name, color = c.text, fontSize = 14.sp, fontWeight = weight)
@@ -187,13 +185,13 @@ private fun ContactFooter(contact: Contact, data: FamilyData, model: AppModel) {
             // A tap opens the task's details, where it can be done, handed over or unlinked.
             Text(
                 item.title, color = c.text, fontSize = 15.sp,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { opened = item.id }
-                    .padding(vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable { opened = item.id }
+                    .padding(vertical = 13.dp),
             )
         }
     }
     data.items.firstOrNull { it.id == opened }?.let { item -> ItemDialog(item, data, model, null) { opened = null } }
-    Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.padding(top = 13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
         OutlinedButton(onClick = { model.people.apps.addToPhoneBook(contact) }) {
             Text(stringResource(Res.string.contact_to_phone_book))
         }
@@ -236,16 +234,16 @@ private fun RoleDialog(
                     singleLine = true,
                 )
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     ContactRules.ROLE_PRESETS.forEach { preset ->
                         Text(
                             preset,
-                            Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp))
+                            Modifier.heightIn(min = 55.dp).clip(RoundedCornerShape(Radius.Sheet))
                                 .background(if (preset == role) c.accent else c.background)
                                 .clickable { role = preset }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(horizontal = 13.dp, vertical = 8.dp),
                             color = if (preset == role) c.onAccent else c.text,
                             fontSize = 14.sp,
                         )

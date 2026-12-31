@@ -31,11 +31,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,14 +54,18 @@ import io.github.respawnedguy.familyapp.domain.Views
 import io.github.respawnedguy.familyapp.presentation.AppModel
 import io.github.respawnedguy.familyapp.presentation.SettingsPage
 
-internal val ListPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp)
+/** Room under a list so its last row scrolls clear of the navigation bar and the capture button. */
+internal val NavBarSpace = 55.dp + 34.dp
+
+internal val ListPadding = PaddingValues(start = 13.dp, end = 13.dp, bottom = NavBarSpace)
 
 /** P1-11: one quiet card, no notification; "Später" puts it aside for 30 more entries. */
 @Composable
 internal fun LocalOnlyCard(model: AppModel) {
     val c = LocalFamilyColors.current
     Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.card).padding(16.dp),
+        Modifier.fillMaxWidth().padding(top = 13.dp).clip(RoundedCornerShape(Radius.Card))
+            .background(c.card).padding(13.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
@@ -84,7 +86,7 @@ internal fun LocalOnlyCard(model: AppModel) {
         }
         // At large font sizes the two buttons do not fit side by side on narrow phones.
         if (largeFont()) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { setup(); later() }
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) { setup(); later() }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { setup(); later() }
         }
@@ -99,24 +101,25 @@ internal fun FamilyPeople(data: FamilyData, model: AppModel) {
     var editing by remember { mutableStateOf<Member?>(null) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
         item {
-            Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(top = 13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     stringResource(Res.string.family_people_hint),
                     fontSize = 13.sp, color = c.textSecondary,
                 )
-                OutlinedButton(onClick = { adding = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                OutlinedButton(onClick = { adding = true }, modifier = Modifier.heightIn(min = 55.dp)) {
                     Text("Person hinzufügen")
                 }
             }
         }
         items(data.members, key = { "p-${it.id}" }) { member ->
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(c.card)
-                    .clickable { model.people.openPortfolio(member.id) }.padding(start = 12.dp),
+                Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(Radius.Card))
+                    .background(c.card)
+                    .clickable { model.people.openPortfolio(member.id) }.padding(start = 13.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PersonDot(member, 36.dp)
-                Column(Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp).weight(1f)) {
+                PersonDot(member, 34.dp)
+                Column(Modifier.padding(start = 13.dp, top = 13.dp, bottom = 13.dp).weight(1f)) {
                     Text(memberName(member, data), color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     val kind = if (member.kind == MemberKind.CHILD) "Kind" else "Erwachsen"
                     val device = if (member.hasDevice) "eigenes Handy" else "ohne eigenes Handy"
@@ -127,8 +130,8 @@ internal fun FamilyPeople(data: FamilyData, model: AppModel) {
                 }
                 Text(
                     "Ändern",
-                    Modifier.heightIn(min = 48.dp).clickable { editing = member }
-                        .padding(horizontal = 12.dp, vertical = 14.dp),
+                    Modifier.heightIn(min = 55.dp).clickable { editing = member }
+                        .padding(horizontal = 13.dp, vertical = 13.dp),
                     color = c.accent, fontSize = 13.sp,
                 )
             }
@@ -169,9 +172,9 @@ private fun MemberDialog(
                 Row(Modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
                     listOf(MemberKind.ADULT to "Erwachsen", MemberKind.CHILD to "Kind").forEach { (k, label) ->
                         Row(
-                            Modifier.heightIn(min = 48.dp)
+                            Modifier.heightIn(min = 55.dp)
                                 .selectable(selected = kind == k, role = Role.RadioButton) { kind = k }
-                                .padding(end = 12.dp),
+                                .padding(end = 13.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(selected = kind == k, onClick = null)
@@ -208,15 +211,15 @@ fun SearchScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?) {
     var open by remember { mutableStateOf<String?>(null) }
     val results = Views.search(data, query)
     val contacts = ContactViews.searchContacts(data, query)
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 13.dp)) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
             placeholder = { Text("Suchen in allem, auch Erledigtem") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 13.dp),
         )
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = NavBarSpace)) {
             if (contacts.isNotEmpty()) {
                 item { SectionHeader(stringResource(Res.string.search_contacts), contacts.size) }
                 items(contacts, key = { it.id }) { contact -> ContactRow(contact, data, model) }
@@ -225,8 +228,9 @@ fun SearchScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?) {
             if (query.isBlank()) item { EmptyNote("${data.items.size} Einträge durchsuchbar.") }
             items(results, key = { it.id }) { item ->
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(c.card)
-                        .clickable { open = item.id }.padding(12.dp),
+                    Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(Radius.Card))
+                        .background(c.card)
+                        .clickable { open = item.id }.padding(13.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -240,7 +244,7 @@ fun SearchScreen(data: FamilyData, model: AppModel, photos: PhotoLoader?) {
                             Text(ago(item.createdMs, model.repo.now()), color = c.textTertiary, fontSize = 12.sp)
                         }
                     }
-                    PersonDot(data.member(item.assignee), 28.dp)
+                    PersonDot(data.member(item.assignee), 21.dp)
                 }
             }
         }

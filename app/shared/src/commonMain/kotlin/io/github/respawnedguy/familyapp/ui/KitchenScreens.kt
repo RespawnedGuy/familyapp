@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +56,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
-internal val KitchenPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp)
+internal val KitchenPadding = PaddingValues(start = 13.dp, end = 13.dp, top = 8.dp, bottom = NavBarSpace)
 
 /** Title for the top bar while the kitchen is open. */
 @Composable
@@ -113,7 +112,7 @@ internal fun LibraryScreen(data: FamilyData, model: AppModel, photos: PhotoLoade
             )
         }
         item {
-            Button(onClick = { model.kitchen.newRecipe() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Button(onClick = { model.kitchen.newRecipe() }, modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp)) {
                 Text(stringResource(Res.string.kitchen_add_recipe))
             }
         }
@@ -131,9 +130,9 @@ internal fun LibraryScreen(data: FamilyData, model: AppModel, photos: PhotoLoade
 private fun RecipeRow(recipe: Recipe, photos: PhotoLoader?, onClick: () -> Unit) {
     val c = LocalFamilyColors.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.card).clickable(onClick = onClick)
-            .padding(12.dp).semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.Card)).background(c.card).clickable(onClick = onClick)
+            .padding(13.dp).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         recipe.photoPath?.let { RecipeThumb(it, photos) }
@@ -153,7 +152,7 @@ private fun RecipeThumb(path: String, photos: PhotoLoader?) {
         Image(
             it,
             contentDescription = null,
-            modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
+            modifier = Modifier.size(55.dp).clip(RoundedCornerShape(8.dp)),
             contentScale = ContentScale.Crop,
         )
     }
